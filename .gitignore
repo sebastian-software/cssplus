@@ -4,3 +4,11 @@ playwright-report/
 *.tgz
 reset.js
 .fixtures/
+/benchmark.json
+/benchmark.csv
+/benchmark.html
+/diagnosis.json
+/diagnosis.csv
+/diagnosis.html
+/benchmarks/results/*.html
+/benchmarks/results/*.csv

@@ -1,0 +1,8 @@
+{
+  "effective": "https://raw.githubusercontent.com/sebastian-software/effective-css/f60e4e5826556ad218571d309c59a09cbc9a412c/src/reset.css",
+  "previous": "https://raw.githubusercontent.com/sebastian-software/effective-css-reset/2f76bd143d583876d4901562d98fbdbbecb9a91a/src/reset.css",
+  "normalize": "https://raw.githubusercontent.com/necolas/normalize.css/fc091cce1534909334c1911709a39c22d406977b/normalize.css",
+  "modern": "https://raw.githubusercontent.com/sindresorhus/modern-normalize/076c61bd806ba4770a8d766d8e63903e4fb0dfa6/modern-normalize.css",
+  "preflight": "https://raw.githubusercontent.com/tailwindlabs/tailwindcss/4a74dde2ee972de7f58548ac6f8b626ffc19f002/packages/tailwindcss/preflight.css",
+  "new": "https://raw.githubusercontent.com/elad2412/the-new-css-reset/ee17cbf00ee50c18bce77888678bb2199c88ae73/css/reset.css"
+}

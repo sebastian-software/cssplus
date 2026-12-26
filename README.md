@@ -86,3 +86,7 @@ npm test -- --reporter=list,html
 ```
 
 To select an existing compatible executable, set `CHROMIUM_PATH`, `FIREFOX_PATH` or `WEBKIT_PATH`. The test pages run offline.
+
+## Performance
+
+The [DOM benchmark](benchmarks/README.md) compares the CSS against six pinned reset files and isolates ancestor checks with matched controls. The benchmark runs separately from functional tests. It does not change the distributed CSS.

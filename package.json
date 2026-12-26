@@ -24,7 +24,10 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "prepack": "npm run build",
-    "test": "npm run build && playwright test"
+    "test": "npm run build && playwright test",
+    "benchmark": "node benchmarks/run.mjs",
+    "benchmark:fetch": "node benchmarks/fetch.mjs",
+    "benchmark:report": "node benchmarks/report.mjs"
   },
   "devDependencies": {
     "@naos-ui/compiler": "2.0.1",

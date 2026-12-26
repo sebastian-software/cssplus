@@ -1,0 +1,659 @@
+{
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "node": "v24.22.3",
+  "platform": "linux",
+  "viewport": {
+    "width": 1280,
+    "height": 900
+  },
+  "runs": 7,
+  "warmup": 1,
+  "ids": [
+    "current",
+    "simple",
+    "tags",
+    "attrs"
+  ],
+  "shapes": [
+    {
+      "id": "deep",
+      "count": 8192,
+      "levels": 128
+    }
+  ],
+  "engines": {
+    "chromium": {
+      "version": "156.0.8078.79",
+      "samples": {
+        "deep": [
+          {
+            "tags": {
+              "mount": 395.10000000009313,
+              "restyle": 347.89999999990687,
+              "patch": 58.700000000186265,
+              "height": 73728
+            },
+            "attrs": {
+              "mount": 287,
+              "restyle": 176.70000000018626,
+              "patch": 39.39999999990687,
+              "height": 73728
+            },
+            "current": {
+              "mount": 376.5,
+              "restyle": 353.60000000009313,
+              "patch": 53.8000000002794,
+              "height": 73728
+            },
+            "simple": {
+              "mount": 84.39999999990687,
+              "restyle": 47.5,
+              "patch": 31.100000000093132,
+              "height": 73728
+            }
+          },
+          {
+            "attrs": {
+              "mount": 180.3000000002794,
+              "restyle": 138.5,
+              "patch": 27.100000000093132,
+              "height": 73728
+            },
+            "tags": {
+              "mount": 313.60000000009313,
+              "restyle": 268.89999999990687,
+              "patch": 44.3000000002794,
+              "height": 73728
+            },
+            "simple": {
+              "mount": 72.3000000002794,
+              "restyle": 41.89999999990687,
+              "patch": 21.700000000186265,
+              "height": 73728
+            },
+            "current": {
+              "mount": 494.89999999990687,
+              "restyle": 418.70000000018626,
+              "patch": 56.299999999813735,
+              "height": 73728
+            }
+          },
+          {
+            "current": {
+              "mount": 599.7000000001863,
+              "restyle": 420.10000000009313,
+              "patch": 45.1999999997206,
+              "height": 73728
+            },
+            "attrs": {
+              "mount": 202.79999999981374,
+              "restyle": 151.60000000009313,
+              "patch": 43.10000000009313,
+              "height": 73728
+            },
+            "simple": {
+              "mount": 82.60000000009313,
+              "restyle": 43.89999999990687,
+              "patch": 21.600000000093132,
+              "height": 73728
+            },
+            "tags": {
+              "mount": 311.79999999981374,
+              "restyle": 276.5,
+              "patch": 44.39999999990687,
+              "height": 73728
+            }
+          },
+          {
+            "simple": {
+              "mount": 80.39999999990687,
+              "restyle": 49.3000000002794,
+              "patch": 26.699999999720603,
+              "height": 73728
+            },
+            "current": {
+              "mount": 391.10000000009313,
+              "restyle": 393,
+              "patch": 48.3000000002794,
+              "height": 73728
+            },
+            "tags": {
+              "mount": 302.89999999990687,
+              "restyle": 263.8000000002794,
+              "patch": 33.39999999990687,
+              "height": 73728
+            },
+            "attrs": {
+              "mount": 244,
+              "restyle": 162.10000000009313,
+              "patch": 35.89999999990687,
+              "height": 73728
+            }
+          },
+          {
+            "simple": {
+              "mount": 82.6999999997206,
+              "restyle": 57.3000000002794,
+              "patch": 22.199999999720603,
+              "height": 73728
+            },
+            "attrs": {
+              "mount": 181.10000000009313,
+              "restyle": 171.60000000009313,
+              "patch": 33.89999999990687,
+              "height": 73728
+            },
+            "current": {
+              "mount": 425.90000000037253,
+              "restyle": 388.29999999981374,
+              "patch": 51.200000000186265,
+              "height": 73728
+            },
+            "tags": {
+              "mount": 318.79999999981374,
+              "restyle": 307.10000000009313,
+              "patch": 47.700000000186265,
+              "height": 73728
+            }
+          },
+          {
+            "tags": {
+              "mount": 529.2000000001863,
+              "restyle": 279.1999999997206,
+              "patch": 38.8000000002794,
+              "height": 73728
+            },
+            "current": {
+              "mount": 414.39999999990687,
+              "restyle": 487.29999999981374,
+              "patch": 52.700000000186265,
+              "height": 73728
+            },
+            "attrs": {
+              "mount": 195.60000000009313,
+              "restyle": 158.60000000009313,
+              "patch": 28.899999999906868,
+              "height": 73728
+            },
+            "simple": {
+              "mount": 69.89999999990687,
+              "restyle": 56,
+              "patch": 27.600000000093132,
+              "height": 73728
+            }
+          },
+          {
+            "current": {
+              "mount": 424.3000000002794,
+              "restyle": 383,
+              "patch": 47,
+              "height": 73728
+            },
+            "simple": {
+              "mount": 71.5,
+              "restyle": 59,
+              "patch": 38.39999999990687,
+              "height": 73728
+            },
+            "tags": {
+              "mount": 333.39999999990687,
+              "restyle": 262.20000000018626,
+              "patch": 39,
+              "height": 73728
+            },
+            "attrs": {
+              "mount": 182.5,
+              "restyle": 165.39999999990687,
+              "patch": 38.10000000009313,
+              "height": 73728
+            }
+          }
+        ]
+      },
+      "checks": {
+        "current": [
+          "0px",
+          "16px",
+          "16px"
+        ],
+        "simple": [
+          "0px",
+          "0px",
+          "0px"
+        ],
+        "tags": [
+          "0px",
+          "16px",
+          "0px"
+        ],
+        "attrs": [
+          "0px",
+          "0px",
+          "16px"
+        ]
+      }
+    },
+    "firefox": {
+      "version": "153.0",
+      "samples": {
+        "deep": [
+          {
+            "simple": {
+              "mount": 76,
+              "restyle": 25,
+              "patch": 43,
+              "height": 94208
+            },
+            "attrs": {
+              "mount": 181,
+              "restyle": 138,
+              "patch": 44,
+              "height": 94208
+            },
+            "tags": {
+              "mount": 302,
+              "restyle": 213,
+              "patch": 51,
+              "height": 94208
+            },
+            "current": {
+              "mount": 538,
+              "restyle": 321,
+              "patch": 45,
+              "height": 94208
+            }
+          },
+          {
+            "attrs": {
+              "mount": 161,
+              "restyle": 126,
+              "patch": 28,
+              "height": 94208
+            },
+            "current": {
+              "mount": 365,
+              "restyle": 316,
+              "patch": 40,
+              "height": 94208
+            },
+            "tags": {
+              "mount": 277,
+              "restyle": 226,
+              "patch": 40,
+              "height": 94208
+            },
+            "simple": {
+              "mount": 71,
+              "restyle": 30,
+              "patch": 24,
+              "height": 94208
+            }
+          },
+          {
+            "attrs": {
+              "mount": 215,
+              "restyle": 139,
+              "patch": 46,
+              "height": 94208
+            },
+            "tags": {
+              "mount": 375,
+              "restyle": 250,
+              "patch": 34,
+              "height": 94208
+            },
+            "simple": {
+              "mount": 67,
+              "restyle": 29,
+              "patch": 27,
+              "height": 94208
+            },
+            "current": {
+              "mount": 357,
+              "restyle": 319,
+              "patch": 42,
+              "height": 94208
+            }
+          },
+          {
+            "attrs": {
+              "mount": 161,
+              "restyle": 120,
+              "patch": 31,
+              "height": 94208
+            },
+            "current": {
+              "mount": 377,
+              "restyle": 320,
+              "patch": 38,
+              "height": 94208
+            },
+            "tags": {
+              "mount": 264,
+              "restyle": 225,
+              "patch": 38,
+              "height": 94208
+            },
+            "simple": {
+              "mount": 81,
+              "restyle": 25,
+              "patch": 29,
+              "height": 94208
+            }
+          },
+          {
+            "attrs": {
+              "mount": 142,
+              "restyle": 93,
+              "patch": 32,
+              "height": 94208
+            },
+            "simple": {
+              "mount": 70,
+              "restyle": 39,
+              "patch": 30,
+              "height": 94208
+            },
+            "tags": {
+              "mount": 343,
+              "restyle": 189,
+              "patch": 42,
+              "height": 94208
+            },
+            "current": {
+              "mount": 334,
+              "restyle": 249,
+              "patch": 41,
+              "height": 94208
+            }
+          },
+          {
+            "tags": {
+              "mount": 278,
+              "restyle": 220,
+              "patch": 37,
+              "height": 94208
+            },
+            "simple": {
+              "mount": 67,
+              "restyle": 26,
+              "patch": 27,
+              "height": 94208
+            },
+            "attrs": {
+              "mount": 161,
+              "restyle": 134,
+              "patch": 41,
+              "height": 94208
+            },
+            "current": {
+              "mount": 424,
+              "restyle": 277,
+              "patch": 37,
+              "height": 94208
+            }
+          },
+          {
+            "simple": {
+              "mount": 77,
+              "restyle": 27,
+              "patch": 25,
+              "height": 94208
+            },
+            "attrs": {
+              "mount": 138,
+              "restyle": 94,
+              "patch": 34,
+              "height": 94208
+            },
+            "current": {
+              "mount": 296,
+              "restyle": 266,
+              "patch": 42,
+              "height": 94208
+            },
+            "tags": {
+              "mount": 236,
+              "restyle": 182,
+              "patch": 32,
+              "height": 94208
+            }
+          }
+        ]
+      },
+      "checks": {
+        "current": [
+          "0px",
+          "16px",
+          "16px"
+        ],
+        "simple": [
+          "0px",
+          "0px",
+          "0px"
+        ],
+        "tags": [
+          "0px",
+          "16px",
+          "0px"
+        ],
+        "attrs": [
+          "0px",
+          "0px",
+          "16px"
+        ]
+      }
+    },
+    "webkit": {
+      "version": "26.5",
+      "samples": {
+        "deep": [
+          {
+            "attrs": {
+              "mount": 122,
+              "restyle": 43,
+              "patch": 52,
+              "height": 77824
+            },
+            "simple": {
+              "mount": 117,
+              "restyle": 40,
+              "patch": 52,
+              "height": 77824
+            },
+            "current": {
+              "mount": 137,
+              "restyle": 56,
+              "patch": 55,
+              "height": 77824
+            },
+            "tags": {
+              "mount": 297,
+              "restyle": 92,
+              "patch": 86,
+              "height": 77824
+            }
+          },
+          {
+            "simple": {
+              "mount": 208,
+              "restyle": 62,
+              "patch": 88,
+              "height": 77824
+            },
+            "attrs": {
+              "mount": 214,
+              "restyle": 62,
+              "patch": 84,
+              "height": 77824
+            },
+            "tags": {
+              "mount": 225,
+              "restyle": 84,
+              "patch": 101,
+              "height": 77824
+            },
+            "current": {
+              "mount": 112,
+              "restyle": 54,
+              "patch": 41,
+              "height": 77824
+            }
+          },
+          {
+            "attrs": {
+              "mount": 96,
+              "restyle": 45,
+              "patch": 77,
+              "height": 77824
+            },
+            "tags": {
+              "mount": 126,
+              "restyle": 48,
+              "patch": 48,
+              "height": 77824
+            },
+            "current": {
+              "mount": 125,
+              "restyle": 50,
+              "patch": 50,
+              "height": 77824
+            },
+            "simple": {
+              "mount": 108,
+              "restyle": 39,
+              "patch": 46,
+              "height": 77824
+            }
+          },
+          {
+            "simple": {
+              "mount": 115,
+              "restyle": 42,
+              "patch": 48,
+              "height": 77824
+            },
+            "attrs": {
+              "mount": 108,
+              "restyle": 44,
+              "patch": 47,
+              "height": 77824
+            },
+            "current": {
+              "mount": 123,
+              "restyle": 56,
+              "patch": 52,
+              "height": 77824
+            },
+            "tags": {
+              "mount": 127,
+              "restyle": 50,
+              "patch": 47,
+              "height": 77824
+            }
+          },
+          {
+            "simple": {
+              "mount": 110,
+              "restyle": 39,
+              "patch": 46,
+              "height": 77824
+            },
+            "attrs": {
+              "mount": 129,
+              "restyle": 83,
+              "patch": 53,
+              "height": 77824
+            },
+            "tags": {
+              "mount": 129,
+              "restyle": 49,
+              "patch": 70,
+              "height": 77824
+            },
+            "current": {
+              "mount": 168,
+              "restyle": 56,
+              "patch": 54,
+              "height": 77824
+            }
+          },
+          {
+            "attrs": {
+              "mount": 136,
+              "restyle": 47,
+              "patch": 48,
+              "height": 77824
+            },
+            "simple": {
+              "mount": 143,
+              "restyle": 42,
+              "patch": 44,
+              "height": 77824
+            },
+            "tags": {
+              "mount": 117,
+              "restyle": 52,
+              "patch": 45,
+              "height": 77824
+            },
+            "current": {
+              "mount": 160,
+              "restyle": 54,
+              "patch": 48,
+              "height": 77824
+            }
+          },
+          {
+            "tags": {
+              "mount": 138,
+              "restyle": 48,
+              "patch": 49,
+              "height": 77824
+            },
+            "current": {
+              "mount": 161,
+              "restyle": 53,
+              "patch": 48,
+              "height": 77824
+            },
+            "simple": {
+              "mount": 119,
+              "restyle": 38,
+              "patch": 52,
+              "height": 77824
+            },
+            "attrs": {
+              "mount": 132,
+              "restyle": 47,
+              "patch": 51,
+              "height": 77824
+            }
+          }
+        ]
+      },
+      "checks": {
+        "current": [
+          "0px",
+          "16px",
+          "16px"
+        ],
+        "simple": [
+          "0px",
+          "0px",
+          "0px"
+        ],
+        "tags": [
+          "0px",
+          "16px",
+          "0px"
+        ],
+        "attrs": [
+          "0px",
+          "0px",
+          "16px"
+        ]
+      }
+    }
+  }
+}

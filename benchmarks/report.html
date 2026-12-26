@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOM-Tiefe und CSS-Resets · Effective Reset</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f4;color:#172e35;font:16px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1060px,94%);margin:38px auto 60px}
+header{border-top:4px solid;padding:18px 0 2px}
+small,.tag{font:600 12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em}
+.tag{color:#006d60}h1{font-size:clamp(28px,4.6vw,48px);letter-spacing:-.045em;line-height:1.04;margin:16px 0}
+h2{font-size:21px;letter-spacing:-.025em;margin:0 0 6px}
+p{margin:6px 0 16px;max-width:82ch;color:#466167}
+.controls{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 20px}
+label{display:grid;gap:5px;font-weight:600;font-size:13px;flex:auto}
+select{appearance:auto;background:white;border:1px solid #aebfbd;border-radius:6px;color:inherit;padding:9px;font:inherit;font-size:15px}
+section{padding:22px;background:#fff;border:1px solid #d5deda;border-radius:10px;margin-bottom:16px}
+#overview{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-bottom:20px}
+.summary{background:#e2eeea;border-radius:7px;padding:14px 18px;font-size:14px}
+.summary strong{display:block;color:#006457;font-size:30px;letter-spacing:-.03em}
+.summary.active{background:#113e41;color:#e3f9f4}.summary.active strong{color:#9df4dd}
+.table{display:grid;grid-template-columns:minmax(148px,1.4fr) 3fr 86px 136px;align-items:center;gap:14px;padding:9px 0;border-top:1px solid #e8ecea;font-size:14px}
+.track{height:12px;background:#f3f5f4;border-radius:2px;overflow:hidden}
+.bar{height:100%;background:#a2b3bd}
+.current{font-weight:700;color:#006457}.current .bar{background:#007a68}
+.simple .bar{background:#203d48}.scoped .bar{background:#c4842c}
+.num{text-align:right}.sub{color:#476069;font-size:13px}.caption{font-size:14px}
+details{padding:6px 0}summary{cursor:pointer;font-weight:600}
+@media(max-width:640px){
+  section{padding:14px}main{margin-top:16px}#overview{gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .summary{padding:10px 6px;font-size:11px}.summary strong{font-size:21px}
+  .table{grid-template-columns:1fr 66px 99px;gap:4px;font-size:12px}
+  .track{grid-column:1/-1;grid-row:2;height:7px}.sub{font-size:11px}.axes{display:none}
+}
+</style>
+<main>
+<header>
+<div class="tag">Effective Reset &nbsp; / &nbsp; Browser-Benchmark</div>
+<h1>Was kostet die Vorfahrenprüfung?</h1>
+<p>Wie verändern Baumtiefe und Elementzahl die Laufzeit? Verglichen werden die aktuelle CSS-Datei, Kontrollvarianten und die ausgewählten Referenzdateien.</p>
+</header>
+<div class="controls">
+<label>Vorgang<select id="phase"><option value="restyle">Stile neu berechnen</option><option value="mount">Teilbaum einfügen</option><option value="patch">512 Absätze ersetzen</option></select></label>
+<label>Elemente · Verschachtelung<select id="shape"></select></label>
+<label>Detailvergleich<select id="browser"></select></label>
+</div>
+<h2>Aktueller Reset im Verhältnis zur Variante ohne Vorfahrenprüfung</h2>
+<p class="caption" id="legend"></p>
+<div id="overview" aria-live="polite"></div>
+<section>
+<h2 id="heading"></h2>
+<p class="caption" id="description"></p>
+<div class="table sub"><span>Stylesheet</span><span class="axes">Laufzeit in Millisekunden</span><span class="num">Median</span><span class="num">25.–75. Perzentil</span></div>
+<div id="comparison"></div>
+</section>
+<section>
+<h2>Einfluss der Baumtiefe</h2>
+<p class="caption">Der gewählte Vorgang bei 8.192 Elementen. Pro Ebene enthält ein div einen Absatz und gegebenenfalls das nächste div.</p>
+<div id="depth"></div>
+</section>
+<details open>
+<summary>Messverfahren und Grenzen</summary>
+<p id="setup"></p>
+<p>Jeder Lauf fügt einen vorbereiteten Baum ein, ändert danach die Konturfarbe aller Nachfahren über eine Klasse am Wurzelelement und ersetzt schließlich 512 gleichmäßig verteilte Absätze durch identische Kopien. Jede Zeitmessung schließt eine synchrone Layoutabfrage ein. Netzwerk, HTML-Parsing, Vorbereitung des Baums und die Bildausgabe sind ausgeklammert.</p>
+<p>Die Kontrollvariante „Ohne Prüfung“ behält die CSS-Deklarationen bei und lässt nur die Prüfung der Vorfahren weg. In der Variante mit Komponenten ist dadurch ein Viertel der Zweige ungeschützt, was auch die Geometrie verändert. Bei den Artikelkarten enthält jeder der 1.024 Artikel 16 Elemente einschließlich des Artikels selbst. Die experimentelle @scope-Regel gilt nur im Dokument. Die anderen Resets haben jeweils eigene Layout- und Schriftvorgaben.</p>
+<p>Die Balken beginnen bei null und sind auf den höchsten Median im jeweiligen Diagramm skaliert. Kleine Unterschiede innerhalb der Streuung erlauben keine verlässliche Rangfolge. Absolute Zeiten hängen von Hardware und Auslastung ab.</p>
+</details>
+</main>
+<script>
+const data = /*DATA*/;
+const $ = id => document.getElementById(id);
+const labels = {current:"@effective/reset", simple:"Ohne Prüfung", tags:"Nur Elementnamen", attrs:"Nur Attribute", scoped:"@scope", native:"Browserstandard",
+  effective:"@effective/css", previous:"@effective/css-reset", modern:"modern-normalize",
+  normalize:"Normalize.css", new:"The New CSS Reset", preflight:"Tailwind Preflight"};
+const browsers = {chromium:"Chromium",firefox:"Firefox",webkit:"WebKit"};
+const names = {catalog:"16.384 · 1.024 Artikelkarten", small:"1.024 · 8 Ebenen",wide:"8.192 · 8 Ebenen",medium:"8.192 · 32 Ebenen",
+  deep:"8.192 · 128 Ebenen",mixed:"8.192 · 32 Ebenen mit Komponenten"};
+const fmt = n => n.toLocaleString("de-DE",{minimumFractionDigits:1,maximumFractionDigits:1});
+const available = key => [...new Set(data.entries.map(row => row[key]))];
+for (const id of available("engine")) $("browser").add(new Option(browsers[id],id));
+for (const id of available("id")) $("shape").add(new Option(names[id],id));
+if (available("id").includes("deep")) $("shape").value = "deep";
+function rows(target, values) {
+  $(target).replaceChildren();
+  const max = Math.max(...values.map(row => row.median), .001);
+  for (const row of values) {
+    const node = document.createElement("div");
+    node.className = "table " + row.variant;
+    node.innerHTML = '<span></span><div class="track"><div class="bar"></div></div><span class="num"></span><span class="num sub"></span>';
+    node.children[0].textContent = row.name ?? labels[row.variant];
+    node.querySelector(".bar").style.width = (100 * row.median / max) + "%";
+    node.children[2].textContent = fmt(row.median) + " ms";
+    node.children[3].textContent = fmt(row.q1) + " – " + fmt(row.q3);
+    $(target).append(node);
+  }
+}
+function draw() {
+  const phase = $("phase").value, id = $("shape").value, engine = $("browser").value;
+  const times = data.entries.filter(row => row.phase === phase);
+  const selected = times.filter(row => row.id === id);
+  $("overview").replaceChildren();
+  for (const key of available("engine")) {
+    const values = selected.filter(row => row.engine === key);
+    const a = values.find(row => row.variant === "current");
+    const b = values.find(row => row.variant === "simple");
+    if (!a || !b) continue;
+    const node = document.createElement("div");
+    node.className = "summary" + (key === engine ? " active" : "");
+    node.innerHTML = '<b></b><strong></strong><span></span>';
+    node.children[0].textContent = browsers[key];
+    node.children[1].textContent = b.median ? fmt(a.median/b.median) + "×" : "–";
+    node.children[2].textContent = fmt(a.median) + " / " + fmt(b.median) + " ms";
+    $("overview").append(node);
+  }
+  $("legend").textContent = id === "mixed" ? "Achtung, die beiden Varianten erzeugen hier unterschiedliche Abstände." :
+    "Zeit mit und ohne Vorfahrenprüfung bei gleichem Layout. 2,0× bedeutet die doppelte Laufzeit.";
+  const view = selected.filter(row => row.engine === engine);
+  $("heading").textContent = browsers[engine] + " " + (view[0]?.version ?? "");
+  $("description").textContent = view.some(v => v.variant === "tags") ?
+    "Getrennte Prüfung der Elementnamen und der Attribute in einer eigenen Messreihe." : view.length > 4 ? "Alle Varianten einschließlich der sechs Referenzdateien." :
+    "Kontrollmessungen. Der vollständige Vergleich umfasst die Artikelkarten und die Bäume mit 8.192 Elementen bei 8 und 128 Ebenen.";
+  rows("comparison",view.sort((a,b) => a.median-b.median));
+  const depth = [];
+  for (const shape of ["wide","medium","deep"]) {
+    for (const key of ["current","simple","scoped"]) {
+      const row = times.find(r => r.engine === engine && r.id === shape && r.variant === key);
+      if (row) depth.push({...row,name:row.levels+" · "+labels[key]});
+    }
+  }
+  rows("depth",depth);
+  $("depth").parentElement.hidden = depth.length < 6;
+}
+$("setup").textContent = data.runs+" Messrunden je Variante. Die Zahl der zusätzlichen Aufwärmrunden beträgt "+data.warmup+". Die Reihenfolge wechselt pro Runde. Alle Browser liefen nacheinander ohne sichtbares Fenster bei "+data.viewport.width+" × "+data.viewport.height+" Pixeln auf "+data.cpu+".";
+for (const select of document.querySelectorAll("select")) select.addEventListener("change",draw);
+draw();
+</script>
+</html>
