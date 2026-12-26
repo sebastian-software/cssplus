@@ -1,0 +1,34 @@
+# Browser test notes
+
+The first full run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field and atom source modules at revision [a72fdf0](https://github.com/sebastian-software/htmlplus/tree/a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e). All pages ran headless at 1280 × 900. Each project ran the same 17 cases, including a CSS asset consistency check.
+
+| Engine | Passed | Skipped | Failed |
+| --- | ---: | ---: | ---: |
+| Chromium 156.0.8078.79 | 17 | 0 | 0 |
+| Firefox 153.0 | 17 | 0 | 0 |
+| Playwright WebKit 26.5 | 17 | 0 | 0 |
+
+## Which margins change?
+
+The test component sets a 13px host padding and a 17px margin for both kinds of slotted paragraph. Its internal paragraph has its own 19px margin. The first three rows below are measured by the same test. The negative control is a deliberately universal rule in a layer.
+
+| Styles | Host padding | Named slot | Default slot | Internal paragraph |
+| --- | ---: | ---: | ---: | ---: |
+| Component alone | 13px | 17px | 17px | 19px |
+| Document reset | 13px | 17px | 17px | 19px |
+| Universal control added | 0px | 0px | 0px | 19px |
+
+The [cascade context rule](https://www.w3.org/TR/css-cascade-5/#cascade-context) gives normal outer author declarations priority over competing inner declarations. A low layer and zero specificity still allow accidental changes to a host or its assigned children. The reset avoids matching these elements.
+
+An early experiment used `@scope (:root, :host)` with a lower limit on unknown elements. On this Firefox build, native paragraphs in the shadow root retained their default margin. The same probe reset them in Chromium and WebKit. The current CSS checks ancestors via selectors in each tree and works with inline styles and constructed sheets in the tested builds.
+
+## Coverage
+
+- [Component tests](../tests/components.spec.mjs) cover an unregistered tag, upgrades, light DOM, slot reassignment, moving a paragraph, an explicit boundary, an unmarked native host, open and closed roots, fallback content, nested components and an opt-in slot rule. The unmarked native host test records a known limitation. It expects a plain div to receive the layout reset.
+- [Document tests](../tests/document.spec.mjs) check RTL, vertical text, native form controls, keyboard focus, hidden content, modal geometry, popovers, list semantics in CSS, inline SVG and application overrides.
+- [Inventory](../tests/inventory.spec.mjs) compares 11 computed properties on 40 element instances before and after the reset in the same engine. It records a JSON attachment per browser. The browser's native values are the baseline for any property outside the contract.
+- [Naos](../tests/naos.spec.mjs) and [html+](../tests/htmlplus.spec.mjs) tests use compiled components. For the full run, set the source checkout path as described in the [integration guide](integrations.md#html).
+
+## Before a stable release
+
+Test Safari on macOS and iOS, Android devices, forced colors, zoom, fragment navigation with hidden-until-found and screen reader behavior. A visible list marker alone cannot establish accessibility. Measure selector matching on large and deeply nested applications. Check minimum supported browser versions and revisit the HTML ancestor list when adding elements. No upstream repository changes or registry publication are required for these checks.

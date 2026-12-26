@@ -1,0 +1,74 @@
+# Using the reset in component libraries
+
+## Naos
+
+[Naos styling and declarative shadow DOM](https://github.com/sebastian-software/naos-ui/blob/b637d96578fe6d9d0d0b6ef8e2eddb0761c4f7a6/docs/styling-and-dsd.md) describes the two style delivery paths. Keep the reset an author choice per component. A panel with several headings and paragraphs gains a consistent starting point. A small icon or button may gain nothing.
+
+**Client rendering.** Use the [text entry](../README.md#component) or Vite's inline CSS import. Naos compiles the style array into a lazy constructed sheet per component class. Multiple mounted instances share one sheet. Different classes may each include the same reset text in their own sheet. Avoid a raw CSS `@import` inside `replaceSync()`.
+
+**Declarative shadow DOM.** Use the same [panel fixture](../tests/fixtures/panel.wc.tsx) for static and client builds.
+
+```tsx
+import reset from "@effective/reset/reset.css?inline";
+import panel from "./panel.css?inline";
+
+export const options = { styles: [reset, panel] };
+```
+
+For the compiler API, pass the resolved style texts under the local binding names. A Node build script can load the package text and the local CSS file like this.
+
+```js
+import { readFileSync } from "node:fs";
+import { renderDeclarativeShadowDom } from "@naos-ui/compiler";
+import reset from "@effective/reset/text";
+
+const filename = "src/panel.wc.tsx";
+const { html } = renderDeclarativeShadowDom({
+  filename,
+  source: readFileSync(filename, "utf8"),
+  inlineStyles: { reset, panel: readFileSync("src/panel.css", "utf8") },
+});
+```
+
+The [Naos tests](../tests/naos.spec.mjs) use the actual 2.0.1 compiler and runtime. esbuild resolves CSS imports as text for the client bundle. The static test checks the heading's computed margins before hydration, node identity after hydration and preservation of local padding. This tests the compiler API. The CLI's own package resolution and a full Vite application are separate integration points.
+
+## html+
+
+The [shared styles](https://github.com/sebastian-software/htmlplus/blob/a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e/src/styles.ts) already handle host typography, universal box sizing and forced colors. Keep these declarations. This reset covers a narrower set of elements and leaves native controls and pseudo-elements alone.
+
+For a new component with internal layout, add the reset ahead of its own CSS in the source component.
+
+```tsx
+import reset from "@effective/reset/text";
+import { accordionStyle } from "./accordion-style.js";
+
+export const options = { define: false, styles: [reset, accordionStyle] };
+```
+
+This is a proposed integration for the [accordion view](https://github.com/sebastian-software/htmlplus/blob/a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e/src/accordion.wc.tsx). Its heading currently declares its own margin and font. Test for visual parity before removing such declarations. Keep specific control styles and the existing CSS variable contract.
+
+The [field](https://github.com/sebastian-software/htmlplus/blob/a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e/src/field.wc.tsx) contains just a slot. An internal layout reset offers little here. Its input lives in light DOM and [uses explicit slotted styles](https://github.com/sebastian-software/htmlplus/blob/a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e/src/native-field-styles.ts). The atom mostly renders spans and inherits typography. Prefer opting in where the template uses native blocks.
+
+To run the [compatibility test](../tests/htmlplus.spec.mjs) from the project root, provide the html+ source checkout. The test bundles the registration entry points and their checked-in generated runtime. It does not need an npm installation inside html+.
+
+```sh
+git clone https://github.com/sebastian-software/htmlplus.git .fixtures/htmlplus
+git -C .fixtures/htmlplus checkout a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e
+HTMLPLUS_DIR=.fixtures/htmlplus npm test
+```
+
+The test compares the controls before adding CSS, after loading document CSS and after adding a separate reset sheet inside both roots. It also checks focus delegation and native form data. Neither upstream library is modified.
+
+## Content supplied by the caller
+
+A component's own `h2` and a caller's `<p slot="body">` live in different trees. The shared reset only handles the former. To control the latter, the component can deliberately set a default for direct assignments to one slot.
+
+```css
+@layer effective-reset {
+  slot[name="body"]::slotted(:where(p, h2, blockquote)) {
+    margin: 0;
+  }
+}
+```
+
+The [slot test](../tests/components.spec.mjs) verifies that an unassigned descendant paragraph inside a projected section and the default slot retain their margins. A normal document rule can override this default. To style a whole supplied article, define a light-DOM stylesheet owned by the application or render the relevant elements inside the component.

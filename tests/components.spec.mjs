@@ -1,0 +1,155 @@
+import { test, expect, css, render } from "./helpers.mjs";
+
+test("document styles preserve host, named slots, default slots and their subtrees", async ({ page }) => {
+  await render(page, `<x-card><p slot="caption">Name</p><p>Body</p>
+    <section><p>Nested</p></section></x-card><p>Outside</p>`, false);
+  await page.evaluate(() => {
+    customElements.define("x-card", class extends HTMLElement {
+      constructor() {
+        super();
+        this.attachShadow({ mode: "open" }).innerHTML = `
+          <style>
+            :host { display: block; padding: 13px; box-sizing: content-box }
+            ::slotted(p) { margin: 17px }
+            p { margin: 19px }
+          </style>
+          <slot name="caption"></slot><slot></slot><p>Internal</p>`;
+      }
+    });
+  });
+  const read = () => page.evaluate(() => {
+    const host = document.querySelector("x-card");
+    return [
+      getComputedStyle(host).paddingTop, getComputedStyle(host).boxSizing,
+      ...[...host.querySelectorAll("p")].map(p => getComputedStyle(p).marginTop),
+      getComputedStyle(host.shadowRoot.querySelector("p")).marginTop
+    ];
+  });
+  const before = await read();
+  expect(before).toEqual(["13px", "content-box", "17px", "17px", "16px", "19px"]);
+  await page.addStyleTag({ content: css });
+  expect(await read()).toEqual(before);
+  await expect(page.locator("body > p")).toHaveCSS("margin", "0px");
+  await page.addStyleTag({ content: "@layer control { :where(*) { margin:0; padding:0; box-sizing:border-box } }" });
+  expect(await read()).toEqual(["0px", "border-box", "0px", "0px", "0px", "19px"]);
+});
+
+test("protects light DOM before registration, during upgrade and after reparenting", async ({ page }) => {
+  await render(page, `<main><p>Moving</p></main><x-late><section><p>Late</p></section></x-late>
+    <x-light><figure>Light</figure></x-light>`);
+  const result = await page.evaluate(() => {
+    const host = document.querySelector("x-late");
+    const nested = host.querySelector("p");
+    const p = document.querySelector("main p");
+    const margin = el => getComputedStyle(el).marginTop;
+    const values = [margin(nested), margin(p)];
+    customElements.define("x-light", class extends HTMLElement {});
+    customElements.define("x-late", class extends HTMLElement {
+      constructor() {
+        super();
+        this.attachShadow({mode: "open"}).innerHTML = `
+          <style>::slotted(p) {margin: 21px}</style>
+          <slot></slot><slot name="other"></slot>`;
+      }
+    });
+    values.push(margin(nested), margin(document.querySelector("x-light figure")));
+    host.append(p);
+    values.push(margin(p));
+    p.slot = "other";
+    values.push(margin(p), p.assignedSlot.name);
+    p.removeAttribute("slot");
+    document.querySelector("main").append(p);
+    values.push(margin(p));
+    return values;
+  });
+  expect(result).toEqual(["16px", "0px", "16px", "16px", "21px", "21px", "other", "0px"]);
+});
+
+test("recognizes explicit boundaries and documents the native host limit", async ({ page }) => {
+  await render(page, `<div id="bare"><p>Body</p></div><div data-reset-skip><p>Body</p></div>
+    <section is="custom-section"><p>Body</p></section><div slot="named"><p>Body</p></div>`);
+  const values = await page.evaluate(() => [...document.querySelectorAll("body > div, section")].map(el => {
+    el.attachShadow({ mode: "open" }).innerHTML =
+      "<style>:host {padding: 11px} ::slotted(p) {margin: 17px}</style><slot></slot>";
+    return [getComputedStyle(el).paddingTop, getComputedStyle(el.querySelector("p")).marginTop];
+  }));
+  expect(values).toEqual([["0px", "0px"], ["11px", "17px"], ["11px", "17px"], ["11px", "17px"]]);
+});
+
+for (const mode of ["open", "closed"]) {
+  test(`component opt-in with a shared sheet in ${mode} roots`, async ({ page }) => {
+    await render(page, `<p>Document</p><x-one></x-one><x-two></x-two><x-three></x-three>`, false);
+    const values = await page.evaluate(({ css, mode }) => {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(css);
+      const roots = ["x-one", "x-two", "x-three"].map((name, i) => {
+        const root = document.querySelector(name).attachShadow({ mode });
+        root.innerHTML = `<style>:host { --brand: rgb(10, 20, 30) }
+          h2 { color:var(--brand); padding:7px }</style>
+          <h2>Title</h2><slot><p>Fallback</p></slot><x-child><p>Child</p></x-child>`;
+        if (i < 2) root.adoptedStyleSheets = [sheet];
+        return root;
+      });
+      const read = root => {
+        const title = getComputedStyle(root.querySelector("h2"));
+        return [title.marginTop, title.paddingTop, title.color,
+          getComputedStyle(root.querySelector("slot p")).marginTop,
+          getComputedStyle(root.querySelector("x-child p")).marginTop];
+      };
+      return { values: roots.map(read), outside: getComputedStyle(document.querySelector("p")).marginTop,
+        shared: roots[0].adoptedStyleSheets[0] === roots[1].adoptedStyleSheets[0] };
+    }, { css, mode });
+    expect(values.shared).toBe(true);
+    expect(values.outside).toBe("16px");
+    expect(values.values[0]).toEqual(["0px", "7px", "rgb(10, 20, 30)", "0px", "16px"]);
+    expect(values.values[1]).toEqual(values.values[0]);
+    expect(values.values[2][0]).not.toBe("0px");
+    expect(values.values[2][3]).toBe("16px");
+  });
+}
+
+test("document and nested shadow roots opt in independently", async ({ page }) => {
+  await render(page, `<p>Outside</p><x-outer><p>Supplied</p></x-outer>`);
+  const result = await page.evaluate(css => {
+    const outer = document.querySelector("x-outer").attachShadow({mode: "open"});
+    outer.innerHTML = `<style>${css}</style><p>Outer</p><slot></slot><x-inner><p>Projected</p></x-inner>`;
+    const inner = outer.querySelector("x-inner").attachShadow({mode: "open"});
+    inner.innerHTML = `<style>::slotted(p) { margin: 12px }</style><slot></slot><p>Inner</p>`;
+    const read = () => [document.querySelector("p"), document.querySelector("x-outer p"),
+      outer.querySelector("p"), outer.querySelector("x-inner p"), inner.querySelector("p")]
+      .map(el => getComputedStyle(el).marginTop);
+    const before = read();
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(css);
+    inner.adoptedStyleSheets = [sheet];
+    return [before, read()];
+  }, css);
+  expect(result).toEqual([
+    ["0px", "16px", "0px", "12px", "16px"],
+    ["0px", "16px", "0px", "12px", "0px"],
+  ]);
+});
+
+test("a component can normalize only the direct content of its selected slot", async ({ page }) => {
+  await render(page, `<x-post>
+    <p slot="body">Intro</p><section slot="body"><p>Nested</p></section>
+    <p>Footer</p></x-post>`);
+  const result = await page.evaluate(css => {
+    const host = document.querySelector("x-post");
+    host.attachShadow({ mode: "open" }).innerHTML = `
+      <style>
+        ${css}
+        @layer effective-reset {
+          slot[name="body"]::slotted(:where(p, h2, blockquote)) { margin: 0 }
+        }
+      </style>
+      <slot name="body"></slot><slot></slot>`;
+    const read = () => [...host.querySelectorAll("p")].map(p => getComputedStyle(p).marginTop);
+    const before = read();
+    const app = document.createElement("style");
+    app.textContent = 'x-post > p[slot="body"] { margin: 9px }';
+    document.head.append(app);
+    return [before, read()];
+  }, css);
+  expect(result).toEqual([["0px", "16px", "16px"], ["9px", "16px", "16px"]]);
+});

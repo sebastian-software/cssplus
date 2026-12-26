@@ -1,0 +1,35 @@
+name: Browser tests
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: sebastian-software/htmlplus
+          ref: a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e
+          path: .fixtures/htmlplus
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm test -- --reporter=list,html
+        env:
+          HTMLPLUS_DIR: .fixtures/htmlplus
+          PLAYWRIGHT_HTML_OPEN: never
+      - run: npm pack --dry-run
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-report
+          path: playwright-report/

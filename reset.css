@@ -1,0 +1,37 @@
+/* Load once in the document or opt in per shadow root. */
+@layer effective-reset {
+  :where(
+    body, main, header, footer, nav, aside, section, article, search, div,
+    address, form, hgroup, h1, h2, h3, h4, h5, h6, p, pre, blockquote,
+    figure, figcaption, hr, dl, dt, dd, li, ul, ol, menu
+  ):not(:where(
+    /* Stop at unknown ancestors, including custom tags before upgrade.
+       A shadow host is outside its own shadow tree's ancestor chain. */
+    :not(
+      html, body, main, header, footer, nav, aside, section, article, search,
+      div, address, form, hgroup, h1, h2, h3, h4, h5, h6, p, pre, blockquote,
+      figure, figcaption, dl, dt, dd, li, ul, ol, menu, details, summary,
+      table, caption, thead, tbody, tfoot, tr, td, th, fieldset, legend,
+      a, span, button, label, slot, ins, del, map, object, canvas, noscript,
+      abbr, b, bdi, bdo, cite, code, data, dfn, em, i, kbd, mark, q, ruby,
+      rp, rt, s, samp, small, strong, sub, sup, time, u, var, output
+    ) *,
+    /* Protect these elements as well as their descendants. Dialogs are
+       already outside the ancestor list. */
+    [is], [slot], [popover], [data-reset-skip],
+    :is([is], [slot], [popover], [data-reset-skip]) *
+  )) {
+    box-sizing: border-box;
+    margin: 0;
+
+    /* Keep outside markers visible on ordinary lists. */
+    &:not(:where(ul, ol, menu)) {
+      padding: 0;
+    }
+
+    &:where(ul, ol):where([data-layout-list][role="list"]) {
+      padding: 0;
+      list-style: none;
+    }
+  }
+}

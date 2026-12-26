@@ -1,0 +1,35 @@
+{
+  "name": "@effective/reset",
+  "version": "0.1.0-alpha.0",
+  "private": true,
+  "description": "A layout reset for documents and individual shadow roots",
+  "type": "module",
+  "files": [
+    "reset.css",
+    "reset.js",
+    "reset.d.ts",
+    "docs"
+  ],
+  "exports": {
+    ".": "./reset.css",
+    "./reset.css": "./reset.css",
+    "./text": {
+      "types": "./reset.d.ts",
+      "default": "./reset.js"
+    }
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "prepack": "npm run build",
+    "test": "npm run build && playwright test"
+  },
+  "devDependencies": {
+    "@naos-ui/compiler": "2.0.1",
+    "@naos-ui/runtime": "2.0.1",
+    "@playwright/test": "1.62.0",
+    "esbuild": "0.25.12"
+  }
+}
