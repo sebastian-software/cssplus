@@ -148,8 +148,14 @@ test("editors, listboxes and file inputs shrink in block and grid forms without 
     }
   }
   await form.evaluate(node => node.style.font = "32px/1.5 sans-serif");
-  expect((await measure(320, "grid")).outer).toBe(320);
-  expect((await measure(180, "block")).outer).toBe(180);
+  for (const [width, display] of [[320, "grid"], [180, "block"]]) {
+    const enlarged = await measure(width, display);
+    const sizes = await form.locator("fieldset > *").evaluateAll(fields => fields.map(f => ({
+      type: f.type, box: f.offsetWidth, scroll: f.scrollWidth,
+      fieldset: f.parentElement.scrollWidth, min: getComputedStyle(f).minInlineSize
+    })));
+    expect(enlarged.outer, JSON.stringify(sizes)).toBe(width);
+  }
   await form.evaluate(node => node.style.font = "16px/24px sans-serif");
   await page.addStyleTag({ content: ":where(input, textarea, select) { max-inline-size: none }" });
   expect((await measure(180, "block")).widths).toEqual(wide.widths);
