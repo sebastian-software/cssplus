@@ -2,17 +2,27 @@
 
 cssplus starts with an element reset for design systems in modern browsers. Apply the same CSS to a page, a component's shadow root, or both. Each root opts in independently. The package has no runtime dependencies.
 
-**Local alpha.** The private package currently uses the provisional name `@effective/cssplus`. The unscoped [cssplus package on npm](https://www.npmjs.com/package/cssplus) is a separate project. Use Node.js 24 and npm to run `npm ci` and `npm pack` to produce an installable tarball.
-
 The reset leaves type sizes to the application. Responsive typography is a candidate for a future optional stylesheet.
+
+## Install @plus/css
+
+This alpha is private and distributed as a local tarball. The unscoped [cssplus package on npm](https://www.npmjs.com/package/cssplus) is a separate project.
+
+To build the tarball from source, run `npm ci` and `npm pack` in the cssplus checkout with Node.js 24. Install the resulting file in your application, adjusting the path as needed.
+
+```sh
+npm install ../cssplus/plus-css-0.1.0-alpha.2.tgz
+```
 
 ## Document
 
 Load the CSS near the start of your application through a bundler.
 
 ```js
-import "@effective/cssplus/reset.css";
+import "@plus/css/reset.css";
 ```
+
+The shorter `import "@plus/css"` loads the same stylesheet. For a shadow root, use [the text export](#component) instead.
 
 For plain HTML, copy [reset.css](reset.css) and use a stylesheet link. The rules live in `@layer effective-reset`. Element selectors have zero specificity. Pseudo-elements retain their type specificity. Declare that layer first if you manage layer order. Unlayered application styles take precedence.
 
@@ -30,7 +40,7 @@ See the [element inventory and design decisions](docs/element-defaults.md) for e
 Naos client-side components can use the text export directly in a `.wc.tsx` file.
 
 ```tsx
-import reset from "@effective/cssplus/text";
+import reset from "@plus/css/text";
 import panel from "./panel.css?inline";
 
 export const options = { styles: [reset, panel] };
@@ -45,7 +55,7 @@ For Naos prerendering, use the CSS asset with `?inline` and supply the CSS at bu
 Plain Web Components can share a constructed sheet across instances in one document.
 
 ```js
-import reset from "@effective/cssplus/text";
+import reset from "@plus/css/text";
 
 const sheet = new CSSStyleSheet();
 sheet.replaceSync(reset);

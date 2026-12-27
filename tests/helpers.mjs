@@ -1,5 +1,5 @@
 import { test as base, expect } from "@playwright/test";
-import css from "@effective/cssplus/text";
+import css from "@plus/css/text";
 
 export { expect, css };
 export const test = base.extend({

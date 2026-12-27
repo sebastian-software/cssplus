@@ -1,5 +1,5 @@
 {
-  "name": "@effective/cssplus",
+  "name": "@plus/css",
   "version": "0.1.0-alpha.2",
   "private": true,
   "description": "A layout reset for documents and individual shadow roots",

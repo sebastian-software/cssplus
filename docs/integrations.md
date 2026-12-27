@@ -9,7 +9,7 @@
 **Declarative shadow DOM.** Use the same [panel fixture](../tests/fixtures/panel.wc.tsx) for static and client builds.
 
 ```tsx
-import reset from "@effective/cssplus/reset.css?inline";
+import reset from "@plus/css/reset.css?inline";
 import panel from "./panel.css?inline";
 
 export const options = { styles: [reset, panel] };
@@ -20,7 +20,7 @@ For the compiler API, pass the resolved style texts under the local binding name
 ```js
 import { readFileSync } from "node:fs";
 import { renderDeclarativeShadowDom } from "@naos-ui/compiler";
-import reset from "@effective/cssplus/text";
+import reset from "@plus/css/text";
 
 const filename = "src/panel.wc.tsx";
 const { html } = renderDeclarativeShadowDom({
@@ -39,7 +39,7 @@ The [shared styles](https://github.com/sebastian-software/htmlplus/blob/a72fdf0a
 For a new component with internal layout, add the reset ahead of its own CSS in the source component.
 
 ```tsx
-import reset from "@effective/cssplus/text";
+import reset from "@plus/css/text";
 import { accordionStyle } from "./accordion-style.js";
 
 export const options = { define: false, styles: [reset, accordionStyle] };

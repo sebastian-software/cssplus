@@ -1,4 +1,4 @@
-import reset from "@effective/cssplus/reset.css?inline";
+import reset from "@plus/css/reset.css?inline";
 import panel from "./panel.css?inline";
 
 export const options = { styles: [reset, panel] };
