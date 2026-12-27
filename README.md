@@ -11,7 +11,7 @@ The source is public. This alpha of `@plus/css` is available as a local tarball 
 To build the tarball from source, run `npm ci` and `npm pack` in the cssplus checkout with Node.js 24. Install the resulting file in your application, adjusting the path as needed.
 
 ```sh
-npm install ../cssplus/plus-css-0.1.0-alpha.4.tgz
+npm install ../cssplus/plus-css-0.1.0-alpha.5.tgz
 ```
 
 ## Document
@@ -36,13 +36,14 @@ If you manage cascade layers, declare their order before loading the reset. In a
 - Images and videos shrink to fit their container along the inline axis, with automatic block size. Both are blocks, as is `canvas`. Inline SVG icons keep their native display. Use `display: inline` for an inline image.
 - Tables keep separate borders with zero spacing, reset text indentation and inherit the parent's border color. Use `border-collapse: collapse` for a shared grid.
 - Paragraphs and headings allow emergency breaks in long words and URLs. The reset leaves hyphenation to the application. See [language and wrapping](docs/element-defaults.md#language-and-wrapping).
-- Margins come off elements with browser spacing. The reset clears padding on roots, lists, table cells, fieldsets, legends and overlays. Native input, button, select, option and textarea padding remains for now.
+- Margins come off elements with browser spacing. The reset clears padding on roots, lists, table cells, fieldsets, legends and overlays.
+- Buttons, text editors, search, number, date and time inputs, textareas and selects start without padding. Controls inherit letter spacing and keep their native colors. Textareas resize along the block axis. See [form defaults](docs/element-defaults.md#form-controls) for the file button, single selects and exceptions.
 - `ul`, `ol` and `menu` start without bullets, numbering or indentation. For meaningful lists, consider `role="list"` on `ul` and `ol` to [preserve list semantics in Safari](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/list-style#accessibility). See [how to restore numbering](docs/element-defaults.md#restoring-behavior-after-the-reset).
 - After clearing spacing, ordinary dialogs get automatic inline margins. Modals and open popovers get automatic margins on both axes. Native opening, focus behavior and positioning remain in effect.
 - Headings, emphasis, code and controls inherit typography. The reset leaves links underlined and preserves focus outlines and native appearance. It removes borders on controls, horizontal rules, frames and overlays. **Supply your own visible control boundaries, separators and typographic hierarchy before shipping.** Native widgets can still draw their own chrome.
 - Custom tags and their light DOM are outside the reset. A component can opt in inside its shadow root without directly styling its host or projected content.
 
-See the [element guide](docs/element-defaults.md) for overrides and the [living architecture decisions](docs/adr/README.md) for the reasoning behind each group of rules. The [form comparison](docs/form-controls.md) informs the [open questions about native controls](docs/adr/0008-forms.md).
+See the [element guide](docs/element-defaults.md) for overrides and the [living architecture decisions](docs/adr/README.md) for the reasoning behind each group of rules. The [form comparison](docs/form-controls.md) records the measurements behind [ADR-0008](docs/adr/0008-forms.md).
 
 ## Component
 

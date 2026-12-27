@@ -1,12 +1,12 @@
 # Browser test notes
 
-The 0.1.0-alpha.4 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field and atom source modules at revision [a72fdf0](https://github.com/sebastian-software/htmlplus/tree/a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e). All pages ran headless at 1280 × 900. Each project ran the same 29 cases, including a CSS asset consistency check.
+The 0.1.0-alpha.5 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field and atom source modules at revision [a72fdf0](https://github.com/sebastian-software/htmlplus/tree/a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e). All pages ran headless at 1280 × 900. Each project ran the same 36 cases, including a CSS asset consistency check.
 
 | Engine | Passed | Skipped | Failed |
 | --- | ---: | ---: | ---: |
-| Chromium 156.0.8078.79 | 29 | 0 | 0 |
-| Firefox 153.0 | 29 | 0 | 0 |
-| Playwright WebKit 26.5 | 29 | 0 | 0 |
+| Chromium 156.0.8078.79 | 36 | 0 | 0 |
+| Firefox 153.0 | 36 | 0 | 0 |
+| Playwright WebKit 26.5 | 36 | 0 | 0 |
 
 ## Which margins change?
 
@@ -24,10 +24,11 @@ An early experiment used `@scope (:root, :host)` with a lower limit on unknown e
 
 ## Coverage
 
-The [decision index](adr/README.md) links the rationale to these checks. The [separate form comparison](form-controls.md) records observations about other stylesheets and the proposed changes. It runs independently of the regression suite.
+The [decision index](adr/README.md) links the rationale to these checks. The [separate form comparison](form-controls.md) measures six other resets and exercises textarea handles in two writing modes. It runs independently of the regression suite.
 
 - [Component tests](../tests/components.spec.mjs) cover an unregistered tag, upgrades, light DOM, slot reassignment, moving a paragraph, an explicit boundary, an unmarked native host, open and closed roots, fallback content, nested components and an opt-in slot rule. The unmarked native host test records a known limitation. A bare div keeps its host padding, while a paragraph projected into it is still reset.
 - [Document tests](../tests/document.spec.mjs) check declared layer order, RTL, vertical text, native form controls, keyboard focus, hidden content, overlay geometry, image widths, generated boxes, marker removal on nested lists, restored numbering, cascade keywords and application overrides.
+- [Form tests](../tests/forms.spec.mjs) cover padding and type changes, inherited tracking, light and dark control palettes, disabled and read-only states, number stepping, form data, single and multiple selects, file selection and RTL spacing, textarea rows, writing modes and component isolation.
 - [Layout tests](../tests/layout.spec.mjs) check image and video sizing, vertical writing, hidden media, table gaps, and a painted sticky header border after scrolling. Flex cases cover a German compound, raw and linked URLs, Arabic and Japanese. The tests verify discretionary breaks and author control over hyphenation without assuming an installed dictionary.
 - [Inventory](../tests/inventory.spec.mjs) records 23 computed properties on 152 samples, including 113 named HTML element types, before and after the reset in the same engine. It records a JSON attachment per browser. The test checks the [element-level contract](element-defaults.md), including selected properties that should keep their native values.
 - [Naos](../tests/naos.spec.mjs) and [html+](../tests/htmlplus.spec.mjs) tests use compiled components. For the full run, set the source checkout path as described in the [integration guide](integrations.md#html).

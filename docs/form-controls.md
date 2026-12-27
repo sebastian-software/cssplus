@@ -1,6 +1,6 @@
 # Native form controls
 
-[ADR-0008](adr/0008-forms.md) tracks the open decisions. This comparison records what the CSS files do and what the browsers returned on 2026-12-27.
+[ADR-0008](adr/0008-forms.md) records the accepted defaults. This comparison records what the CSS files do and what the browsers returned on 2026-12-27.
 
 ## What we learned from Effective CSS
 
@@ -23,28 +23,29 @@ The [comparison](https://github.com/sebastian-software/effective-css/blob/f60e4e
 
 ## What the browsers returned
 
-The fixture uses 18px type on a 24px line with 1px letter spacing, explicit font features and a variation axis. This table shows computed padding and measured heights under cssplus 0.1.0-alpha.4. Values are in CSS pixels. Padding follows CSS shorthand order.
+The fixture uses 18px type on a 24px line with 1px letter spacing, explicit font features and a variation axis. Heights are measured in CSS pixels. Each pair shows the result in [alpha.4](https://github.com/sebastian-software/cssplus/tree/15c9868b8eff236e3666e70806e446dfa18a139c) followed by alpha.5.
 
 | Control | Chromium 156 | Firefox 153 | WebKit 26.5 |
 | --- | --- | --- | --- |
-| Text input padding | 1 2 | 1 2 | 1 |
-| Button padding | 1 6 | 1 4 | 2 6 3 |
-| Textarea padding | 2 | 2 | 2 |
-| Select padding | 0 | 1 4 | 0 |
-| Button height | 26 | 26 | 29 |
-| Select height | 22 | 23 | 31 |
+| Text, search and number | 26 → 24 | 26 → 24 | 26 → 24 |
+| Button | 26 → 24 | 26 → 24 | 29 → 24 |
+| Textarea (two rows) | 52 → 48 | 52 → 48 | 52 → 48 |
+| Date | 26 → 24 | 26 → 24 | 28 → 26 |
+| Single select | 22 → 24 | 23 → 24 | 31 → 31 |
+| File input | 27 → 24 | 27 → 24 | 30 → 24 |
 
-- **Geometry.** Even with Preflight's zero padding, the select measured 22, 21 and 31px respectively. Padding alone cannot equalize native pickers.
-- **Typography.** With cssplus the text input computed to 18px with a 24px line, `"kern" 0` and `"wght" 550` in every engine. Tracking remained `normal`. Preflight reached 1px. The file button is a separate pseudo-element. Its reported settings differed from the surrounding input.
+- **Selects.** Zero padding alone yielded heights of 22, 21 and 31px. A trial with `block-size: 1lh` forced all three to 24px and clipped the WebKit label. With `min-block-size: 1lh`, the native widget can grow. Multiple and sized listboxes keep their own row geometry.
+- **Temporal fields.** Clearing the input padding leaves an extra 2px around Chromium's date segments. Resetting the internal wrapper brings the date control to 24px. The time control still measures about 24.9px there. WebKit retains 26px for date, time and datetime-local. Internal buttons keep their platform sizes.
+- **Typography.** In alpha.4 the text input inherited `"kern" 0` and `"wght" 550` but tracking remained `normal`. Alpha.5 reaches 1px in all three engines, including the file button. The button's `0.25em` inline-end margin measures 4.5px in this fixture.
 - **Color.** A dark panel uses `#f8fafc` text and intentionally retains a light control palette. With the later Effective CSS reset alone, all three engines computed `#f8fafc` on white for the text input. That pair has about 1.05:1 contrast. The disabled input also took the parent text color. cssplus kept black on white and a distinct disabled color. Preflight paired the inherited color with a transparent background. A full theme or matching `color-scheme` changes the scenario.
 - **Native affordances.** With The New CSS Reset the checked checkbox measured 0 × 0 in all three engines. With cssplus and both Effective CSS versions it measured 13 × 13, 14 × 14 and 12 × 12 respectively, matching the native boxes.
-- **Resizing.** All three engines reported `both` for the native and cssplus textarea, `vertical` with Preflight and `none` with the two `all: unset` resets. All parsed `resize: block`.
+- **Resizing.** All three engines reported `both` for the native and alpha.4 textarea, `vertical` with Preflight and `none` with the two `all: unset` resets. All parsed the `resize: block` rule in alpha.5.
 
 ### Can users drag the textarea?
 
 In a separate experiment the probe drags a bottom corner 45px outward and 40px down, trying the opposite corner when necessary. The table shows changes in width × height in Chromium and Firefox. Both returned the same dimensions, although Firefox used the lower left corner for vertical right-to-left writing.
 
-| Writing mode | `both` | `block` | `vertical` |
+| Writing mode | `both` | cssplus (`block`) | `vertical` |
 | --- | --- | --- | --- |
 | `horizontal-tb` | +45 × +40 | 0 × +40 | 0 × +40 |
 | `vertical-rl` | +45 × +40 | +45 × 0 | 0 × +40 |

@@ -11,7 +11,7 @@ Each record explains one choice in cssplus. Start with the current decision. The
 | [ADR-0005](0005-media.md) | accepted | Media sizing, display and native hiding |
 | [ADR-0006](0006-tables.md) | accepted | Cell spacing, rounded frames and sticky headers |
 | [ADR-0007](0007-wrapping.md) | accepted | Wrapping, intrinsic sizing and hyphenation |
-| [ADR-0008](0008-forms.md) | proposed | Control padding, typography, colors and resizing |
+| [ADR-0008](0008-forms.md) | accepted | Native editors, selects, file buttons, colors and resizing |
 
 ## Updating a decision
 
