@@ -17,7 +17,11 @@ test("the element inventory catches new UA defaults and residual styles", async 
     };
     const overlay = tag === "dialog" || label === "div#popover";
     if (!overlay) check("margin", "0px");
-    if (!["input", "select", "option", "button", "textarea"].includes(tag)) check("padding", "0px");
+    const nativePadding = tag === "option" || [
+      "input[hidden]", "input[range]", "input[color]", "input[checkbox]",
+      "input[radio]", "input[file]", "input[image]"
+    ].includes(label);
+    check("padding", nativePadding ? native.padding : "0px");
     check("borderWidth", "0px");
     check("borderStyle", "none");
     // WebKit can force its native audio or non-rendered track box model.

@@ -1,4 +1,4 @@
-# Element defaults in 0.1.0-alpha.4
+# Element defaults in 0.1.0-alpha.5
 
 Use this guide to inspect or override defaults. The [living decision records](adr/README.md) explain the choices, including the [cascade](adr/0001-package-and-cascade.md) and [component boundaries](adr/0002-component-boundaries.md).
 
@@ -22,6 +22,22 @@ Run `npm run inventory` to generate `inventory.html` and `inventory.json`. The t
 The 152 samples per engine include all 22 explicit input types and the implicit text input, a listbox, nested table elements, ordinary and modal dialogs, and an open popover. The harness creates selectedcontent programmatically to avoid older select parsers discarding the element. Presence in the DOM does not guarantee feature support. Some nodes produce no layout box. The harness records 23 computed properties and checks selected invariants. It cannot cover every state, pseudo-element or native widget part.
 
 Measured examples before the reset include an 8px body margin with no body padding, 40px list indentation, 1px table cell padding, 2px fieldset inline margins and different checkbox and radio margins across engines. Ordinary divs already have zero margin and padding. No spacing declaration is needed on them. The tests flag new nonzero margins and residual borders on the inventory instead of automatically broadening the reset.
+
+## Form controls
+
+The [form decision](adr/0008-forms.md) specifies which fields lose padding. Supply visible boundaries, comfortable hit areas and enough space for native buttons and picker indicators. For example, an application can give its editors more room while preserving the native palette.
+
+```css
+.editor :where(input[type="search"], textarea, select) {
+  border: 1px solid currentColor;
+  padding: 0.5em 0.75em;
+}
+
+.editor textarea { resize: both; }
+.editor input::file-selector-button { padding: 0.25em 0.5em; }
+```
+
+Single selects with omitted `size` or `size="1"` have a minimum block size of one line. Set `min-block-size` explicitly to override it. The native widget can need additional space. Multiple selects, larger listboxes and option indentation stay under browser control. The file button keeps a quarter-em gap before the filename. A theme changing the text color should also choose the background and check disabled, placeholder and focus states.
 
 ## Media
 

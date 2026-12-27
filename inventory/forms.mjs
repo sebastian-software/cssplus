@@ -25,7 +25,9 @@ const fixture = `<!doctype html><meta charset="utf-8">
     <input id="checkbox" type="checkbox" checked><input id="radio" type="radio" checked>
     <input id="range" type="range"><input id="color" type="color">
     <input id="number" type="number"><input id="search" type="search" value="Find">
-    <input id="date" type="date"><input id="file" type="file">
+    <input id="date" type="date"><input id="time" type="time">
+    <input id="datetime" type="datetime-local"><input id="month" type="month">
+    <input id="week" type="week"><input id="file" type="file">
   </form>`;
 
 function measure() {
@@ -56,7 +58,7 @@ async function dragTextarea(page, css, writingMode, resize) {
   const field = page.locator("textarea");
   await field.evaluate((node, styles) => Object.assign(node.style, styles), {
     position: "absolute", left: "120px", top: "80px", width: "210px", height: "120px",
-    writingMode, resize
+    writingMode, ...(resize === "cssplus" ? {} : { resize })
   });
   const start = await field.boundingBox();
   // The bottom corner with the handle depends on the engine and writing mode.
@@ -96,7 +98,7 @@ for (const engine of [chromium, firefox, webkit]) {
     const drags = {};
     for (const mode of ["horizontal-tb", "vertical-rl"]) {
       drags[mode] = {};
-      for (const resize of ["both", "block", "vertical"]) {
+      for (const resize of ["both", "cssplus", "vertical"]) {
         drags[mode][resize] = await dragTextarea(page, sheets.cssplus, mode, resize);
       }
     }

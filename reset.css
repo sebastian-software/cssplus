@@ -38,8 +38,17 @@
       margin: unset;
     }
 
-    /* ADR-0008. Native controls still supply their own padding. */
-    &:where(html, body, fieldset, legend, ul, ol, menu, th, td, dialog, [popover]) {
+    /* ADR-0008. Reset editor boxes without removing native picker parts or option indentation. */
+    &:where(
+      html, body, fieldset, legend, ul, ol, menu, th, td, dialog, [popover],
+      button, textarea, select,
+      input:is(
+        :not([type]), [type=""], [type=text i], [type=search i], [type=tel i], [type=url i],
+        [type=email i], [type=password i], [type=number i], [type=date i], [type=time i],
+        [type=datetime-local i], [type=month i], [type=week i],
+        [type=button i], [type=submit i], [type=reset i]
+      )
+    ) {
       padding: unset;
     }
 
@@ -70,13 +79,40 @@
       overflow-wrap: anywhere;
     }
 
-    /* ADR-0004 and ADR-0008. Follow the author's type scale on headings and controls. */
+    /* ADR-0004. Follow the author's type scale, including semantic headings. */
     &:where(
       h1, h2, h3, h4, h5, h6, address, b, strong, cite, dfn, em, i, var,
-      code, kbd, pre, samp, small, sub, sup, rt, table, th,
-      button, input, select, optgroup, option, textarea
+      code, kbd, pre, samp, small, sub, sup, rt, table, th
     ) {
       font: inherit;
+    }
+
+    /* ADR-0008. Keep native foreground, background, focus and appearance together. */
+    &:where(button, input, select, optgroup, option, textarea),
+    &:where(input[type=file i])::file-selector-button {
+      font: inherit;
+      letter-spacing: inherit;
+    }
+
+    /* A fixed block size clips native select labels in WebKit. Leave listbox rows alone. */
+    &:where(select:not([multiple]):is(:not([size]), [size="1"])) {
+      min-block-size: 1lh;
+    }
+
+    /* Chromium adds padding around the date and time segments inside the input. */
+    &:where(input)::-webkit-datetime-edit-fields-wrapper {
+      padding: unset;
+    }
+
+    /* Match ordinary buttons and separate the filename in either direction. */
+    &:where(input[type=file i])::file-selector-button {
+      padding: unset;
+      border: unset;
+      margin-inline: 0 0.25em;
+    }
+
+    &:where(textarea) {
+      resize: block;
     }
 
     &:where(sub, sup) {

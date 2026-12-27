@@ -4,7 +4,7 @@
 
 ## Decision
 
-Use `border-box` directly on every matched element and its `::before` and `::after` boxes. Clear browser margins on both axes with `margin: unset`. Clear padding on roots, lists, table cells, fieldsets, legends and overlays. Remove borders from horizontal rules, frames, fieldsets, inputs, buttons, selects, textareas, progress bars and overlays. [Control padding](0008-forms.md) remains under review.
+Use `border-box` directly on every matched element and its `::before` and `::after` boxes. Clear browser margins on both axes with `margin: unset`. Clear padding on roots, lists, table cells, fieldsets, legends, overlays and [selected form controls](0008-forms.md). Remove borders from horizontal rules, frames, fieldsets, inputs, buttons, file selector buttons, selects, textareas, progress bars and overlays.
 
 ## Why
 
@@ -21,3 +21,4 @@ Applications must supply visible boundaries and separators. Setting only a borde
 ## Changes
 
 - 2026-12-27 — Recorded the measured spacing lists, direct box sizing and overlay geometry.
+- 2026-12-27 — Extended the spacing lists to cover the editors and picker rules accepted in ADR-0008.
