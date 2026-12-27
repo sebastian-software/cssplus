@@ -41,6 +41,25 @@ test("html+ field and atom keep native form behavior, tokens and projected conte
   const baseline = await read();
   await page.addStyleTag({ content: css });
   expect(await read()).toEqual(baseline);
+  if (await page.evaluate(() => /^Apple/.test(navigator.vendor))) {
+    console.log("Field host probe", await field.evaluate((host, css) => {
+      const root = host.shadowRoot;
+      const previous = root.adoptedStyleSheets;
+      const values = {};
+      for (const [key, rules] of Object.entries({
+        blank: "", host: ":host { line-height: 1 }", low: ":where(:host) { line-height: 1 }",
+        noHost: css.replace(":host {", "nonexistent {"), raw: css,
+        where: css.replace(":host {", ":where(:host) {")
+      })) {
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync(rules);
+        root.adoptedStyleSheets = [sheet, ...previous];
+        values[key] = getComputedStyle(host).boxSizing;
+      }
+      root.adoptedStyleSheets = previous;
+      return JSON.stringify(values);
+    }, css));
+  }
   await page.evaluate(css => {
     const sheet = new CSSStyleSheet();
     sheet.replaceSync(css);

@@ -1,7 +1,7 @@
 /* See docs/adr/ for the decisions behind these rules. ADR-0001 covers the cascade. */
 @layer cssplus.reset {
   /* ADR-0011. Only a sheet inside a shadow root can set this host default. */
-  :where(:host) {
+  :host {
     line-height: 1;
   }
 
