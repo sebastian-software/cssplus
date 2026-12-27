@@ -1,5 +1,7 @@
 # Using the reset in component libraries
 
+[ADR-0002](adr/0002-component-boundaries.md) explains why each root opts in independently and how the reset protects caller-supplied content.
+
 ## Naos
 
 [Naos styling and declarative shadow DOM](https://github.com/sebastian-software/naos-ui/blob/b637d96578fe6d9d0d0b6ef8e2eddb0761c4f7a6/docs/styling-and-dsd.md) describes the two style delivery paths. Keep the reset an author choice per component. A panel with several headings and paragraphs gains a consistent starting point. A small icon or button may gain nothing.

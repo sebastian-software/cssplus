@@ -21,13 +21,16 @@ export function variants(css, diagnose = false) {
   return { current: css, simple, scoped, native: "" };
 }
 
+export async function references(dir) {
+  const sources = JSON.parse(await readFile(new URL("sources.json", import.meta.url)));
+  const sheets = {};
+  for (const id of Object.keys(sources)) {
+    sheets[id] = (await readFile(join(dir, id + ".css"), "utf8")).trim();
+  }
+  return sheets;
+}
+
 export async function styles(dir, diagnose) {
   const local = variants(await readFile(new URL("../reset.css", import.meta.url), "utf8"), diagnose);
-  if (dir && !diagnose) {
-    const sources = JSON.parse(await readFile(new URL("sources.json", import.meta.url)));
-    for (const id of Object.keys(sources)) {
-      local[id] = (await readFile(join(dir, id + ".css"), "utf8")).trim();
-    }
-  }
-  return local;
+  return dir && !diagnose ? { ...local, ...await references(dir) } : local;
 }

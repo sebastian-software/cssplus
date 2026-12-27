@@ -35,7 +35,8 @@
     "benchmark": "node benchmarks/run.mjs",
     "benchmark:fetch": "node benchmarks/fetch.mjs",
     "benchmark:report": "node benchmarks/report.mjs",
-    "inventory": "node inventory/run.mjs"
+    "inventory": "node inventory/run.mjs",
+    "inventory:forms": "node inventory/forms.mjs"
   },
   "devDependencies": {
     "@naos-ui/compiler": "2.0.1",

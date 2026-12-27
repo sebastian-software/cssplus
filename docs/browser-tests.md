@@ -24,6 +24,8 @@ An early experiment used `@scope (:root, :host)` with a lower limit on unknown e
 
 ## Coverage
 
+The [decision index](adr/README.md) links the rationale to these checks. The [separate form comparison](form-controls.md) records observations about other stylesheets and the proposed changes. It runs independently of the regression suite.
+
 - [Component tests](../tests/components.spec.mjs) cover an unregistered tag, upgrades, light DOM, slot reassignment, moving a paragraph, an explicit boundary, an unmarked native host, open and closed roots, fallback content, nested components and an opt-in slot rule. The unmarked native host test records a known limitation. A bare div keeps its host padding, while a paragraph projected into it is still reset.
 - [Document tests](../tests/document.spec.mjs) check declared layer order, RTL, vertical text, native form controls, keyboard focus, hidden content, overlay geometry, image widths, generated boxes, marker removal on nested lists, restored numbering, cascade keywords and application overrides.
 - [Layout tests](../tests/layout.spec.mjs) check image and video sizing, vertical writing, hidden media, table gaps, and a painted sticky header border after scrolling. Flex cases cover a German compound, raw and linked URLs, Arabic and Japanese. The tests verify discretionary breaks and author control over hyphenation without assuming an installed dictionary.

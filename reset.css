@@ -1,5 +1,6 @@
+/* See docs/adr/ for the decisions behind these rules. ADR-0001 covers the cascade. */
 @layer cssplus.reset {
-  /* Native HTML only. Keep custom hosts and the light DOM they own out of this layer. */
+  /* ADR-0002. Leave custom hosts and the light DOM they own to the component. */
   :where(
     a, abbr, address, area, article, aside, audio, b, base, bdi, bdo, blockquote, body, br, button,
     canvas, caption, cite, code, col, colgroup, data, datalist, dd, del, details, dfn, dialog, div,
@@ -23,11 +24,12 @@
     [is], [slot], [data-reset-skip],
     :is([is], [slot], [data-reset-skip]) *
   )) {
+    /* ADR-0003. Include padding and borders in the declared size, even on images. */
     &, &::before, &::after {
       box-sizing: border-box;
     }
 
-    /* Remove outer spacing on both axes, including native control margins. */
+    /* ADR-0003. Remove outer spacing on both axes, including native control margins. */
     &:where(
       body, h1, h2, h3, h4, h5, h6, p, blockquote, figure, pre, hr,
       dl, dd, ul, ol, menu, fieldset, input, button, textarea, select,
@@ -36,6 +38,7 @@
       margin: unset;
     }
 
+    /* ADR-0008. Native controls still supply their own padding. */
     &:where(html, body, fieldset, legend, ul, ol, menu, th, td, dialog, [popover]) {
       padding: unset;
     }
@@ -44,7 +47,7 @@
       border: unset;
     }
 
-    /* Preserve native hiding, including closed popovers. Keep inline SVG icons inline. */
+    /* ADR-0005. Preserve native hiding and leave inline SVG icons inline. */
     &:where(img, video, canvas):not(:where([hidden], [popover]:not(:popover-open))) {
       display: block;
     }
@@ -54,6 +57,7 @@
       block-size: auto;
     }
 
+    /* ADR-0006. Keep cell borders attached to sticky headers. */
     &:where(table) {
       border-collapse: separate;
       border-spacing: 0;
@@ -61,12 +65,12 @@
       border-color: inherit;
     }
 
-    /* Allow emergency breaks without changing language-specific hyphenation. */
+    /* ADR-0007. Allow emergency breaks without changing language-specific hyphenation. */
     &:where(p, h1, h2, h3, h4, h5, h6) {
       overflow-wrap: anywhere;
     }
 
-    /* Follow the author's type scale, including semantic headings. */
+    /* ADR-0004 and ADR-0008. Follow the author's type scale on headings and controls. */
     &:where(
       h1, h2, h3, h4, h5, h6, address, b, strong, cite, dfn, em, i, var,
       code, kbd, pre, samp, small, sub, sup, rt, table, th,
@@ -87,12 +91,12 @@
       text-align: inherit;
     }
 
-    /* Let list items inherit the marker chosen by the author on the list. */
+    /* ADR-0004. Let list items inherit the marker chosen by the author on the list. */
     &:where(ul, ol, menu) {
       list-style: none;
     }
 
-    /* Restore positioning after the reset, without opening closed overlays. */
+    /* ADR-0003. Restore centering without opening closed overlays. */
     &:where(dialog) {
       margin-inline: auto;
     }
