@@ -123,7 +123,14 @@
       font: inherit;
     }
 
-    /* ADR-0008. Keep native foreground, background, focus and appearance together. */
+    /* ADR-0013. A solid ring honors the width. Fall back to currentColor without AccentColor. */
+    &:where(:focus-visible) {
+      outline: 2px solid;
+      outline-color: AccentColor;
+      outline-offset: 2px;
+    }
+
+    /* ADR-0008. Keep native foreground, background and appearance together. */
     &:where(button, input, select, optgroup, option, textarea),
     &:where(input[type=file i])::file-selector-button {
       font: inherit;

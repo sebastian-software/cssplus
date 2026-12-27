@@ -1,12 +1,26 @@
 # Browser test notes
 
-The 0.1.0-alpha.10 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field and atom source modules at revision [a72fdf0](https://github.com/sebastian-software/htmlplus/tree/a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e). All pages ran headless at 1280 × 900 except the mobile text cases at 390 × 844. Each project ran 49 cases, including a CSS asset consistency check.
+The 0.1.0-alpha.11 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field and atom source modules at revision [a72fdf0](https://github.com/sebastian-software/htmlplus/tree/a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e). All pages ran headless at 1280 × 900 except the mobile text cases at 390 × 844. Each project ran 54 cases, including a CSS asset consistency check.
 
 | Engine | Passed | Skipped | Failed |
 | --- | ---: | ---: | ---: |
-| Chromium 156.0.8078.79 | 49 | 0 | 0 |
-| Firefox 153.0 | 49 | 0 | 0 |
-| Playwright WebKit 26.5 | 49 | 0 | 0 |
+| Chromium 156.0.8078.79 | 54 | 0 | 0 |
+| Firefox 153.0 | 54 | 0 | 0 |
+| Playwright WebKit 26.5 | 54 | 0 | 0 |
+
+## Visible focus
+
+The [focus tests](../tests/focus.spec.mjs) use Tab to visit a button, link, text input, checkbox, select, textarea and focusable div. A vertical pixel strip above a button verifies a two-pixel line matching an independent accent swatch and a two-pixel gap in both color schemes. The tests also check pointer behavior, application overrides, native restoration, opt-outs, shadow roots and slots. Forced-color emulation checks geometry and preserves the engine's original `forced-color-adjust` value. WebKit exposed no value for that property. The [html+ editor](../tests/htmlplus.spec.mjs) retained its own ring color.
+
+In a separate experiment, we sampled the rendered ring and adjacent solid surface after Tab at device scale 1. We calculated the WCAG contrast ratio from the resulting sRGB pixels. The values describe these environments. The test suite avoids hard-coding platform colors.
+
+| Browser | Accent | On white | On dark Canvas | On `#0060df` |
+| --- | --- | ---: | ---: | ---: |
+| Chromium | `#0075ff` | 4.21:1 | 4.45:1 | 1.33:1 |
+| Firefox | `#0060df` | 5.62:1 | 3.04:1 | 1.00:1 |
+| WebKit | `#007aff` | 4.02:1 | 4.15:1 | 1.40:1 |
+
+On the blue surface, `contrast-color(#0060df)` yielded white at 5.62:1 in all three engines. The [optional 30% OKLab tint](element-defaults.md#visible-focus) produced `#c3d9fc` at 3.92:1. On `#757575` the same tint gave only 3.21:1. The input must describe the color behind the ring. Different palettes and backgrounds need their own checks. See [ADR-0013](adr/0013-visible-focus.md).
 
 ## Mobile text sizing and zoom
 
