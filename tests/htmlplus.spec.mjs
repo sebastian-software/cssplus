@@ -8,7 +8,7 @@ test.skip(!checkout, "Set HTMLPLUS_DIR to the htmlplus checkout. See docs/integr
 function bundle() {
   return buildSync({
     stdin: {
-      contents: 'import "./elements/field.ts"; import "./elements/atom.ts";',
+      contents: 'import "./elements/field.ts"; import "./elements/atom.ts"; import "./elements/switch.ts";',
       resolveDir: resolve(checkout, "src"),
     },
     bundle: true,
@@ -102,4 +102,27 @@ test("html+ field and atom keep native form behavior, tokens and projected conte
   await expect(input).toHaveCSS("outline-color", "rgb(18, 106, 188)");
   await input.fill("Grace");
   expect(await page.locator("form").evaluate(form => new FormData(form).get("name"))).toBe("Grace");
+});
+
+test("an html+ switch keeps its motion preference and value after shadow adoption", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await render(page, '<form><hplus-switch name="updates" aria-label="Updates"></hplus-switch></form>');
+  await page.addScriptTag({ content: bundle() });
+  const host = page.locator("hplus-switch");
+  const thumb = host.locator("[part=thumb]");
+  await expect(thumb).toHaveCSS("transition-property", "transform");
+  await host.evaluate((el, source) => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(source);
+    el.shadowRoot.adoptedStyleSheets = [sheet, ...el.shadowRoot.adoptedStyleSheets];
+  }, css);
+  await expect(thumb).toHaveCSS("transition-property", "transform");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(thumb).toHaveCSS("transition-property", "none");
+  await host.press("Space");
+  await expect(host).toBeFocused();
+  expect(await thumb.evaluate(el => el.getAnimations().length)).toBe(0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(thumb).toHaveCSS("transition-property", "transform");
+  expect(await page.locator("form").evaluate(form => new FormData(form).get("updates"))).toBe("on");
 });
