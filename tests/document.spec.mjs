@@ -3,7 +3,39 @@ import { test, expect, css, render } from "./helpers.mjs";
 
 test("the text export contains the complete CSS asset", () => {
   expect(css).toBe(readFileSync(new URL("../reset.css", import.meta.url), "utf8"));
-  expect(css).not.toMatch(/@import|!important/);
+  expect(css).not.toMatch(/@import/i);
+  // ADR-0010 reserves the only important declaration for the hidden attribute.
+  expect(css.match(/!\s*important\b/gi)).toHaveLength(1);
+  expect(css).toMatch(/display:\s*none\s*!important/);
+});
+
+test("hidden wins over ordinary layout styles until the attribute is removed", async ({ page }) => {
+  await render(page, `<style>.grid { display: grid }</style>
+    <div class="grid" hidden>Grid</div><button hidden="hidden" style="display:flex">Button</button>
+    <section hidden="false" class="grid">Still hidden</section><canvas hidden class="grid"></canvas>`);
+  const displays = () => page.locator("div, button, section, canvas").evaluateAll(nodes =>
+    nodes.map(n => getComputedStyle(n).display));
+  expect(await displays()).toEqual(["none", "none", "none", "none"]);
+  await page.locator("[hidden]").evaluateAll(nodes => nodes.forEach(n => n.removeAttribute("hidden")));
+  expect(await displays()).toEqual(["grid", "flex", "grid", "grid"]);
+  await page.locator("div").evaluate(node => node.hidden = true);
+  await expect(page.locator("div")).toBeHidden();
+});
+
+test("until-found keeps its native box and fragment navigation reveals the target", async ({ page }) => {
+  await render(page, `<a href="#answer">Find answer</a>
+    <section hidden="UNTIL-FOUND"><p id="answer">The answer</p></section>`, false);
+  const section = page.locator("section");
+  const visibility = () => section.evaluate(node => {
+    const style = getComputedStyle(node);
+    return [style.display, style.contentVisibility];
+  });
+  const native = await visibility();
+  await page.addStyleTag({ content: css });
+  expect(await visibility()).toEqual(native);
+  await page.locator("a").click();
+  await expect(section).not.toHaveAttribute("hidden");
+  await expect(page.locator("#answer")).toBeVisible();
 });
 
 test("the cssplus.reset layer respects the application's declared order", async ({ page }) => {

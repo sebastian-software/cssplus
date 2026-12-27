@@ -1,4 +1,4 @@
-# Element defaults in 0.1.0-alpha.5
+# Element defaults in 0.1.0-alpha.6
 
 Use this guide to inspect or override defaults. The [living decision records](adr/README.md) explain the choices, including the [cascade](adr/0001-package-and-cascade.md) and [component boundaries](adr/0002-component-boundaries.md).
 
@@ -19,11 +19,13 @@ The [CSS cascade specification](https://www.w3.org/TR/css-cascade-5/#defaulting-
 
 Run `npm run inventory` to generate `inventory.html` and `inventory.json`. The table compares all three engines with and without the candidate CSS. The [fixture](../inventory/elements.html) and [input variants](../inventory/measure.mjs) cover the 113 named HTML elements in the [WHATWG index](https://html.spec.whatwg.org/multipage/indices.html#elements-3) at the time of this experiment, plus MathML and SVG roots. The manifest is a checked-in snapshot. Recheck it when the standard changes. The test suite checks that the fixture still contains each manifest entry.
 
-The 152 samples per engine include all 22 explicit input types and the implicit text input, a listbox, nested table elements, ordinary and modal dialogs, and an open popover. The harness creates selectedcontent programmatically to avoid older select parsers discarding the element. Presence in the DOM does not guarantee feature support. Some nodes produce no layout box. The harness records 23 computed properties and checks selected invariants. It cannot cover every state, pseudo-element or native widget part.
+The 152 samples per engine include all 22 explicit input types and the implicit text input, a listbox, nested table elements, ordinary and modal dialogs, and an open popover. The harness creates selectedcontent programmatically to avoid older select parsers discarding the element. Presence in the DOM does not guarantee feature support. Some nodes produce no layout box. The harness records 27 computed properties and checks selected invariants. It cannot cover every state, pseudo-element or native widget part.
 
 Measured examples before the reset include an 8px body margin with no body padding, 40px list indentation, 1px table cell padding, 2px fieldset inline margins and different checkbox and radio margins across engines. Ordinary divs already have zero margin and padding. No spacing declaration is needed on them. The tests flag new nonzero margins and residual borders on the inventory instead of automatically broadening the reset.
 
 ## Form controls
+
+Fieldsets can shrink below the intrinsic width of a wide input or select. To let the controls shrink too, set `max-inline-size: 100%` on them. See [ADR-0003](adr/0003-boxes-and-spacing.md) for the narrow-column comparison.
 
 The [form decision](adr/0008-forms.md) specifies which fields lose padding. Supply visible boundaries, comfortable hit areas and enough space for native buttons and picker indicators. For example, an application can give its editors more room while preserving the native palette.
 
@@ -38,6 +40,22 @@ The [form decision](adr/0008-forms.md) specifies which fields lose padding. Supp
 ```
 
 Single selects with omitted `size` or `size="1"` have a minimum block size of one line. Set `min-block-size` explicitly to override it. The native widget can need additional space. Multiple selects, larger listboxes and option indentation stay under browser control. The file button keeps a quarter-em gap before the filename. A theme changing the text color should also choose the background and check disabled, placeholder and focus states.
+
+## Preformatted text
+
+Long lines scroll inside `pre`. A literal tab advances to the next two-space stop, including inside nested `code`. Existing spaces stay intact. For a log viewer that prefers four-space tabs and wrapped lines, override the [defaults](adr/0009-preformatted-text.md) locally.
+
+```css
+.logs pre {
+  tab-size: 4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+```
+
+## Hidden content
+
+Use `element.hidden = false` or remove `hidden` to restore the normal display rule. Setting the attribute to the string `"false"` keeps the element hidden. Use `hidden="until-found"` for browser-assisted reveal on supported elements. See [ADR-0010](adr/0010-hidden.md) for the cascade exception.
 
 ## Media
 

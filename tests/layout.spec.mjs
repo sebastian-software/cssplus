@@ -2,6 +2,52 @@ import { test, expect, css, render } from "./helpers.mjs";
 
 const poster = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360'/%3E";
 
+test("fieldsets shrink around wide controls in horizontal and vertical writing", async ({ page }) => {
+  await render(page, `<style>
+    form { inline-size: 180px; font: 16px/24px sans-serif }
+    input, select { max-inline-size: 100% }
+  </style>
+  <form><fieldset><input size="40"></fieldset>
+    <fieldset><select><option>Versicherungsnummer des Hauptversicherungsnehmers</option></select></fieldset>
+  </form>
+  <form style="writing-mode: vertical-rl"><fieldset><input size="40"></fieldset></form>`);
+  const sizes = await page.locator("fieldset").evaluateAll(nodes => nodes.map(n => {
+    const vertical = getComputedStyle(n).writingMode === "vertical-rl";
+    const size = el => vertical ? el.offsetHeight : el.offsetWidth;
+    return [size(n.parentElement), size(n), size(n.firstElementChild)];
+  }));
+  for (const [available, group, control] of sizes) {
+    expect(available).toBe(180);
+    expect(group).toBe(available);
+    expect(control).toBeLessThanOrEqual(group);
+  }
+});
+
+test("pre scrolls long lines locally and renders a leading tab like two spaces", async ({ page }) => {
+  await render(page, `<div style="width: 180px; font: 16px/24px monospace">
+    <pre><code>\t<span>first</span>\n  <span>second</span>\nconst options = { keepEveryCharacter: true };</code></pre>
+    <pre class="custom">Other</pre></div>`);
+  const pre = page.locator("pre").first();
+  const layout = await pre.evaluate(node => {
+    const [tab, spaces] = [...node.querySelectorAll("span")].map(el =>
+      el.getBoundingClientRect().left - node.getBoundingClientRect().left);
+    node.scrollLeft = 32;
+    return {
+      outer: node.parentElement.scrollWidth, inner: node.scrollWidth, scroll: node.scrollLeft,
+      tab, spaces, whiteSpace: getComputedStyle(node).whiteSpace
+    };
+  });
+  expect(layout.outer).toBe(180);
+  expect(layout.inner).toBeGreaterThan(180);
+  expect(layout.scroll).toBe(32);
+  expect(layout.tab).toBeGreaterThan(0);
+  expect(layout.tab).toBeCloseTo(layout.spaces, 0);
+  expect(layout.whiteSpace).toBe("pre");
+  await page.addStyleTag({ content: ":where(.custom) { overflow: visible; tab-size: 4 }" });
+  await expect(page.locator(".custom")).toHaveCSS("tab-size", "4");
+  await expect(page.locator(".custom")).toHaveCSS("overflow-x", "visible");
+});
+
 test("images and videos shrink proportionally without stretching small media", async ({ page }) => {
   await render(page, `<div style="width: 240px">
     <picture><img width="640" height="360" src="${poster}" alt=""></picture>
