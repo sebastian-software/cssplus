@@ -2,7 +2,7 @@
 
 cssplus starts with an element reset for design systems in modern browsers. Apply the same CSS to a page, a component's shadow root, or both. Each root opts in independently. The package has no runtime dependencies.
 
-The reset leaves type sizes to the application. Responsive typography is a candidate for a future optional stylesheet.
+The reset starts with unitless `line-height: 1` on the document body and on the host of each shadow root that adopts it. Give [multiline text](docs/element-defaults.md#line-height) more room. The application chooses font sizes. Responsive typography is a candidate for a future optional stylesheet.
 
 ## Install @plus/css
 
@@ -11,7 +11,7 @@ The source is public. This alpha of `@plus/css` is available as a local tarball 
 To build the tarball from source, run `npm ci` and `npm pack` in the cssplus checkout with Node.js 24. Install the resulting file in your application, adjusting the path as needed.
 
 ```sh
-npm install ../cssplus/plus-css-0.1.0-alpha.8.tgz
+npm install ../cssplus/plus-css-0.1.0-alpha.9.tgz
 ```
 
 ## Document
@@ -24,7 +24,7 @@ import "@plus/css/reset.css";
 
 The shorter `import "@plus/css"` loads the same stylesheet. For a shadow root, use [the text export](#component) instead.
 
-For plain HTML, copy [reset.css](reset.css) and use a stylesheet link. The rules live in `@layer cssplus.reset`. Element selectors have zero specificity. Pseudo-elements retain their type specificity. Unlayered application styles take precedence over normal reset declarations.
+For plain HTML, copy [reset.css](reset.css) and use a stylesheet link. The rules live in `@layer cssplus.reset`. Native element selectors have zero specificity. The shadow-only `:host` selector has pseudo-class specificity. Pseudo-elements retain their type specificity. Unlayered application styles take precedence over normal reset declarations.
 
 The [one cascade exception](docs/adr/0010-hidden.md) is `hidden`. On matched elements, `display: none !important` keeps ordinary layout rules from revealing hidden content. Remove the attribute to show the element. The browser handles `hidden="until-found"` and fragment navigation.
 
@@ -46,7 +46,7 @@ If you manage cascade layers, declare their order before loading the reset. In a
 - `ul`, `ol` and `menu` start without bullets, numbering or indentation. For meaningful lists, consider `role="list"` on `ul` and `ol` to [preserve list semantics in Safari](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/list-style#accessibility). See [how to restore numbering](docs/element-defaults.md#restoring-behavior-after-the-reset).
 - After clearing spacing, ordinary dialogs get automatic inline margins. Modals and open popovers get automatic margins on both axes. Native opening, focus behavior and positioning remain in effect.
 - Headings, emphasis, code and controls inherit typography. The reset leaves links underlined and preserves focus outlines and native appearance. It removes borders on controls, horizontal rules, frames and overlays. **Supply your own visible control boundaries, separators and typographic hierarchy before shipping.** Native widgets can still draw their own chrome.
-- Custom tags and their light DOM are outside the reset. A component can opt in inside its shadow root without directly styling its host or projected content.
+- The document reset skips custom tags and their light DOM. Inside an opted-in shadow root, the only host declaration is the line height. Assigned content can inherit it through the slot. See [component typography](docs/integrations.md#component-typography).
 
 See the [element guide](docs/element-defaults.md) for overrides and the [living architecture decisions](docs/adr/README.md) for the reasoning behind each group of rules. The [form comparison](docs/form-controls.md) records the measurements behind [ADR-0008](docs/adr/0008-forms.md).
 
@@ -86,7 +86,7 @@ class NoteCard extends HTMLElement {
 customElements.define("note-card", NoteCard);
 ```
 
-The internal heading loses its default margin. An externally supplied paragraph keeps its original styling. If the component owns a slot's spacing, it can declare a [targeted rule](docs/integrations.md#content-supplied-by-the-caller).
+The internal heading loses its default margin. A paragraph supplied through the slot keeps its own margins and can inherit the host's line height. If the component owns a slot's spacing, it can declare a [targeted rule](docs/integrations.md#content-supplied-by-the-caller).
 
 ## Boundaries
 

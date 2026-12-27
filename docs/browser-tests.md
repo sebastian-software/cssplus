@@ -1,12 +1,12 @@
 # Browser test notes
 
-The 0.1.0-alpha.8 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field and atom source modules at revision [a72fdf0](https://github.com/sebastian-software/htmlplus/tree/a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e). All pages ran headless at 1280 × 900. Each project ran the same 45 cases, including a CSS asset consistency check.
+The 0.1.0-alpha.9 run used Linux on GitHub Actions, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field and atom source modules at revision [a72fdf0](https://github.com/sebastian-software/htmlplus/tree/a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e). All pages ran headless at 1280 × 900. Each project ran the same 47 cases, including a CSS asset consistency check.
 
 | Engine | Passed | Skipped | Failed |
 | --- | ---: | ---: | ---: |
-| Chromium 156.0.8078.79 | 45 | 0 | 0 |
-| Firefox 153.0 | 45 | 0 | 0 |
-| Playwright WebKit 26.5 | 45 | 0 | 0 |
+| Chromium 151.0.7922.34 | 47 | 0 | 0 |
+| Firefox 153.0 | 47 | 0 | 0 |
+| Playwright WebKit 26.5 | 47 | 0 | 0 |
 
 ## Which margins change?
 
@@ -18,9 +18,24 @@ The test component sets a 13px host padding and a 17px margin for both kinds of 
 | Document reset | 13px | 17px | 17px | 19px |
 | Universal control added | 0px | 0px | 0px | 19px |
 
-The [cascade context rule](https://www.w3.org/TR/css-cascade-5/#cascade-context) gives normal outer author declarations priority over competing inner declarations. A low layer and zero specificity still allow accidental changes to a host or its assigned children. The reset avoids matching these elements.
+The [cascade context rule](https://www.w3.org/TR/css-cascade-5/#cascade-context) gives normal outer author declarations priority over competing inner declarations. A low layer and zero specificity still allow accidental changes to a host or its assigned children. The document reset avoids matching these custom hosts and assigned children. Inherited values can still reach them.
 
 An early experiment used `@scope (:root, :host)` with a lower limit on unknown elements. On this Firefox build, native paragraphs in the shadow root retained their default margin. The same probe reset them in Chromium and WebKit. The current CSS checks ancestors via selectors in each tree and works with inline styles and constructed sheets in the tested builds.
+
+## Which line height reaches the component?
+
+The [line-height decision](adr/0011-line-height.md) is tested with 16px type inside a section with a line height of 2. A child label uses 20px type. The default slot receives an unstyled span and a named slot receives one with its own multiplier of 1.5. An internal container declares 1.25.
+
+| Source of host line height | Host | Label | Default slot child | Styled slot child | Internal container |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Inherited from the section | 32px | 40px | 32px | 24px | 20px |
+| Component adopts cssplus | 16px | 20px | 16px | 24px | 20px |
+| Local host rule sets 1.5 | 24px | 30px | 24px | 24px | 20px |
+| Page targets the host directly with 1.75 | 28px | 35px | 28px | 24px | 20px |
+
+The [document test](../tests/document.spec.mjs) measures a two-line navigation label and a paragraph with an application-supplied line height. The inventory compares the document root and head against their native values separately from the body. Single selects and their descendants kept normal line height in the three tested builds. The option in a multiple select inherited the body value in WebKit and kept normal line height in Chromium and Firefox. Some Firefox text inputs resolved to 19px with a 16px font. The test compares these with a reference input using the same font and an explicit multiplier of 1.
+
+The [html+ test](../tests/htmlplus.spec.mjs) also checks host box sizing. A separate [WebKit probe](https://github.com/sebastian-software/cssplus/actions/runs/52171711588) adopted a fresh sheet in each of several field instances. With `:where(:host) { line-height: 1 }`, the field switched from content-box to border-box. With plain `:host`, the box stayed content-box. This observation applies to the tested WebKit build and field styles.
 
 ## Coverage
 

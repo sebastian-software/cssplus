@@ -6,6 +6,8 @@
 
 Each document or shadow root independently adopts the reset. Select supported elements only when all ancestors in the same tree are known containers. Exclude customized built-ins (`[is]`), explicit slot assignments (`[slot]`), opt-out islands (`[data-reset-skip]`) and their subtrees. An unknown tag already protects itself and its light DOM, including unnamed slot content before upgrade.
 
+An opted-in shadow sheet sets only the host's [default line height](0011-line-height.md). Inherited values can reach assigned content through a slot.
+
 ## Why
 
 A normal outer author rule can beat a component's inner `:host` or `::slotted()` style, even with zero specificity in a layer. In the [control experiment](../browser-tests.md#which-margins-change), a universal reset erased both host padding and slotted margins. A tag list alone still matches a native input inside `hplus-field`. A registry check would miss elements awaiting upgrade.
@@ -21,3 +23,4 @@ Use the [integration guide](../integrations.md) for deliberate shadow-root adopt
 ## Changes
 
 - 2026-12-27 — Recorded the automatic boundary and the limits of the scope and performance experiments.
+- 2026-12-27 — Clarified line-height inheritance and local overrides in ADR-0011.

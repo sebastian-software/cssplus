@@ -14,6 +14,7 @@ Each record explains one choice in cssplus. Start with the current decision. The
 | [ADR-0008](0008-forms.md) | accepted | Native editors, responsive sizing, file buttons, colors and resizing |
 | [ADR-0009](0009-preformatted-text.md) | accepted | Local scrolling and two-space tab stops in preformatted blocks |
 | [ADR-0010](0010-hidden.md) | accepted | Hidden content, application layout rules and native reveal |
+| [ADR-0011](0011-line-height.md) | accepted | Unitless line height and inheritance across shadow boundaries |
 
 ## Updating a decision
 

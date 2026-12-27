@@ -1,4 +1,4 @@
-# Element defaults in 0.1.0-alpha.8
+# Element defaults in 0.1.0-alpha.9
 
 Use this guide to inspect or override defaults. The [living decision records](adr/README.md) explain the choices, including the [cascade](adr/0001-package-and-cascade.md) and [component boundaries](adr/0002-component-boundaries.md).
 
@@ -14,6 +14,19 @@ Use this guide to inspect or override defaults. The [living decision records](ad
 | `box-sizing: border-box` | Declared width includes padding and borders. With content-box, both add to the specified content width. |
 
 The [CSS cascade specification](https://www.w3.org/TR/css-cascade-5/#defaulting-keywords) defines these keywords. None hides a declaration in developer tools. To leave a property completely absent from the author cascade, omit the rule for that element. See [ADR-0003](adr/0003-boxes-and-spacing.md) for the spacing lists.
+
+## Line height
+
+The document reset sets `line-height: 1` on `body`. A component that imports the reset sets the same default on its shadow host. The unitless multiplier follows each element's font size. At 16px it gives 16px of line height. A 20px child gets 20px. A tall icon, a different baseline or a native control can still increase the height of a line or box. For example, [browser tests](browser-tests.md#which-line-height-reaches-the-component) show that single selects can keep normal line height and Firefox can enforce a minimum on single-line editors.
+
+Allow more space for prose, wrapping menu labels, translations and combining marks. For example, these rules can live outside the reset layer.
+
+```css
+.prose { line-height: 1.5; }
+.menu-description { line-height: 1.3; }
+```
+
+Set `body { line-height: normal; }` to use font metrics or `body { line-height: inherit; }` to pick up a value from the document root. See [ADR-0011](adr/0011-line-height.md) and [component overrides](integrations.md#component-typography).
 
 ## Inventory
 

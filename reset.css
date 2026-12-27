@@ -1,6 +1,6 @@
 /* See docs/adr/ for the decisions behind these rules. ADR-0001 covers the cascade. */
 @layer cssplus.reset {
-  /* ADR-0011. Only a sheet inside a shadow root can set this host default. */
+  /* ADR-0011. Keep :host outside :where() to preserve the html+ field's box model in WebKit. */
   :host {
     line-height: 1;
   }

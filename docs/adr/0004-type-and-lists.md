@@ -8,6 +8,8 @@ Let authors assign a type scale independently of heading rank. Inherit the font 
 
 Remove indentation and set `list-style: none` on `ul`, `ol` and `menu`. Leave `li` as a list item so a single rule on the list can restore inherited markers.
 
+[ADR-0011](0011-line-height.md) sets a unitless line height at the body and opted-in hosts. Local type rules can replace it.
+
 ## Why
 
 An h2 in a compact panel can be visually smaller than the same heading in an article. Semantic rank still describes the document. For lists, moving markers inside changes how wrapped lines align. Removing the markers lets navigation and layout lists start flush and lets a prose stylesheet choose marker placement and indentation together.
@@ -21,3 +23,4 @@ See [restoring numbering](../element-defaults.md#restoring-behavior-after-the-re
 ## Changes
 
 - 2026-12-27 — Recorded the author-controlled type scale and the choice to remove markers instead of moving them inside.
+- 2026-12-27 — Clarified line-height inheritance and local overrides in ADR-0011.

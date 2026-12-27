@@ -50,6 +50,8 @@ test("html+ field and atom keep native form behavior, tokens and projected conte
     }
   }, css);
   // Field tokens take precedence. An atom that opts in gets the compact host default.
+  // Using :where(:host) for the reset also changed this host's box model in WebKit.
+  await expect(field).toHaveCSS("box-sizing", baseline[0].boxSizing);
   await expect(field).toHaveCSS("line-height", "23px");
   await expect(input).toHaveCSS("line-height", "23px");
   const atom = page.locator("hplus-atom");
@@ -69,37 +71,4 @@ test("html+ field and atom keep native form behavior, tokens and projected conte
   await expect(input).toBeFocused();
   await input.fill("Grace");
   expect(await page.locator("form").evaluate(form => new FormData(form).get("name"))).toBe("Grace");
-});
-
-test("inspect shadow host matching in fresh fields", async ({ page, browserName }) => {
-  if (browserName !== "webkit") return;
-  const result = buildSync({
-    stdin: { contents: 'import "./elements/field.ts";', resolveDir: resolve(checkout, "src") },
-    bundle: true, write: false, format: "iife"
-  });
-  await render(page, '<div style="font: 16px/2 sans-serif"></div>', false);
-  await page.addScriptTag({ content: result.outputFiles[0].text });
-  console.log("Field results", await page.evaluate(css => {
-    const values = {};
-    for (const [key, rules] of Object.entries({
-      blank: "", host: ":host { line-height: 1 }", low: ":where(:host) { line-height: 1 }",
-      noHost: css.replace(":host {", "nonexistent {"), raw: css,
-      where: css.replace(":host {", ":where(:host) {"),
-      hostLast: css.replace(":host {", "nonexistent {") + "@layer cssplus.reset { :host { line-height: 1 } }",
-      onlyHostLayer: "@layer cssplus.reset { :host { line-height: 1 } }",
-      isHost: css.replace(":host {", ":host(*) {"),
-      unrelated: "span { color: red }"
-    })) {
-      const field = document.createElement("hplus-field");
-      field.innerHTML = "<input>";
-      document.querySelector("div").append(field);
-      const root = field.shadowRoot;
-      const sheet = new CSSStyleSheet();
-      sheet.replaceSync(rules);
-      const before = getComputedStyle(field).boxSizing;
-      root.adoptedStyleSheets = [sheet, ...root.adoptedStyleSheets];
-      values[key] = [before,getComputedStyle(field).boxSizing];
-    }
-    return JSON.stringify(values);
-  },css));
 });
