@@ -1,4 +1,4 @@
-# Element defaults in 0.1.0-alpha.9
+# Element defaults in 0.1.0-alpha.10
 
 Use this guide to inspect or override defaults. The [living decision records](adr/README.md) explain the choices, including the [cascade](adr/0001-package-and-cascade.md) and [component boundaries](adr/0002-component-boundaries.md).
 
@@ -14,6 +14,27 @@ Use this guide to inspect or override defaults. The [living decision records](ad
 | `box-sizing: border-box` | Declared width includes padding and borders. With content-box, both add to the specified content width. |
 
 The [CSS cascade specification](https://www.w3.org/TR/css-cascade-5/#defaulting-keywords) defines these keywords. None hides a declaration in developer tools. To leave a property completely absent from the author cascade, omit the rule for that element. See [ADR-0003](adr/0003-boxes-and-spacing.md) for the spacing lists.
+
+## Mobile text sizing
+
+The reset requests a 100% mobile text adjustment on the HTML root, with the WebKit spelling first. It leaves the font size to the application. The value can reach shadow content by inheritance. A component that adopts the reset does not declare a new adjustment on its host.
+
+Use a responsive viewport and leave zoom unrestricted.
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1">
+```
+
+To let the browser adjust text automatically for the entire page or a specific section, use an unlayered rule. Choose the selector for the intended scope.
+
+```css
+.prose {
+  -webkit-text-size-adjust: auto;
+  text-size-adjust: auto;
+}
+```
+
+Use `html` in place of `.prose` for the whole page. See [ADR-0012](adr/0012-mobile-text-sizing.md) for support and zoom checks.
 
 ## Line height
 

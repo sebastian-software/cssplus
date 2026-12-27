@@ -15,6 +15,7 @@ Each record explains one choice in cssplus. Start with the current decision. The
 | [ADR-0009](0009-preformatted-text.md) | accepted | Local scrolling and two-space tab stops in preformatted blocks |
 | [ADR-0010](0010-hidden.md) | accepted | Hidden content, application layout rules and native reveal |
 | [ADR-0011](0011-line-height.md) | accepted | Unitless line height and inheritance across shadow boundaries |
+| [ADR-0012](0012-mobile-text-sizing.md) | accepted | Mobile text adjustment and user zoom |
 
 ## Updating a decision
 

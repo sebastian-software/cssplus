@@ -104,6 +104,12 @@
       tab-size: 2;
     }
 
+    /* ADR-0012. Normalize mobile text inflation at the document root. Keep zoom available. */
+    &:where(html:root) {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
     /* ADR-0011. Set the multiplier once so local text styles can change it. */
     &:where(body) {
       line-height: 1;

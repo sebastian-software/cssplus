@@ -4,6 +4,8 @@ cssplus starts with an element reset for design systems in modern browsers. Appl
 
 The reset starts with unitless `line-height: 1` on the document body and on the host of each shadow root that adopts it. Give [multiline text](docs/element-defaults.md#line-height) more room. The application chooses font sizes. Responsive typography is a candidate for a future optional stylesheet.
 
+On the HTML document root, CSS Plus requests `text-size-adjust: 100%` for predictable mobile text sizing. [Keep pinch zoom available](docs/element-defaults.md#mobile-text-sizing) when configuring the viewport.
+
 ## Install @plus/css
 
 The source is public. This alpha of `@plus/css` is available as a local tarball and has not been published to npm. The unscoped [cssplus package on npm](https://www.npmjs.com/package/cssplus) is a separate project.
@@ -11,7 +13,7 @@ The source is public. This alpha of `@plus/css` is available as a local tarball 
 To build the tarball from source, run `npm ci` and `npm pack` in the cssplus checkout with Node.js 24. Install the resulting file in your application, adjusting the path as needed.
 
 ```sh
-npm install ../cssplus/plus-css-0.1.0-alpha.9.tgz
+npm install ../cssplus/plus-css-0.1.0-alpha.10.tgz
 ```
 
 ## Document
