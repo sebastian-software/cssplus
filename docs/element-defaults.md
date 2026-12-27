@@ -1,4 +1,4 @@
-# Element defaults in 0.1.0-alpha.3
+# Element defaults in 0.1.0-alpha.4
 
 The design goal is to let layout containers own spacing and let authors assign typography independently of heading rank. A selector group lists the elements affected by each property. The outer HTML list and the existing component boundary prevent reset declarations from matching autonomous custom elements and the light DOM they own. The first alpha's performance measurements do not measure this candidate.
 
@@ -19,9 +19,40 @@ The [CSS cascade specification](https://www.w3.org/TR/css-cascade-5/#defaulting-
 
 Run `npm run inventory` to generate `inventory.html` and `inventory.json`. The table compares all three engines with and without the candidate CSS. The [fixture](../inventory/elements.html) and [input variants](../inventory/measure.mjs) cover the 113 named HTML elements in the [WHATWG index](https://html.spec.whatwg.org/multipage/indices.html#elements-3) at the time of this experiment, plus MathML and SVG roots. The manifest is a checked-in snapshot. Recheck it when the standard changes. The test suite checks that the fixture still contains each manifest entry.
 
-The 152 samples per engine include all 22 explicit input types and the implicit text input, a listbox, nested table elements, ordinary and modal dialogs, and an open popover. The harness creates selectedcontent programmatically to avoid older select parsers discarding the element. Presence in the DOM does not guarantee feature support. Some nodes produce no layout box. The harness records 17 computed properties and checks selected invariants. It cannot cover every state, pseudo-element or native widget part.
+The 152 samples per engine include all 22 explicit input types and the implicit text input, a listbox, nested table elements, ordinary and modal dialogs, and an open popover. The harness creates selectedcontent programmatically to avoid older select parsers discarding the element. Presence in the DOM does not guarantee feature support. Some nodes produce no layout box. The harness records 23 computed properties and checks selected invariants. It cannot cover every state, pseudo-element or native widget part.
 
 Measured examples before the reset include an 8px body margin with no body padding, 40px list indentation, 1px table cell padding, 2px fieldset inline margins and different checkbox and radio margins across engines. Ordinary divs already have zero margin and padding. No spacing declaration is needed on them. The tests flag new nonzero margins and residual borders on the inventory instead of automatically broadening the reset.
+
+## Media
+
+The reset pairs `max-inline-size: 100%` with `block-size: auto` on images and videos. An image with intrinsic and declared dimensions of 640 × 360 fits a 240px container at 240 × 135. A maximum alone can leave the HTML height at 360px. Explicit CSS dimensions still win. For a fixed crop, set both dimensions and `object-fit` in the application.
+
+Block display removes the baseline gap under images, videos and canvases. Canvas sizing stays under application control. SVG, picture and audio keep their native display. The display rule skips hidden elements and closed popovers.
+
+## Table borders
+
+All three tested browsers start with `separate` and 2px spacing. Zero spacing removes the gap while each cell keeps its own border. A rounded table frame and a sticky header's bottom border worked with this model. In a separate comparison, switching to `collapse` squared the frame and the header's bottom border scrolled away in all three engines. The header itself stayed in place. See [CSS Backgrounds and Borders](https://www.w3.org/TR/css-backgrounds-3/#border-radius-tables) and the [CSS table border models](https://www.w3.org/TR/CSS22/tables.html#borders).
+
+Two adjacent 1px borders draw a 2px divider with `separate`. Put the border on one side of each cell, or use `border-collapse: collapse` on a grid that needs shared lines. The latter resolves conflicting cell borders into one and ignores `border-spacing`. In either model, cssplus resets the table's text indent to zero and inherits its parent's border color.
+
+## Language and wrapping
+
+Paragraphs and headings use [`overflow-wrap: anywhere`](https://www.w3.org/TR/css-text-3/#overflow-wrap-property). Normal line breaks take priority. When a token cannot fit on a line, the browser may break it between typographic character units without adding a hyphen. Grapheme clusters stay together. These opportunities reduce the minimum intrinsic width in flex and grid layouts. The property is inherited, including by links and potentially by nested components. An explicit `white-space: nowrap` still prevents wrapping.
+
+Set the correct HTML `lang` for the document and for passages in other languages. A prose stylesheet can opt into [automatic hyphenation](https://www.w3.org/TR/css-text-3/#hyphenation) where the browser has the necessary language resources. The following example keeps the emergency fallback and marks a literal address explicitly.
+
+```html
+<article lang="de" class="prose">
+  <p>Die Teilnahmebedingungen stehen auf <span class="url">https://example.org/teilnahme</span>.</p>
+</article>
+```
+
+```css
+.prose p { hyphens: auto; }
+.prose :is(.url, code, kbd) { hyphens: none; }
+```
+
+CSS cannot distinguish an unmarked URL from a word. An ordinary link can also have a natural-language label. For curated copy, `&shy;` supplies a discretionary hyphen and `<wbr>` supplies a break without a hyphen. If mid-word breaks are unacceptable, set `overflow-wrap: normal` on that text and plan for overflow where hyphenation is unavailable.
 
 ## Restoring behavior after the reset
 
