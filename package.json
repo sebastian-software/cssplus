@@ -1,10 +1,17 @@
 {
   "name": "@plus/css",
-  "version": "0.1.0-alpha.2",
+  "version": "0.1.0-alpha.3",
   "private": true,
+  "license": "(Apache-2.0 OR MIT)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sebastian-software/cssplus.git"
+  },
   "description": "A layout reset for documents and individual shadow roots",
   "type": "module",
   "files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT",
     "reset.css",
     "reset.js",
     "reset.d.ts",

@@ -6,6 +6,15 @@ test("the text export contains the complete CSS asset", () => {
   expect(css).not.toMatch(/@import|!important/);
 });
 
+test("the cssplus.reset layer respects the application's declared order", async ({ page }) => {
+  await render(page, `<style>
+    @layer cssplus.reset, app;
+    @layer app { :where(p) { margin: 11px } }
+  </style><p>Styled</p><h2>Reset</h2>`);
+  await expect(page.locator("p")).toHaveCSS("margin", "11px");
+  await expect(page.locator("h2")).toHaveCSS("margin", "0px");
+});
+
 test("resets layout on both axes including RTL and vertical writing", async ({ page }) => {
   await render(page, `
     <main><h1>Title</h1><h6>Note</h6><section><p>Text</p></section>

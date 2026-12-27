@@ -1,4 +1,4 @@
-@layer effective-reset {
+@layer cssplus.reset {
   /* Native HTML only. Keep custom hosts and the light DOM they own out of this layer. */
   :where(
     a, abbr, address, area, article, aside, audio, b, base, bdi, bdo, blockquote, body, br, button,

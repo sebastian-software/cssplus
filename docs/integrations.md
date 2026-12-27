@@ -64,7 +64,7 @@ The test compares the controls before adding CSS, after loading document CSS and
 A component's own `h2` and a caller's `<p slot="body">` live in different trees. The shared reset only handles the former. To control the latter, the component can deliberately set a default for direct assignments to one slot.
 
 ```css
-@layer effective-reset {
+@layer cssplus.reset {
   slot[name="body"]::slotted(:where(p, h2, blockquote)) {
     margin: 0;
   }

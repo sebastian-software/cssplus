@@ -140,7 +140,7 @@ test("a component can normalize only the direct content of its selected slot", a
     host.attachShadow({ mode: "open" }).innerHTML = `
       <style>
         ${css}
-        @layer effective-reset {
+        @layer cssplus.reset {
           slot[name="body"]::slotted(:where(p, h2, blockquote)) { margin: 0 }
         }
       </style>

@@ -1,4 +1,4 @@
-# Element defaults in 0.1.0-alpha.2
+# Element defaults in 0.1.0-alpha.3
 
 The design goal is to let layout containers own spacing and let authors assign typography independently of heading rank. A selector group lists the elements affected by each property. The outer HTML list and the existing component boundary prevent reset declarations from matching autonomous custom elements and the light DOM they own. The first alpha's performance measurements do not measure this candidate.
 

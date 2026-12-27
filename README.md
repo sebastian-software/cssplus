@@ -6,12 +6,12 @@ The reset leaves type sizes to the application. Responsive typography is a candi
 
 ## Install @plus/css
 
-This alpha is private and distributed as a local tarball. The unscoped [cssplus package on npm](https://www.npmjs.com/package/cssplus) is a separate project.
+The source is public. This alpha of `@plus/css` is available as a local tarball and has not been published to npm. The unscoped [cssplus package on npm](https://www.npmjs.com/package/cssplus) is a separate project.
 
 To build the tarball from source, run `npm ci` and `npm pack` in the cssplus checkout with Node.js 24. Install the resulting file in your application, adjusting the path as needed.
 
 ```sh
-npm install ../cssplus/plus-css-0.1.0-alpha.2.tgz
+npm install ../cssplus/plus-css-0.1.0-alpha.3.tgz
 ```
 
 ## Document
@@ -24,7 +24,13 @@ import "@plus/css/reset.css";
 
 The shorter `import "@plus/css"` loads the same stylesheet. For a shadow root, use [the text export](#component) instead.
 
-For plain HTML, copy [reset.css](reset.css) and use a stylesheet link. The rules live in `@layer effective-reset`. Element selectors have zero specificity. Pseudo-elements retain their type specificity. Declare that layer first if you manage layer order. Unlayered application styles take precedence.
+For plain HTML, copy [reset.css](reset.css) and use a stylesheet link. The rules live in `@layer cssplus.reset`. Element selectors have zero specificity. Pseudo-elements retain their type specificity. Unlayered application styles take precedence.
+
+If you manage cascade layers, declare their order before loading the reset. In applications upgrading from an earlier alpha, update the reset layer name in the ordering statement.
+
+```css
+@layer cssplus.reset, app;
+```
 
 - Native HTML elements and their generated boxes use `border-box`. A 100px image with an 8px border on each side stays 100px wide. Set `box-sizing: content-box` on an image to keep all 100px of content.
 - Margins come off elements with browser spacing. The reset clears padding on roots, lists, table cells, fieldsets, legends and overlays. Native input, button, select, option and textarea padding remains for now.
@@ -107,3 +113,7 @@ To select an existing compatible executable, set `CHROMIUM_PATH`, `FIREFOX_PATH`
 ## Performance
 
 The recorded results are for the earlier layout-only alpha. This experiment retains its Web Component boundary. The [DOM benchmark](benchmarks/README.md) compares the CSS against six pinned reset files and isolates ancestor checks with matched controls. The benchmark runs separately from functional tests. It does not change the distributed CSS.
+
+## License
+
+You may use cssplus under either the [Apache License 2.0](LICENSE-APACHE) or the [MIT License](LICENSE-MIT), at your option.
