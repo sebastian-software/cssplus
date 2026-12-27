@@ -1,12 +1,20 @@
 # Browser test notes
 
-The 0.1.0-alpha.9 run used Linux on GitHub Actions, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field and atom source modules at revision [a72fdf0](https://github.com/sebastian-software/htmlplus/tree/a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e). All pages ran headless at 1280 × 900. Each project ran the same 47 cases, including a CSS asset consistency check.
+The 0.1.0-alpha.10 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field and atom source modules at revision [a72fdf0](https://github.com/sebastian-software/htmlplus/tree/a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e). All pages ran headless at 1280 × 900 except the mobile text cases at 390 × 844. Each project ran 49 cases, including a CSS asset consistency check.
 
 | Engine | Passed | Skipped | Failed |
 | --- | ---: | ---: | ---: |
-| Chromium 151.0.7922.34 | 47 | 0 | 0 |
-| Firefox 153.0 | 47 | 0 | 0 |
-| Playwright WebKit 26.5 | 47 | 0 | 0 |
+| Chromium 156.0.8078.79 | 49 | 0 | 0 |
+| Firefox 153.0 | 49 | 0 | 0 |
+| Playwright WebKit 26.5 | 49 | 0 | 0 |
+
+## Mobile text sizing and zoom
+
+The [mobile tests](../tests/mobile-text.spec.mjs) check both spellings of [text adjustment](adr/0012-mobile-text-sizing.md). Chromium accepted 100% and inherited it through the host and shadow content. An application rule restored `auto`. Firefox and WebKit on Linux did not accept the percentage, so they retained their original computed values.
+
+All three engines scaled 0.875rem text from 14px to 28px when the root font size doubled. Chromium also received two touch points moving apart. The visual viewport scale increased while the computed font size remained 28px. The test drives input through Chromium's DevTools protocol and never sets a zoom factor.
+
+Playwright enables mobile emulation for Chromium and WebKit. Firefox uses a narrow viewport. Only Chromium receives the simulated pinch. Device rotation, OS text settings and actual touch zoom still need checks on iOS and Android.
 
 ## Which margins change?
 
