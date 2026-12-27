@@ -1,16 +1,18 @@
 # Browser test notes
 
-The 0.1.0-alpha.11 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field and atom source modules at revision [a72fdf0](https://github.com/sebastian-software/htmlplus/tree/a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e). All pages ran headless at 1280 × 900 except the mobile text cases at 390 × 844. Each project ran 54 cases, including a CSS asset consistency check.
+The 0.1.0-alpha.12 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field and atom source modules at revision [db864ad](https://github.com/sebastian-software/htmlplus/tree/db864ad366b15ce4c1cbc4feafb5bf1d92338d32). All pages ran headless at 1280 × 900 except the mobile text cases at 390 × 844. Each project ran 56 cases, including a CSS asset consistency check.
 
 | Engine | Passed | Skipped | Failed |
 | --- | ---: | ---: | ---: |
-| Chromium 156.0.8078.79 | 54 | 0 | 0 |
-| Firefox 153.0 | 54 | 0 | 0 |
-| Playwright WebKit 26.5 | 54 | 0 | 0 |
+| Chromium 156.0.8078.79 | 56 | 0 | 0 |
+| Firefox 153.0 | 56 | 0 | 0 |
+| Playwright WebKit 26.5 | 56 | 0 | 0 |
 
 ## Visible focus
 
-The [focus tests](../tests/focus.spec.mjs) use Tab to visit a button, link, text input, checkbox, select, textarea and focusable div. A vertical pixel strip above a button verifies a two-pixel line matching an independent accent swatch and a two-pixel gap in both color schemes. The tests also check pointer behavior, application overrides, native restoration, opt-outs, shadow roots and slots. Forced-color emulation checks geometry and preserves the engine's original `forced-color-adjust` value. WebKit exposed no value for that property. The [html+ editor](../tests/htmlplus.spec.mjs) retained its own ring color.
+The [focus tests](../tests/focus.spec.mjs) use Tab to visit a button, link, text input, checkbox, select, textarea and focusable div. A vertical pixel strip above a button verifies a two-pixel line matching an independent accent swatch and a two-pixel gap in both color schemes. The tests also check pointer behavior, application overrides, native restoration, opt-outs, shadow roots and slots. Forced-color emulation checks geometry and preserves the engine's original `forced-color-adjust` value. WebKit exposed no value for that property.
+
+The [shared token tests](../tests/htmlplus.spec.mjs) tab between a plain input and an html+ field. Setting `--plus-ring` on the form gives both the same green ring. A host override turns just the field purple. Removing the host and form declarations restores the inherited color first, then the field’s neutral gray and the plain input’s system accent. The standalone tests also cover an explicitly reset token, an opted-in shadow button and a projected button with a component-owned outline.
 
 In a separate experiment, we sampled the rendered ring and adjacent solid surface after Tab at device scale 1. We calculated the WCAG contrast ratio from the resulting sRGB pixels. The values describe these environments. The test suite avoids hard-coding platform colors.
 

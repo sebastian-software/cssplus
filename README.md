@@ -13,7 +13,7 @@ The source is public. This alpha of `@plus/css` is available as a local tarball 
 To build the tarball from source, run `npm ci` and `npm pack` in the cssplus checkout with Node.js 24. Install the resulting file in your application, adjusting the path as needed.
 
 ```sh
-npm install ../cssplus/plus-css-0.1.0-alpha.11.tgz
+npm install ../cssplus/plus-css-0.1.0-alpha.12.tgz
 ```
 
 ## Document
@@ -47,11 +47,24 @@ If you manage cascade layers, declare their order before loading the reset. In a
 - Buttons, text editors, search, number, date and time inputs, textareas and selects start without padding. Controls inherit letter spacing and keep their native colors. Textareas resize along the block axis. See [form defaults](docs/element-defaults.md#form-controls) for the file button, single selects and exceptions.
 - `ul`, `ol` and `menu` start without bullets, numbering or indentation. For meaningful lists, consider `role="list"` on `ul` and `ol` to [preserve list semantics in Safari](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/list-style#accessibility). See [how to restore numbering](docs/element-defaults.md#restoring-behavior-after-the-reset).
 - After clearing spacing, ordinary dialogs get automatic inline margins. Modals and open popovers get automatic margins on both axes. Native opening, focus behavior and positioning remain in effect.
-- Elements matching `:focus-visible` get a solid 2px outline in `AccentColor` with a 2px offset. [Check contrast against the surrounding surface](docs/element-defaults.md#visible-focus) and leave room for the ring.
+- Elements matching `:focus-visible` get a solid 2px outline with a 2px offset. The color comes from `--plus-ring` or defaults to `AccentColor`. [Check contrast against the surrounding surface](docs/element-defaults.md#visible-focus) and leave room for the ring.
 - Headings, emphasis, code and controls inherit typography. The reset leaves links underlined and preserves native appearance. It removes borders on controls, horizontal rules, frames and overlays. **Supply your own visible control boundaries, separators and typographic hierarchy before shipping.** Native widgets can still draw their own chrome.
 - The document reset skips custom tags and their light DOM. Inside an opted-in shadow root, the only host declaration is the line height. Assigned content can inherit it through the slot. See [component typography](docs/integrations.md#component-typography).
 
 See the [element guide](docs/element-defaults.md) for overrides and the [living architecture decisions](docs/adr/README.md) for the reasoning behind each group of rules. The [form comparison](docs/form-controls.md) records the measurements behind [ADR-0008](docs/adr/0008-forms.md).
+
+## Shared tokens
+
+CSS Plus and [html+](docs/integrations.md#html) use the same `--plus-` prefix. A single declaration on a common ancestor can style the focus ring on ordinary controls and html+ components.
+
+```css
+.checkout {
+  --plus-primary: #005e50;
+  --plus-ring: var(--plus-primary);
+}
+```
+
+The reset reads only `--plus-ring` and declares no palette. Both packages work independently. See [ADR-0014](docs/adr/0014-shared-tokens.md) for the token contract and [nested themes](docs/element-defaults.md#visible-focus) for overrides.
 
 ## Component
 

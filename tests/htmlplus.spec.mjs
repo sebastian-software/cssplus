@@ -5,8 +5,8 @@ import { test, expect, css, render } from "./helpers.mjs";
 const checkout = process.env.HTMLPLUS_DIR;
 test.skip(!checkout, "Set HTMLPLUS_DIR to the htmlplus checkout. See docs/integrations.md.");
 
-test("html+ field and atom keep native form behavior, tokens and projected content", async ({ page }) => {
-  const result = buildSync({
+function bundle() {
+  return buildSync({
     stdin: {
       contents: 'import "./elements/field.ts"; import "./elements/atom.ts";',
       resolveDir: resolve(checkout, "src"),
@@ -14,13 +14,43 @@ test("html+ field and atom keep native form behavior, tokens and projected conte
     bundle: true,
     write: false,
     format: "iife",
-  });
+  }).outputFiles[0].text;
+}
+
+test("a native input and an html+ field share a ring and retain independent defaults", async ({ page }) => {
+  await render(page, `<form>
+    <input id="plain"><hplus-field><input id="projected"></hplus-field>
+  </form>`);
+  await page.addScriptTag({ content: bundle() });
+  const form = page.locator("form");
+  const plain = page.locator("#plain");
+  const projected = page.locator("#projected");
+  const field = page.locator("hplus-field");
+  await page.keyboard.press("Tab");
+  await expect(plain).toBeFocused();
+  const accent = await plain.evaluate(el => getComputedStyle(el).outlineColor);
+  await form.evaluate(el => el.style.setProperty("--plus-ring", "#005e50"));
+  await expect(plain).toHaveCSS("outline-color", "rgb(0, 94, 80)");
+  await page.keyboard.press("Tab");
+  await expect(projected).toBeFocused();
+  await expect(projected).toHaveCSS("outline-color", "rgb(0, 94, 80)");
+  await field.evaluate(el => el.style.setProperty("--plus-ring", "#7834ac"));
+  await expect(projected).toHaveCSS("outline-color", "rgb(120, 52, 172)");
+  await field.evaluate(el => el.style.removeProperty("--plus-ring"));
+  await expect(projected).toHaveCSS("outline-color", "rgb(0, 94, 80)");
+  await form.evaluate(el => el.style.removeProperty("--plus-ring"));
+  await expect(projected).toHaveCSS("outline-color", "rgb(115, 115, 115)");
+  await page.keyboard.press("Shift+Tab");
+  await expect(plain).toHaveCSS("outline-color", accent);
+});
+
+test("html+ field and atom keep native form behavior, tokens and projected content", async ({ page }) => {
   await render(page, `
-    <form style="inline-size: 384px; font: 16px/2 sans-serif; --hp-control-height: 48px; --hp-line-height: 23px; --hp-ring: #126abc">
+    <form style="inline-size: 384px; font: 16px/2 sans-serif; --plus-control-height: 48px; --plus-line-height: 23px; --plus-ring: #126abc">
       <hplus-field><input name="name" value="Ada"></hplus-field>
       <hplus-atom><svg slot="icon" width="16" height="16"></svg><span>Info</span></hplus-atom>
     </form>`, false);
-  await page.addScriptTag({ content: result.outputFiles[0].text });
+  await page.addScriptTag({ content: bundle() });
   const field = page.locator("hplus-field");
   const input = page.locator("input");
   // Fix the available width so the body margin reset is not mistaken for a field style change.

@@ -19,7 +19,7 @@ The [comparison](https://github.com/sebastian-software/effective-css/blob/f60e4e
 | [The New CSS Reset 1.11.3](https://github.com/elad2412/the-new-css-reset/blob/ee17cbf00ee50c18bce77888678bb2199c88ae73/css/reset.css) | Reset almost everything with `all: unset`, restore display, textarea whitespace and meter appearance. A checkbox still needs additional styling. |
 | [Josh Comeau](https://www.joshwcomeau.com/css/custom-css-reset/) and [Andy Bell](https://piccalil.li/blog/a-more-modern-css-reset/) | Comeau inherits the full font. Bell inherits the family and size, adjusts some line heights and gives textareas without `rows` a 10em minimum. These two articles were reviewed separately from the six executable references. |
 
-[html+](https://github.com/sebastian-software/htmlplus/blob/a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e/src/native-field-styles.ts) illustrates what a component can own. Its field provides padding, surface, placeholder, focus, invalid, disabled and forced-color rules as a set. A document reset must leave the projected input alone. See the [integration test](../tests/htmlplus.spec.mjs).
+[html+](https://github.com/sebastian-software/htmlplus/blob/db864ad366b15ce4c1cbc4feafb5bf1d92338d32/src/native-field-styles.ts) illustrates what a component can own. Its field provides padding, surface, placeholder, focus, invalid, disabled and forced-color rules as a set. A document reset must leave the projected input alone. See the [integration test](../tests/htmlplus.spec.mjs).
 
 ## What the browsers returned
 

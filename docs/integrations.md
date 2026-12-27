@@ -54,7 +54,26 @@ The [Naos tests](../tests/naos.spec.mjs) use the actual 2.0.1 compiler and runti
 
 ## html+
 
-The [shared styles](https://github.com/sebastian-software/htmlplus/blob/a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e/src/styles.ts) already handle host typography, universal box sizing and forced colors. Keep these declarations. This experimental reset changes typography and removes borders from native controls. It also sets border-box on generated boxes. Keep existing component-specific dimensions and boundaries in unlayered CSS.
+The two packages share the [`--plus-` namespace](adr/0014-shared-tokens.md). A form can set `--plus-ring` once for native and slotted editors. The html+ host can override the role for its own input. No reset import inside the shadow root is required to inherit a custom property.
+
+```html
+<form class="checkout">
+  <label>City <input name="city"></label>
+  <label for="zip">Postal code</label>
+  <hplus-field><input id="zip" name="zip"></hplus-field>
+</form>
+```
+
+```css
+.checkout { --plus-ring: #005e50; }
+.checkout hplus-field { --plus-control-height: 48px; }
+```
+
+When upgrading an older html+ theme, replace `--hp-` with `--plus-` in custom property declarations and references. Keep class and element names. See the [html+ migration guide](https://github.com/sebastian-software/htmlplus/blob/db864ad366b15ce4c1cbc4feafb5bf1d92338d32/docs/STYLING.md#shared-tokens-with-css-plus).
+
+### Component styles
+
+The [shared styles](https://github.com/sebastian-software/htmlplus/blob/db864ad366b15ce4c1cbc4feafb5bf1d92338d32/src/styles.ts) already handle host typography, universal box sizing and forced colors. Keep these declarations. This experimental reset changes typography and removes borders from native controls. It also sets border-box on generated boxes. Keep existing component-specific dimensions and boundaries in unlayered CSS.
 
 For a new component with internal layout, add the reset ahead of its own CSS in the source component.
 
@@ -65,19 +84,21 @@ import { accordionStyle } from "./accordion-style.js";
 export const options = { define: false, styles: [reset, accordionStyle] };
 ```
 
-This is a proposed integration for the [accordion view](https://github.com/sebastian-software/htmlplus/blob/a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e/src/accordion.wc.tsx). Its heading currently declares its own margin and font. Test for visual parity before removing such declarations. Keep specific control styles and the existing CSS variable contract.
+This is a proposed integration for the [accordion view](https://github.com/sebastian-software/htmlplus/blob/db864ad366b15ce4c1cbc4feafb5bf1d92338d32/src/accordion.wc.tsx). Its heading currently declares its own margin and font. Test for visual parity before removing such declarations. Keep specific control styles and the existing CSS variable contract.
 
-The [field](https://github.com/sebastian-software/htmlplus/blob/a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e/src/field.wc.tsx) contains just a slot. An internal layout reset offers little here. Its input lives in light DOM and [uses explicit slotted styles](https://github.com/sebastian-software/htmlplus/blob/a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e/src/native-field-styles.ts). The atom mostly renders spans and inherits typography. Prefer opting in where the template uses native blocks.
+The [field](https://github.com/sebastian-software/htmlplus/blob/db864ad366b15ce4c1cbc4feafb5bf1d92338d32/src/field.wc.tsx) contains just a slot. An internal layout reset offers little here. Its input lives in light DOM and [uses explicit slotted styles](https://github.com/sebastian-software/htmlplus/blob/db864ad366b15ce4c1cbc4feafb5bf1d92338d32/src/native-field-styles.ts). The atom mostly renders spans and inherits typography. Prefer opting in where the template uses native blocks.
 
-To run the [compatibility test](../tests/htmlplus.spec.mjs) from the project root, provide the html+ source checkout. The test bundles the registration entry points and their checked-in generated runtime. It does not need an npm installation inside html+.
+### Integration tests
+
+To run the [compatibility tests](../tests/htmlplus.spec.mjs) from the project root, provide the html+ source checkout. The tests bundle the registration entry points and their checked-in generated runtime. They do not need an npm installation inside html+.
 
 ```sh
 git clone https://github.com/sebastian-software/htmlplus.git .fixtures/htmlplus
-git -C .fixtures/htmlplus checkout a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e
+git -C .fixtures/htmlplus checkout db864ad366b15ce4c1cbc4feafb5bf1d92338d32
 HTMLPLUS_DIR=.fixtures/htmlplus npm test
 ```
 
-The test compares the controls before adding CSS, after loading document CSS and after adding a separate reset sheet inside both roots. In a form with its own line height, the document import leaves both controls untouched. After adoption, the field and its input keep the 23px value from `--hp-line-height`. The atom's root span switches to border-box and its line height changes from 32px to 16px. An explicit `:host { line-height: inherit; }` restores 32px. The test checks its dimensions, the slotted control styles, focus delegation and native form data. Neither upstream library is modified.
+The test compares the controls before adding CSS, after loading document CSS and after adding a separate reset sheet inside both roots. In a form with its own line height, the document import leaves both controls untouched. After adoption, the field and its input keep the 23px value from `--plus-line-height`. The atom's root span switches to border-box and its line height changes from 32px to 16px. An explicit `:host { line-height: inherit; }` restores 32px. The test checks its dimensions, the slotted control styles, focus delegation and native form data. Neither upstream library is modified.
 
 ## Content supplied by the caller
 
