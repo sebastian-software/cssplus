@@ -44,8 +44,26 @@
       border: unset;
     }
 
+    /* Preserve native hiding, including closed popovers. Keep inline SVG icons inline. */
+    &:where(img, video, canvas):not(:where([hidden], [popover]:not(:popover-open))) {
+      display: block;
+    }
+
+    &:where(img, video) {
+      max-inline-size: 100%;
+      block-size: auto;
+    }
+
     &:where(table) {
+      border-collapse: separate;
       border-spacing: 0;
+      text-indent: 0;
+      border-color: inherit;
+    }
+
+    /* Allow emergency breaks without changing language-specific hyphenation. */
+    &:where(p, h1, h2, h3, h4, h5, h6) {
+      overflow-wrap: anywhere;
     }
 
     /* Follow the author's type scale, including semantic headings. */

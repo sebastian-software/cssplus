@@ -38,7 +38,8 @@ export async function measure(page, css) {
   const read = () => page.evaluate(() => {
     const props = ["display", "margin", "padding", "boxSizing", "borderWidth", "borderStyle",
       "fontSize", "fontFamily", "fontWeight", "fontStyle", "lineHeight", "verticalAlign",
-      "textDecorationLine", "textAlign", "listStyleType", "borderSpacing", "appearance"];
+      "textDecorationLine", "textAlign", "listStyleType", "borderSpacing", "appearance",
+      "maxInlineSize", "borderCollapse", "borderColor", "textIndent", "overflowWrap", "hyphens"];
     return window.samples.map(el => {
       const s = getComputedStyle(el);
       const type = el.getAttribute("type");
