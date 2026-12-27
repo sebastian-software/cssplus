@@ -1,6 +1,6 @@
 # @effective/reset
 
-A small layout reset for modern browsers. Apply the same CSS to a page, a component's shadow root, or both. Each root opts in independently. The package has no runtime dependencies.
+An experimental element reset for design systems in modern browsers. Apply the same CSS to a page, a component's shadow root, or both. Each root opts in independently. The package has no runtime dependencies.
 
 **Local alpha.** Build with Node.js 24 and npm. The package name is provisional and the package is private. Run `npm ci` and `npm pack` to produce an installable tarball.
 
@@ -12,12 +12,16 @@ Load the CSS near the start of your application through a bundler.
 import "@effective/reset/reset.css";
 ```
 
-For plain HTML, copy [reset.css](reset.css) and use a stylesheet link. All rules are in `@layer effective-reset` and have zero selector specificity. Declare that layer first if you manage layer order. Unlayered application styles take precedence.
+For plain HTML, copy [reset.css](reset.css) and use a stylesheet link. The rules live in `@layer effective-reset`. Element selectors have zero specificity. Pseudo-elements retain their type specificity. Declare that layer first if you manage layer order. Unlayered application styles take precedence.
 
-- Layout containers, headings, paragraphs, figures, quotes and description lists get `border-box`, no margin and no padding.
-- Lists keep their marker space. Use `<ul role="list" data-layout-list>` for an explicit layout list without markers and indentation.
-- Controls, dialogs, popovers, tables, inline SVG, fonts, focus indicators, motion and colors keep their own defaults. The descendants of dialogs and popovers are also excluded.
-- Custom tags and their light DOM are outside the reset. A component can opt in inside its shadow root without affecting its host or projected content.
+- Native HTML elements and their generated boxes use `border-box`. A 100px image with an 8px border on each side stays 100px wide. Set `box-sizing: content-box` on an image to keep all 100px of content.
+- Margins come off elements with browser spacing. The reset clears padding on roots, lists, table cells, fieldsets, legends and overlays. Native input, button, select, option and textarea padding remains for now.
+- List markers move inside when indentation disappears. Use `<ul role="list" data-layout-list>` to remove markers too.
+- After clearing spacing, ordinary dialogs get automatic inline margins. Modals and open popovers get automatic margins on both axes. Native opening, focus behavior and positioning remain in effect.
+- Headings, emphasis, code and controls inherit typography. The reset leaves links underlined and preserves focus outlines and native appearance. It removes borders on controls, horizontal rules, frames and overlays. **Supply your own visible control boundaries, separators and typographic hierarchy before shipping.** Native widgets can still draw their own chrome.
+- Custom tags and their light DOM are outside the reset. A component can opt in inside its shadow root without directly styling its host or projected content.
+
+See the [element inventory and design decisions](docs/element-defaults.md) for exceptions and test coverage.
 
 ## Component
 
@@ -59,13 +63,13 @@ The internal heading loses its default margin. An externally supplied paragraph 
 
 ## Boundaries
 
-The reset selects known HTML layout elements and checks that all ancestors in the same tree belong to a list of supported HTML containers. An unknown ancestor stops the reset even before a custom element upgrades. No registry lookup, script, prefix convention or per-component attribute is needed for tags like `hplus-field`.
+The reset selects known HTML elements and checks that all ancestors in the same tree belong to a list of supported HTML containers. An unknown ancestor stops the reset even before a custom element upgrades. No registry lookup, script, prefix convention or per-component attribute is needed for tags like `hplus-field`.
 
 There are tradeoffs.
 
 - Unknown tags, including future HTML containers, are conservative boundaries. Their light DOM keeps its defaults. The list needs review as HTML evolves.
 - A plain `div` with a shadow root looks like any other `div` to document CSS. Use `data-reset-skip` on the host or a surrounding container in that case, or for an ordinary HTML widget. The attribute only affects this reset within the same tree.
-- The CSS avoids inherited declarations. Fonts, custom properties and available space can still cross component boundaries. Other application styles remain effective.
+- The type reset follows the parent font. Inherited values, custom properties and available space can still cross component boundaries. Other application styles remain effective.
 - The project targets modern engines with cascade layers, complex selectors and CSS nesting. See [the browser notes](docs/browser-tests.md) for tested versions and remaining coverage.
 
 ## Development
@@ -74,6 +78,7 @@ There are tradeoffs.
 npm ci
 npx playwright install --with-deps chromium firefox webkit
 npm test
+npm run inventory
 ```
 
 `npm run build` creates the JS text export from `reset.css`. Tests and packing run this step automatically. The CSS file is the only source of reset rules.
@@ -89,4 +94,4 @@ To select an existing compatible executable, set `CHROMIUM_PATH`, `FIREFOX_PATH`
 
 ## Performance
 
-The [DOM benchmark](benchmarks/README.md) compares the CSS against six pinned reset files and isolates ancestor checks with matched controls. The benchmark runs separately from functional tests. It does not change the distributed CSS.
+The recorded results are for the earlier layout-only alpha. This experiment retains its Web Component boundary. The [DOM benchmark](benchmarks/README.md) compares the CSS against six pinned reset files and isolates ancestor checks with matched controls. The benchmark runs separately from functional tests. It does not change the distributed CSS.

@@ -1,37 +1,90 @@
-/* Load once in the document or opt in per shadow root. */
 @layer effective-reset {
+  /* Native HTML only. Keep custom hosts and the light DOM they own out of this layer. */
   :where(
-    body, main, header, footer, nav, aside, section, article, search, div,
-    address, form, hgroup, h1, h2, h3, h4, h5, h6, p, pre, blockquote,
-    figure, figcaption, hr, dl, dt, dd, li, ul, ol, menu
+    a, abbr, address, area, article, aside, audio, b, base, bdi, bdo, blockquote, body, br, button,
+    canvas, caption, cite, code, col, colgroup, data, datalist, dd, del, details, dfn, dialog, div,
+    dl, dt, em, embed, fieldset, figcaption, figure, footer, form, h1, h2, h3, h4, h5, h6, head,
+    header, hgroup, hr, html, i, iframe, img, input, ins, kbd, label, legend, li, link, main, map,
+    mark, menu, meta, meter, nav, noscript, object, ol, optgroup, option, output, p, picture, pre,
+    progress, q, rp, rt, ruby, s, samp, script, search, section, select, selectedcontent, slot,
+    small, source, span, strong, style, sub, summary, sup, table, tbody, td, template, textarea,
+    tfoot, th, thead, time, title, tr, track, u, ul, var, video, wbr, svg, math
   ):not(:where(
-    /* Stop at unknown ancestors, including custom tags before upgrade.
-       A shadow host is outside its own shadow tree's ancestor chain. */
     :not(
-      html, body, main, header, footer, nav, aside, section, article, search,
+      html, body, main, header, footer, nav, aside, section, article, search, dialog,
       div, address, form, hgroup, h1, h2, h3, h4, h5, h6, p, pre, blockquote,
-      figure, figcaption, dl, dt, dd, li, ul, ol, menu, details, summary,
-      table, caption, thead, tbody, tfoot, tr, td, th, fieldset, legend,
+      figure, figcaption, dl, dt, dd, li, ul, ol, menu, details, summary, head,
+      table, caption, colgroup, thead, tbody, tfoot, tr, td, th, fieldset, legend, picture,
       a, span, button, label, slot, ins, del, map, object, canvas, noscript,
       abbr, b, bdi, bdo, cite, code, data, dfn, em, i, kbd, mark, q, ruby,
-      rp, rt, s, samp, small, strong, sub, sup, time, u, var, output
+      rp, rt, s, samp, small, strong, sub, sup, time, u, var, output, video, audio,
+      datalist, select, optgroup, option, selectedcontent
     ) *,
-    /* Protect these elements as well as their descendants. Dialogs are
-       already outside the ancestor list. */
-    [is], [slot], [popover], [data-reset-skip],
-    :is([is], [slot], [popover], [data-reset-skip]) *
+    [is], [slot], [data-reset-skip],
+    :is([is], [slot], [data-reset-skip]) *
   )) {
-    box-sizing: border-box;
-    margin: 0;
+    &, &::before, &::after {
+      box-sizing: border-box;
+    }
 
-    /* Keep outside markers visible on ordinary lists. */
-    &:not(:where(ul, ol, menu)) {
-      padding: 0;
+    /* Remove outer spacing on both axes, including native control margins. */
+    &:where(
+      body, h1, h2, h3, h4, h5, h6, p, blockquote, figure, pre, hr,
+      dl, dd, ul, ol, menu, fieldset, input, button, textarea, select,
+      dialog, [popover]
+    ) {
+      margin: unset;
+    }
+
+    &:where(html, body, fieldset, legend, ul, ol, menu, th, td, dialog, [popover]) {
+      padding: unset;
+    }
+
+    &:where(hr, iframe, fieldset, input, button, textarea, select, progress, dialog, [popover]) {
+      border: unset;
+    }
+
+    &:where(table) {
+      border-spacing: 0;
+    }
+
+    /* Follow the author's type scale, including semantic headings. */
+    &:where(
+      h1, h2, h3, h4, h5, h6, address, b, strong, cite, dfn, em, i, var,
+      code, kbd, pre, samp, small, sub, sup, rt, table, th,
+      button, input, select, optgroup, option, textarea
+    ) {
+      font: inherit;
+    }
+
+    &:where(sub, sup) {
+      vertical-align: baseline;
+    }
+
+    &:where(s, del, ins, u, abbr) {
+      text-decoration: none;
+    }
+
+    &:where(caption, th) {
+      text-align: inherit;
+    }
+
+    /* Keep markers in view after removing indentation. */
+    &:where(ul, ol, menu) {
+      list-style-position: inside;
     }
 
     &:where(ul, ol):where([data-layout-list][role="list"]) {
-      padding: 0;
       list-style: none;
+    }
+
+    /* Restore positioning after the reset, without opening closed overlays. */
+    &:where(dialog) {
+      margin-inline: auto;
+    }
+
+    &:where(dialog:modal, :popover-open) {
+      margin: auto;
     }
   }
 }

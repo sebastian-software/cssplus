@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browserstile vor und nach dem Reset</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f4;color:#172e35;font:16px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1160px,94%);margin:34px auto 60px}
+header{border-top:4px solid;padding:18px 0 2px}
+.tag{font:600 12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:#006d60}
+h1{font-size:clamp(28px,4.6vw,48px);letter-spacing:-.045em;line-height:1.04;margin:16px 0}
+p{margin:6px 0 16px;max-width:85ch;color:#466167}
+.controls{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 16px}
+label{display:grid;gap:5px;font-weight:600;font-size:13px;flex:auto;min-width:0}
+select,input{background:white;border:1px solid #aebfbd;border-radius:6px;color:inherit;padding:9px;font:inherit;font-size:15px;min-width:0}
+section{overflow:auto;max-height:62vh;border:1px solid #d5deda;border-radius:9px}
+table{width:100%;border-spacing:0;font:14px/1.4 ui-monospace,monospace;background:white;text-align:left}
+th,td{padding:10px 12px;border-bottom:1px solid #e8ecea;min-width:128px}
+thead th{position:sticky;top:0;background:#163e40;color:#fff;z-index:2;font:600 14px/1.4 system-ui,sans-serif}
+th:first-child{position:sticky;left:0;z-index:1;background:#edf1f0}
+thead th:first-child{background:#163e40;z-index:3}
+tbody td{color:#51616d}
+.changed{background:#e5f4ee;color:#00624f;font-weight:600}
+details{margin:16px 0}summary{cursor:pointer;font-weight:600}
+pre{overflow:auto;background:white;border:1px solid #d5deda;padding:1em;font-size:14px}
+#count{font-weight:600;color:#145e52}
+.note{font-size:14px;margin:12px 0}
+@media(max-width:600px){th,td{font-size:12px;padding:8px;min-width:99px}th:first-child{max-width:138px;overflow-wrap:anywhere}}
+</style>
+<main>
+<header>
+<div class="tag">Effective Reset · Elementvergleich</div>
+<h1>Was ändert der Reset?</h1>
+<p id="intro"></p>
+</header>
+<div class="controls">
+<label>CSS-Eigenschaft<select id="prop"></select></label>
+<label>Elemente anzeigen<select id="mode">
+<option value="changed">Vom Reset verändert</option>
+<option value="all">Alle Testfälle</option>
+<option value="before">Browser unterscheiden sich vorher</option>
+<option value="after">Browser unterscheiden sich danach</option>
+</select></label>
+<label>Element suchen<input id="search" type="search" placeholder="z. B. h2, input, dialog"></label>
+</div>
+<p id="count" aria-live="polite"></p>
+<section tabindex="0" aria-label="Messwerte im Vergleich">
+<table><thead><tr id="head"><th>Element</th></tr></thead><tbody id="results"></tbody></table>
+</section>
+<p class="note">Grün hinterlegte Werte hat der Reset verändert. Ein Strich bedeutet, dass die Engine keinen berechneten Wert geliefert hat. Gleiche Elementnamen können in verschiedenen HTML-Kontexten vorkommen.</p>
+<details><summary>Getestetes Stylesheet anzeigen</summary><pre id="css"></pre></details>
+<details><summary>Wie wurden die Werte gemessen?</summary>
+<p>Playwright hat dieselbe Seite unter Linux bei 1280 × 900 Pixeln ohne und mit dem Stylesheet ausgelesen. Die Werte stammen aus getComputedStyle(). Ein Skript erfasst auch Elemente ohne sichtbare Box, soweit der Browser berechnete Stile bereitstellt.</p>
+<p>Ein „auto“-Abstand kann je nach Engine als Schlüsselwort oder Pixelwert erscheinen. Separate Tests prüfen die Position geöffneter Dialoge und Popover. Unterschiede bei Schriftarten können durch die Benutzereinstellungen entstehen. Die Liste enthält auch Sonderfälle wie eine SVG- und eine MathML-Wurzel.</p>
+</details>
+</main>
+<script>
+const {out,css,tagCount} = /*DATA*/;
+const $ = id => document.getElementById(id);
+const engines = Object.keys(out);
+const first = out[engines[0]].samples;
+$("intro").textContent = tagCount + " HTML-Elementtypen und " + first.length + " Testfälle je Engine. Jede Spalte zeigt den berechneten Wert vor oder nach dem Reset.";
+$("css").textContent = css;
+for (const key of Object.keys(first[0].native)) {
+  const name = key.replace(/[A-Z]/g, c => "-" + c.toLowerCase());
+  $("prop").add(new Option(name,key));
+}
+$("prop").value = "margin";
+for (const key of engines) {
+  const name = {chromium:"Chromium", firefox:"Firefox", webkit:"WebKit"}[key];
+  for (const stage of ["Vorher","Nachher"]) {
+    const th = document.createElement("th");
+    th.textContent = name + " " + out[key].version.split(".")[0] + " · " + stage;
+    $("head").append(th);
+  }
+}
+function draw() {
+  const prop = $("prop").value, mode = $("mode").value, search = $("search").value.trim().toLowerCase();
+  const results = $("results");
+  results.replaceChildren();
+  first.forEach(({label}, i) => {
+    if (!label.toLowerCase().includes(search)) return;
+    const values = engines.map(key => out[key].samples[i]);
+    if (mode === "changed" && !values.some(v=>v.native[prop] !== v.reset[prop])) return;
+    if (mode === "before" && new Set(values.map(v=>v.native[prop])).size < 2) return;
+    if (mode === "after" && new Set(values.map(v=>v.reset[prop])).size < 2) return;
+    const tr = document.createElement("tr"), th = document.createElement("th");
+    th.textContent = label;
+    tr.append(th);
+    for (const v of values) {
+      tr.insertCell().textContent = v.native[prop] || "–";
+      const cell = tr.insertCell();
+      cell.textContent = v.reset[prop] || "–";
+      if (v.reset[prop] !== v.native[prop]) cell.className = "changed";
+    }
+    results.append(tr);
+  });
+  $("count").textContent = results.rows.length + " von " + first.length + " Testfällen";
+}
+for (const control of document.querySelectorAll("input,select")) control.addEventListener("input",draw);
+draw();
+</script>
+</html>

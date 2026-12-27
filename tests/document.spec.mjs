@@ -24,66 +24,120 @@ test("resets layout on both axes including RTL and vertical writing", async ({ p
   expect(failures).toEqual([]);
 });
 
-test("ordinary list markers and nested indents survive, layout lists opt in", async ({ page }) => {
+test("unset clears margins while revert restores the browser's style", async ({ page }) => {
+  await render(page, '<section style="margin:31px"><p>Text</p></section>', false);
+  const values = await page.locator("p").evaluate(el => {
+    const read = () => getComputedStyle(el).marginBlockStart;
+    const result = { native: read() };
+    for (const value of ["0", "initial", "unset", "revert", "inherit"]) {
+      el.style.margin = value;
+      result[value] = read();
+    }
+    return result;
+  });
+  expect(values.native).not.toBe("0px");
+  expect(values).toMatchObject({ "0": "0px", initial: "0px", unset: "0px",
+    revert: values.native, inherit: "31px" });
+});
+
+test("clears indentation while keeping markers inside ordinary lists", async ({ page }) => {
   await render(page, `<ul dir="rtl"><li>Outer<ol><li>Inner</li></ol></li></ul>
     <ol role="list"><li>Plain</li></ol>
     <ol role="list" data-layout-list><li>Menu</li></ol>
-    <ul data-layout-list><li>Missing explicit role</li></ul>`, false);
-  const read = () => page.locator("ul, ol").evaluateAll(lists => lists.map(el => [
-    getComputedStyle(el).paddingInlineStart, getComputedStyle(el.firstElementChild).listStyleType
-  ]));
-  const baseline = await read();
-  await page.addStyleTag({ content: css });
-  baseline[3] = ["0px", "none"];
-  expect(await read()).toEqual(baseline);
-  await expect(page.locator("ul").first()).toHaveCSS("margin", "0px");
+    <ul data-layout-list><li>Missing explicit role</li></ul>`);
+  const lists = await page.locator("ul, ol").evaluateAll(els => els.map(el => {
+    const s = getComputedStyle(el.firstElementChild);
+    return [getComputedStyle(el).padding, s.listStylePosition, s.listStyleType];
+  }));
+  expect(lists).toEqual(["disc", "decimal", "decimal", "none", "disc"].map(type =>
+    ["0px", type === "none" ? "outside" : "inside", type]));
 });
 
-test("preserves native controls, inline SVG, visibility, tables and typography", async ({ page }) => {
-  await render(page, `<h1>Title</h1><a href="#">Link</a><button>Go</button>
-    <input><input type="search"><input type="checkbox"><input type="radio">
+test("controls lose borders but keep keyboard focus, visibility and native appearance", async ({ page }) => {
+  await render(page, `<button>Go</button><input><input type="checkbox">
     <select><option>First</option></select><textarea></textarea>
-    <fieldset><legend>Form</legend></fieldset><svg width="12" height="12"></svg>
-    <table><tr><td>Cell</td></tr></table><div hidden></div><div hidden="until-found">Find</div>`, false);
-  const read = () => page.evaluate(() => [...document.querySelectorAll("body *:not(style)")].map(el => {
-    const s = getComputedStyle(el);
-    const properties = ["display", "contentVisibility", "fontSize", "fontFamily", "lineHeight",
-      "color", "appearance", "borderWidth", "borderSpacing", "borderCollapse", "textDecorationLine"];
-    if (!el.matches("h1,div")) properties.push("padding", "margin", "boxSizing");
-    return properties.map(key => s[key]);
-  }));
-  const baseline = await read();
+    <div hidden></div><div hidden="until-found">Find</div>`, false);
+  const state = () => page.locator("button,input,textarea,select,div").evaluateAll(els =>
+    els.map(el => {
+      const s = getComputedStyle(el);
+      return [s.display, s.contentVisibility, s.appearance];
+    }));
+  const before = await state();
   await page.addStyleTag({ content: css });
-  expect(await read()).toEqual(baseline);
-  await page.keyboard.press("Tab");
+  expect(await state()).toEqual(before);
   await page.keyboard.press("Tab");
   await expect(page.locator("button")).toBeFocused();
   await expect(page.locator("button")).not.toHaveCSS("outline-style", "none");
+  await page.keyboard.press("Tab");
+  await expect(page.locator("input").first()).toBeFocused();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Space");
+  await expect(page.locator("[type=checkbox]")).toBeChecked();
 });
 
-test("preserves open modal geometry, popover and all their contents", async ({ page }) => {
-  await render(page, `<dialog><p>Dialog</p></dialog><div popover="manual"><p>Popover</p></div>`, false);
-  await page.evaluate(() => {
-    document.querySelector("[popover]").showPopover();
-    document.querySelector("dialog").showModal();
+test("normalizes overlay spacing and restores centering without opening hidden elements", async ({ page }) => {
+  await render(page, '<dialog><p>Dialog</p></dialog><div popover="manual"><p>Popover</p></div>');
+  const dialog = page.locator("dialog");
+  const popover = page.locator("[popover]");
+  await expect(dialog).toBeHidden();
+  await expect(popover).toBeHidden();
+  for (const [locator, method] of [[dialog, "show"], [dialog, "showModal"], [popover, "showPopover"]]) {
+    const offsets = await locator.evaluate((el, method) => {
+      el[method]();
+      const rect = el.getBoundingClientRect();
+      return [rect.left + rect.width / 2 - innerWidth / 2, rect.top + rect.height / 2 - innerHeight / 2];
+    }, method);
+    await expect(locator).toBeVisible();
+    await expect(locator).toHaveCSS("border-width", "0px");
+    await expect(locator).toHaveCSS("padding", "0px");
+    await expect(locator.locator("p")).toHaveCSS("margin", "0px");
+    expect(Math.abs(offsets[0])).toBeLessThan(1);
+    if (method !== "show") expect(Math.abs(offsets[1])).toBeLessThan(1);
+    if (method === "showModal") await page.keyboard.press("Escape");
+    else await locator.evaluate(el => el.localName === "dialog" ? el.close() : el.hidePopover());
+    await expect(locator).toBeHidden();
+  }
+});
+
+test("a declared image width includes the border unless the author opts out", async ({ page }) => {
+  await render(page, `<style>img { border: 8px solid }</style>
+    <img alt="" width="100" height="50" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='50'/%3E">`);
+  const widths = await page.locator("img").evaluate(async el => {
+    await el.decode();
+    const before = el.getBoundingClientRect().width;
+    el.style.boxSizing = "content-box";
+    return [el.naturalWidth, before, el.getBoundingClientRect().width];
   });
-  const read = () => page.locator("dialog, [popover], p").evaluateAll(els => els.map(el => {
-    const s = getComputedStyle(el);
-    return [s.padding, s.margin, s.boxSizing, el.getBoundingClientRect().toJSON()];
-  }));
-  const baseline = await read();
-  await page.addStyleTag({ content: css });
-  expect(await read()).toEqual(baseline);
-  await expect(page.locator("dialog:modal")).toBeVisible();
-  await expect(page.locator(":popover-open")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.locator("dialog")).toBeHidden();
+  expect(widths).toEqual([100, 100, 116]);
 });
 
-test("earlier app rules win, even with zero specificity", async ({ page }) => {
-  await render(page, `<style>:where(p) { margin: 23px; padding: 9px; box-sizing: content-box }</style><p>Test</p>`);
+test("type follows the parent independently of HTML rank and application overrides win", async ({ page }) => {
+  await render(page, `<style>
+    article { font: italic 500 21px/32px sans-serif }
+    :where(p) { margin: 23px; padding: 9px; box-sizing: content-box }
+    :where(h2) { font-size: 15px }
+  </style><article><h1>Title</h1><h2>Section</h2><h3>Item</h3><strong>Strong</strong>
+    <pre>Code</pre><p>Text</p><button>Go</button><a href="#">Link</a></article>`);
+  const values = await page.locator("h1,h3,strong,pre,button").evaluateAll(els =>
+    els.map(el => {
+      const s = getComputedStyle(el);
+      return [s.fontFamily, s.fontSize, s.fontWeight, s.fontStyle, s.lineHeight];
+    }));
+  expect(values).toEqual(Array(5).fill(["sans-serif", "21px", "500", "italic", "32px"]));
+  await expect(page.locator("h2")).toHaveCSS("font-size", "15px");
+  await expect(page.locator("h1")).toHaveRole("heading");
+  await expect(page.locator("a")).toHaveCSS("text-decoration-line", "underline");
   const p = page.locator("p");
   await expect(p).toHaveCSS("margin", "23px");
   await expect(p).toHaveCSS("padding", "9px");
   await expect(p).toHaveCSS("box-sizing", "content-box");
+});
+
+test("generated boxes opt into border-box without changing custom host pseudo-elements", async ({ page }) => {
+  await render(page, `<style>div::before, div::after, x-badge::before { content: "x" }</style>
+    <div></div><x-badge></x-badge>`);
+  const sizes = await page.evaluate(() => ["div", "x-badge"].map(selector =>
+    ["::before", "::after"].map(pseudo => getComputedStyle(document.querySelector(selector), pseudo).boxSizing)));
+  expect(sizes[0]).toEqual(["border-box", "border-box"]);
+  expect(sizes[1][0]).toBe("content-box");
 });

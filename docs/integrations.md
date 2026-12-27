@@ -34,7 +34,7 @@ The [Naos tests](../tests/naos.spec.mjs) use the actual 2.0.1 compiler and runti
 
 ## html+
 
-The [shared styles](https://github.com/sebastian-software/htmlplus/blob/a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e/src/styles.ts) already handle host typography, universal box sizing and forced colors. Keep these declarations. This reset covers a narrower set of elements and leaves native controls and pseudo-elements alone.
+The [shared styles](https://github.com/sebastian-software/htmlplus/blob/a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e/src/styles.ts) already handle host typography, universal box sizing and forced colors. Keep these declarations. This experimental reset changes typography and removes borders from native controls. It also sets border-box on generated boxes. Keep existing component-specific dimensions and boundaries in unlayered CSS.
 
 For a new component with internal layout, add the reset ahead of its own CSS in the source component.
 
@@ -57,7 +57,7 @@ git -C .fixtures/htmlplus checkout a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e
 HTMLPLUS_DIR=.fixtures/htmlplus npm test
 ```
 
-The test compares the controls before adding CSS, after loading document CSS and after adding a separate reset sheet inside both roots. It also checks focus delegation and native form data. Neither upstream library is modified.
+The test compares the controls before adding CSS, after loading document CSS and after adding a separate reset sheet inside both roots. The document import leaves both controls untouched. After internal adoption, the atom's root span switches to border-box. The test checks its dimensions, the slotted control styles, focus delegation and native form data. Neither upstream library is modified.
 
 ## Content supplied by the caller
 

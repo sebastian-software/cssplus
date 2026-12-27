@@ -73,7 +73,8 @@ test("recognizes explicit boundaries and documents the native host limit", async
       "<style>:host {padding: 11px} ::slotted(p) {margin: 17px}</style><slot></slot>";
     return [getComputedStyle(el).paddingTop, getComputedStyle(el.querySelector("p")).marginTop];
   }));
-  expect(values).toEqual([["0px", "0px"], ["11px", "17px"], ["11px", "17px"], ["11px", "17px"]]);
+  // Plain divs have no UA padding to remove. A projected paragraph is still matched.
+  expect(values).toEqual([["11px", "0px"], ["11px", "17px"], ["11px", "17px"], ["11px", "17px"]]);
 });
 
 for (const mode of ["open", "closed"]) {

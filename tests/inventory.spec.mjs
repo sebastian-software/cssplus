@@ -1,47 +1,33 @@
-import { test, expect, css, render } from "./helpers.mjs";
+import { test, expect, css } from "./helpers.mjs";
+import { measure, tags } from "../inventory/measure.mjs";
 
-test("only planned properties change across the native HTML inventory", async ({ page }, testInfo) => {
-  await render(page, `<main>
-    <section><h1>Title</h1><h2>Section</h2><p>Text</p></section>
-    <blockquote>Quote</blockquote><figure>Photo</figure><pre>Code</pre><hr>
-    <ol><li>First</li></ol><ul><li>Second</li></ul><menu><li>Item</li></menu>
-    <dl><dt>Term</dt><dd>Description</dd></dl>
-    <details open><summary>More</summary>Body</details>
-    <table><tr><th>Title</th><td>Value</td></tr></table>
-    <form><fieldset><legend>Form</legend>
-      <input type="text"><input type="search"><input type="checkbox">
-      <input type="radio"><input type="date"><input type="file"><input type="range">
-      <button>Next</button><textarea>Text</textarea><select><option>Option</option></select>
-    </fieldset></form>
-  </main>`, false);
+test("the element inventory catches new UA defaults and residual styles", async ({ page, browserName }, testInfo) => {
+  const rows = await measure(page, css);
+  await testInfo.attach("inventory.json", { body: JSON.stringify(rows), contentType: "application/json" });
+  expect(tags.filter(tag => !rows.some(row => row.tag === tag))).toEqual([]);
+  expect(rows.filter(row => row.tag === "input")).toHaveLength(23);
 
-  const read = () => page.evaluate(() => {
-    const props = ["margin", "padding", "boxSizing", "display", "fontSize", "lineHeight",
-      "borderWidth", "listStyleType", "borderSpacing", "appearance", "fontFamily"];
-    return [...document.querySelectorAll("body,main,main *")].map(el => {
-      const style = getComputedStyle(el);
-      return {
-        tag: el.localName,
-        type: el.getAttribute("type"),
-        values: Object.fromEntries(props.map(k => [k, style[k]])),
-      };
-    });
-  });
-  const native = await read();
-  await page.addStyleTag({ content: css });
-  const after = await read();
-  await testInfo.attach("inventory.json", {
-    body: JSON.stringify({ native, after }, null, 2),
-    contentType: "application/json",
-  });
-  const expected = structuredClone(native);
-  const blocks = new Set("body main section h1 h2 p blockquote figure pre hr li dl dt dd form".split(" "));
-  for (const { tag, values } of expected) {
-    if (blocks.has(tag) || ["ol", "ul", "menu"].includes(tag)) {
-      values.margin = "0px";
-      values.boxSizing = "border-box";
-      if (blocks.has(tag)) values.padding = "0px";
+  const differences = [];
+  const body = rows.find(row => row.tag === "body").reset;
+  for (const { tag, label, native, reset } of rows) {
+    // A track inside video has no computed style in some engines.
+    if (tag === "track" && !native.display && !reset.display) continue;
+    const check = (key, expected) => {
+      if (reset[key] !== expected) differences.push({ label, key, expected, actual: reset[key] });
+    };
+    const overlay = tag === "dialog" || label === "div#popover";
+    if (!overlay) check("margin", "0px");
+    if (!["input", "select", "option", "button", "textarea"].includes(tag)) check("padding", "0px");
+    check("borderWidth", "0px");
+    check("borderStyle", "none");
+    // WebKit can force its native audio or non-rendered track box model.
+    const nativeMedia = browserName === "webkit" && ["audio", "track"].includes(tag) &&
+        reset.boxSizing === "content-box" && native.boxSizing === "content-box";
+    if (!nativeMedia) check("boxSizing", "border-box");
+    for (const key of ["display", "appearance", "listStyleType"]) check(key, native[key]);
+    if (tag !== "math") {
+      for (const key of ["fontSize", "fontWeight", "fontStyle", "fontFamily", "lineHeight"]) check(key, body[key]);
     }
   }
-  expect(after).toEqual(expected);
+  expect(differences).toEqual([]);
 });
