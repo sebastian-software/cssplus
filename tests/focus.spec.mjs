@@ -56,6 +56,24 @@ test("the painted ring has two rows of accent and a two-pixel gap in both scheme
   }
 });
 
+test("the optional ring token follows the nearest theme without declaring a palette", async ({ page }) => {
+  await render(page, `<section><button>Save</button></section>`);
+  const button = page.locator("button");
+  await page.keyboard.press("Tab");
+  const original = await button.evaluate(el => getComputedStyle(el).outlineColor);
+  expect(await button.evaluate(el => getComputedStyle(el).getPropertyValue("--plus-ring"))).toBe("");
+  await page.addStyleTag({ content: ":root { --plus-primary: #005e50; --plus-secondary: #7834ac }" });
+  await expect(button).toHaveCSS("outline-color", original);
+  await page.addStyleTag({ content: ":root { --plus-ring: var(--plus-primary) }" });
+  await expect(button).toHaveCSS("outline-color", "rgb(0, 94, 80)");
+  await page.locator("section").evaluate(el => el.style.setProperty("--plus-ring", "var(--plus-secondary)"));
+  await expect(button).toHaveCSS("outline-color", "rgb(120, 52, 172)");
+  await button.evaluate(el => el.style.setProperty("--plus-ring", "initial"));
+  await expect(button).toHaveCSS("outline-color", original);
+  expect(await outline(button)).toEqual(ring);
+  await expect(button).toBeFocused();
+});
+
 test("application overrides win and revert restores the native ring", async ({ page }) => {
   await render(page, "<button>Save</button>", false);
   const button = page.locator("button");
@@ -71,7 +89,7 @@ test("application overrides win and revert restores the native ring", async ({ p
 
 test("a shadow root opts in independently and owns the focus of projected content", async ({ page }) => {
   await render(page, `<section data-reset-skip><button>Skip</button></section>
-    <x-card><button>Slot</button></x-card>`, false);
+    <x-card style="--plus-ring: #126abc"><button>Slot</button></x-card>`, false);
   const host = page.locator("x-card");
   await host.evaluate(el => {
     el.attachShadow({ mode: "open" }).innerHTML = `
@@ -95,8 +113,10 @@ test("a shadow root opts in independently and owns the focus of projected conten
     el.shadowRoot.adoptedStyleSheets = [sheet];
   }, css);
   expect(await outline(inside)).toEqual(ring);
+  await expect(inside).toHaveCSS("outline-color", "rgb(18, 106, 188)");
   await page.keyboard.press("Shift+Tab");
   expect(await outline(page.getByText("Slot"))).toEqual(["dotted", "4px", "1px"]);
+  await expect(page.getByText("Slot")).toHaveCSS("outline-color", "rgb(255, 0, 0)");
 });
 
 test("the focus rule leaves forced color adjustment under browser control", async ({ page }) => {

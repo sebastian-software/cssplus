@@ -9,16 +9,16 @@ Inside the [existing element and component guard](0002-component-boundaries.md),
 ```css
 &:where(:focus-visible) {
   outline: 2px solid;
-  outline-color: AccentColor;
+  outline-color: var(--plus-ring, AccentColor);
   outline-offset: 2px;
 }
 ```
 
-The browser decides when a focus indicator is appropriate. This can include pointer focus on editors. The first declaration gives a visible style and a `currentColor` fallback in browsers that ignore the system color. Leave `appearance`, `accent-color`, `forced-color-adjust` and component-owned rings alone.
+The browser decides when a focus indicator is appropriate. This can include pointer focus on editors. Resolve the [shared focus token](0014-shared-tokens.md) on the focused element. With no token the system accent applies, with the text color as a fallback in engines without that system color. Leave `appearance`, `accent-color`, `forced-color-adjust` and component-owned rings alone.
 
 ## Why
 
-[Effective CSS](https://github.com/sebastian-software/effective-css/blob/f60e4e5826556ad218571d309c59a09cbc9a412c/src/reset.css#L81-L88) preserves native indicators. [Preflight](https://github.com/tailwindlabs/tailwindcss/blob/4a74dde2ee972de7f58548ac6f8b626ffc19f002/packages/tailwindcss/preflight.css#L174-L180) uses `outline: auto` for Firefox's focus selector. The earlier blanket reset removed some indicators. We want predictable geometry with a visible default, similar to the [html+ editor](https://github.com/sebastian-software/htmlplus/blob/a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e/src/native-field-styles.ts).
+[Effective CSS](https://github.com/sebastian-software/effective-css/blob/f60e4e5826556ad218571d309c59a09cbc9a412c/src/reset.css#L81-L88) preserves native indicators. [Preflight](https://github.com/tailwindlabs/tailwindcss/blob/4a74dde2ee972de7f58548ac6f8b626ffc19f002/packages/tailwindcss/preflight.css#L174-L180) uses `outline: auto` for Firefox's focus selector. The earlier blanket reset removed some indicators. We want predictable geometry with a visible default, similar to the [html+ editor](https://github.com/sebastian-software/htmlplus/blob/db864ad366b15ce4c1cbc4feafb5bf1d92338d32/src/native-field-styles.ts).
 
 [CSS UI 4](https://www.w3.org/TR/css-ui-4/#outline-style) ignores `outline-width` for `auto` outlines. In a Linux comparison, the button's computed widths were 1px in Chromium and Firefox and 3px in WebKit. All three painted two rows at the center of the upper edge at device scale 1. Setting the width to 1px or 8px yielded identical images within each engine. Setting `appearance: none` or its WebKit alias removed the select arrow and collapsed unsized checkboxes. A solid outline gave us control over width while preserving native widgets.
 
@@ -39,3 +39,4 @@ The [focus tests](../../tests/focus.spec.mjs) cover keyboard and pointer input, 
 ## Changes
 
 - 2026-12-27 — Adopted the 2px system-colored ring and 2px gap. Updated the focus portion of [ADR-0008](0008-forms.md).
+- 2026-12-27 — Added `--plus-ring` through ADR-0014 so both packages can use an application color while retaining their defaults.

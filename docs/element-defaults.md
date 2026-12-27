@@ -1,4 +1,4 @@
-# Element defaults in 0.1.0-alpha.11
+# Element defaults in 0.1.0-alpha.12
 
 Use this guide to inspect or override defaults. The [living decision records](adr/README.md) explain the choices, including the [cascade](adr/0001-package-and-cascade.md) and [component boundaries](adr/0002-component-boundaries.md).
 
@@ -79,9 +79,17 @@ Single selects with omitted `size` or `size="1"` have a minimum block size of on
 
 ## Visible focus
 
-When the browser matches `:focus-visible`, the reset draws a solid 2px outline with a 2px gap. `AccentColor` is a system color. Browsers without it keep the text color. Check the contrast on the surface **outside** the control. Keep the four pixels around each target clear of clipping and overlapping content.
+When the browser matches `:focus-visible`, the reset draws a solid 2px outline with a 2px gap. It reads [`--plus-ring`](adr/0014-shared-tokens.md) on the focused element and defaults to the system color `AccentColor`. Browsers without that system color use the text color. Check the contrast on the surface **outside** the control. Keep the four pixels around each target clear of clipping and overlapping content.
 
-If a component owns a uniform surface, it can use [`contrast-color()`](https://www.w3.org/TR/css-color-5/#contrast-color) to select black or white. Use an unlayered rule scoped to the controls the component owns. The feature check preserves the reset color in older browsers.
+Use a complete CSS color. An invalid color such as a bare list of RGB channels can invalidate the declaration. Set the role in each theme where the ring should change. A reference to `--plus-primary` resolves where `--plus-ring` is declared.
+
+```css
+.checkout { --plus-ring: var(--plus-primary, #005e50); }
+.checkout .summary { --plus-ring: #7834ac; }
+.checkout .system { --plus-ring: initial; }
+```
+
+If a component owns a uniform surface, it can use [`contrast-color()`](https://www.w3.org/TR/css-color-5/#contrast-color) to select black or white. The feature check preserves the existing ring in older browsers.
 
 ```css
 .toolbar {
@@ -90,8 +98,8 @@ If a component owns a uniform surface, it can use [`contrast-color()`](https://w
 }
 
 @supports (outline-color: contrast-color(white)) {
-  .toolbar > button:focus-visible {
-    outline-color: contrast-color(var(--surface));
+  .toolbar {
+    --plus-ring: contrast-color(var(--surface));
   }
 }
 ```

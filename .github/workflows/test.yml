@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: sebastian-software/htmlplus
-          ref: a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e
+          ref: db864ad366b15ce4c1cbc4feafb5bf1d92338d32
           path: .fixtures/htmlplus
           persist-credentials: false
       - uses: actions/setup-node@v4

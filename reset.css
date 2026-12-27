@@ -123,10 +123,10 @@
       font: inherit;
     }
 
-    /* ADR-0013. A solid ring honors the width. Fall back to currentColor without AccentColor. */
+    /* ADR-0013 and ADR-0014. Resolve the optional shared color at the focused element. */
     &:where(:focus-visible) {
       outline: 2px solid;
-      outline-color: AccentColor;
+      outline-color: var(--plus-ring, AccentColor);
       outline-offset: 2px;
     }
 

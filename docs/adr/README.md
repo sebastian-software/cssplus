@@ -17,10 +17,11 @@ Each record explains one choice in cssplus. Start with the current decision. The
 | [ADR-0011](0011-line-height.md) | accepted | Unitless line height and inheritance across shadow boundaries |
 | [ADR-0012](0012-mobile-text-sizing.md) | accepted | Mobile text adjustment and user zoom |
 | [ADR-0013](0013-visible-focus.md) | accepted | Visible focus geometry, system color and contrast on custom surfaces |
+| [ADR-0014](0014-shared-tokens.md) | accepted | Shared `--plus-` properties and local theme overrides |
 
 ## Updating a decision
 
-Follow the [html+ convention](https://github.com/sebastian-software/htmlplus/tree/a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e/docs/adr). Keep the number and filename stable. Revise the same record as evidence changes. Give an independent decision the next free number.
+Follow the [html+ convention](https://github.com/sebastian-software/htmlplus/tree/db864ad366b15ce4c1cbc4feafb5bf1d92338d32/docs/adr). Keep the number and filename stable. Revise the same record as evidence changes. Give an independent decision the next free number.
 
 1. State the problem, current behavior, alternatives and consequences. Link the smallest reproducer or relevant browser tests. Distinguish observed results from recommendations.
 2. Use `proposed` for an open question, `accepted` for an agreed direction, `rejected` for a declined proposal and `deprecated` for a retired decision. Acceptance tracks the design. The code and tests show what ships.
