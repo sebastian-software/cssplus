@@ -8,7 +8,7 @@ Each record explains one choice in cssplus. Start with the current decision. The
 | [ADR-0002](0002-component-boundaries.md) | accepted | Custom elements, light DOM and shadow roots |
 | [ADR-0003](0003-boxes-and-spacing.md) | accepted | Box sizing, spacing, borders and overlay positioning |
 | [ADR-0004](0004-type-and-lists.md) | accepted | Typography, decoration and list markers |
-| [ADR-0005](0005-media.md) | accepted | Media sizing, display and native hiding |
+| [ADR-0005](0005-media.md) | accepted | Media sizing, embedded content and native hiding |
 | [ADR-0006](0006-tables.md) | accepted | Cell spacing, rounded frames and sticky headers |
 | [ADR-0007](0007-wrapping.md) | accepted | Wrapping, intrinsic sizing and hyphenation |
 | [ADR-0008](0008-forms.md) | accepted | Native editors, selects, file buttons, colors and resizing |

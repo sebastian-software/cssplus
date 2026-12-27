@@ -68,16 +68,40 @@ test("images and videos shrink proportionally without stretching small media", a
   ]);
 });
 
+test("embedded media fit a narrow column without stretching or losing their block size", async ({ page }) => {
+  // A local PNG gives both embed and object a rendered box in all three engines.
+  const png = await page.evaluate(() => document.createElement("canvas").toDataURL());
+  await render(page, `<div style="width: 800px">
+    <iframe title="Example" srcdoc="Hello" width="640" height="360"></iframe>
+    <audio controls></audio>
+    <embed type="image/png" src="${png}" width="350" height="80">
+    <object type="image/png" data="${png}" width="350" height="80"></object>
+  </div>`);
+  const sizes = () => page.locator("div > *").evaluateAll(nodes =>
+    nodes.map(node => [node.offsetWidth, node.offsetHeight]));
+  const wide = await sizes();
+  expect(wide[0]).toEqual([640, 360]);
+  expect(wide[1][0]).toBeGreaterThan(180);
+  expect(wide[1][1]).toBeGreaterThan(0);
+  expect(wide.slice(2)).toEqual([[350, 80], [350, 80]]);
+  await page.locator("div").evaluate(node => node.style.width = "180px");
+  expect(await sizes()).toEqual(wide.map(([, height]) => [180, height]));
+  await page.addStyleTag({ content: ":where(iframe, audio, embed, object) { max-inline-size: none }" });
+  expect(await sizes()).toEqual(wide);
+});
+
 test("media use the inline axis, and author sizing and display take precedence", async ({ page }) => {
   await render(page, `<style>:where(.icon) { display: inline; block-size: 24px; max-inline-size: none }</style>
     <div style="writing-mode: vertical-rl; height: 90px">
       <img width="640" height="360" src="${poster}" alt="">
+      <iframe title="Vertical" width="320" height="240"></iframe>
     </div><img class="icon" src="${poster}" alt="">`);
   const size = await page.locator("div img").evaluate(async el => {
     await el.decode();
     return [el.offsetWidth, el.offsetHeight];
   });
   expect(size).toEqual([160, 90]);
+  expect(await page.locator("iframe").evaluate(el => [el.offsetWidth, el.offsetHeight])).toEqual([320, 90]);
   const icon = page.locator(".icon");
   await expect(icon).toHaveCSS("display", "inline");
   await expect(icon).toHaveCSS("block-size", "24px");

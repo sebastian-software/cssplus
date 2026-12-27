@@ -1,4 +1,4 @@
-# Element defaults in 0.1.0-alpha.6
+# Element defaults in 0.1.0-alpha.7
 
 Use this guide to inspect or override defaults. The [living decision records](adr/README.md) explain the choices, including the [cascade](adr/0001-package-and-cascade.md) and [component boundaries](adr/0002-component-boundaries.md).
 
@@ -60,6 +60,17 @@ Use `element.hidden = false` or remove `hidden` to restore the normal display ru
 ## Media
 
 Images and videos shrink proportionally along the inline axis. Use `display: inline` on an image that belongs in a line of text. For a fixed crop, set both dimensions and `object-fit: cover`. See [ADR-0005](adr/0005-media.md) for intrinsic dimensions, canvas sizing and visibility exceptions.
+
+The reset applies `max-inline-size: 100%` to `iframe`, `audio`, `embed` and `object` without setting their display or block size. In horizontal text, a 640 × 360 iframe in a 180px column becomes 180 × 360. To keep a known video ratio as the frame shrinks, override the HTML height and supply that ratio.
+
+```css
+iframe.video {
+  block-size: auto;
+  aspect-ratio: 16 / 9;
+}
+```
+
+Use `max-inline-size: none` on an individual embed when it needs its full size, for example inside a scrolling wrapper.
 
 ## Table borders
 

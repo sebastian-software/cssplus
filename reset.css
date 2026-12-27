@@ -71,8 +71,12 @@
       display: block;
     }
 
-    &:where(img, video) {
+    /* Embedded documents and audio players keep their own block size. */
+    &:where(img, video, iframe, audio, embed, object) {
       max-inline-size: 100%;
+    }
+
+    &:where(img, video) {
       block-size: auto;
     }
 

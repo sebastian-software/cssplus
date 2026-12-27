@@ -31,7 +31,8 @@ test("the element inventory catches new UA defaults and residual styles", async 
     check("display", ["img", "video", "canvas"].includes(tag) ? "block" : native.display);
     check("appearance", native.appearance);
     if (tag === "fieldset") check("minInlineSize", "0px");
-    check("maxInlineSize", ["img", "video"].includes(tag) ? "100%" : native.maxInlineSize);
+    const constrained = ["img", "video", "iframe", "audio", "embed", "object"].includes(tag);
+    check("maxInlineSize", constrained ? "100%" : native.maxInlineSize);
     check("tabSize", tag === "pre" ? "2" : native.tabSize);
     if (tag === "pre") {
       check("overflowX", "auto");
