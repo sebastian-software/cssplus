@@ -25,7 +25,7 @@ Measured examples before the reset include an 8px body margin with no body paddi
 
 ## Form controls
 
-Fieldsets can shrink below their content's intrinsic width. Text inputs (including search, tel, URL, email and password), number, file and range inputs, textareas and selects have `max-inline-size: 100%`. In a wide column, `size` and `cols` still work. In a narrow column a long option or filename can be truncated on screen. See the [narrow-column comparison](form-controls.md#narrow-columns).
+Fieldsets can shrink below their content's intrinsic width. Text inputs (including search, tel, URL, email and password), number, file and range inputs, textareas and selects have `max-inline-size: 100%`. In a wide column, `size` and `cols` still work. In a narrow column a long option, file button caption or filename can be truncated on screen. See the [narrow-column comparison](form-controls.md#narrow-columns).
 
 Give date and time fields and action buttons room for their labels and native parts. Move these fields onto their own row when space runs out. The reset leaves their maximum size alone. For a field that needs its original width in a scrolling container, set `max-inline-size: none`. An explicit minimum can override the cap. A flex or grid wrapper may need `min-inline-size: 0` as well.
 

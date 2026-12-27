@@ -150,11 +150,10 @@ test("editors, listboxes and file inputs shrink in block and grid forms without 
   await form.evaluate(node => node.style.font = "32px/1.5 sans-serif");
   for (const [width, display] of [[320, "grid"], [180, "block"]]) {
     const enlarged = await measure(width, display);
-    const sizes = await form.locator("fieldset > *").evaluateAll(fields => fields.map(f => ({
-      type: f.type, box: f.offsetWidth, scroll: f.scrollWidth,
-      fieldset: f.parentElement.scrollWidth, min: getComputedStyle(f).minInlineSize
-    })));
-    expect(enlarged.outer, JSON.stringify(sizes)).toBe(width);
+    // A native file button can overflow even when its input box fits.
+    const groups = await form.locator("fieldset").evaluateAll(nodes => nodes.map(n => n.scrollWidth));
+    expect(groups).toEqual(Array(6).fill(width));
+    expect(enlarged.outer).toBe(width);
   }
   await form.evaluate(node => node.style.font = "16px/24px sans-serif");
   await page.addStyleTag({ content: ":where(input, textarea, select) { max-inline-size: none }" });

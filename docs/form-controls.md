@@ -64,6 +64,8 @@ The [form tests](../tests/forms.spec.mjs) compare block and grid forms using 16p
 
 These are Linux fixture measurements. Font metrics vary, so the tests compare each engine against its own wide controls. With 32px text, the same fields fit the 320px and 180px columns. Doubling the font size checks geometry only. Browser zoom and readability of native parts need separate tests. The [layout tests](../tests/layout.spec.mjs) also check vertical writing. At 120px the form still submitted the selected option and full filename, and the range input responded to the arrow key.
 
+On the WebKit CI runner, a 180px file input still occupied 190px of scrollable space with 32px text. All other fields fit. The tests now check the scroll width of each fieldset as well as the outer form. The file button reserves the trailing gap and can shorten its caption in a narrow field. Supply a visible label and allow room for translated text.
+
 A separate visual check tried a cap on every input. At 180px with 22px text, the combined date and time control hid part of the time in all three engines. A long submit caption was clipped in Chromium and Firefox. The reset leaves these controls uncapped. The browser may abbreviate a filename or select label even when the box fits. Check translated labels and native picker surfaces on actual devices.
 
 ## Reproduce
