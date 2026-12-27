@@ -16,7 +16,7 @@ test("html+ field and atom keep native form behavior, tokens and projected conte
     format: "iife",
   });
   await render(page, `
-    <form style="inline-size: 384px; font: 16px/2 sans-serif; --hp-control-height: 48px; --hp-line-height: 23px">
+    <form style="inline-size: 384px; font: 16px/2 sans-serif; --hp-control-height: 48px; --hp-line-height: 23px; --hp-ring: #126abc">
       <hplus-field><input name="name" value="Ada"></hplus-field>
       <hplus-atom><svg slot="icon" width="16" height="16"></svg><span>Info</span></hplus-atom>
     </form>`, false);
@@ -69,6 +69,7 @@ test("html+ field and atom keep native form behavior, tokens and projected conte
     { ...internalSpan, boxSizing: "border-box" }]);
   await field.evaluate(el => el.focus());
   await expect(input).toBeFocused();
+  await expect(input).toHaveCSS("outline-color", "rgb(18, 106, 188)");
   await input.fill("Grace");
   expect(await page.locator("form").evaluate(form => new FormData(form).get("name"))).toBe("Grace");
 });

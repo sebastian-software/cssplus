@@ -4,7 +4,7 @@
 
 ## Decision
 
-Keep native editing, keyboard behavior, focus indicators, foreground and background colors, opacity, appearance and picker affordances. Apply the following rules inside the existing [component boundary](0002-component-boundaries.md). The [spacing rules](0003-boxes-and-spacing.md) already remove outer margins and control borders.
+Keep native editing, keyboard behavior, foreground and background colors, opacity, appearance and picker affordances. The browser decides when to show focus. [ADR-0013](0013-visible-focus.md) defines the visible ring. Apply the following rules inside the existing [component boundary](0002-component-boundaries.md). The [spacing rules](0003-boxes-and-spacing.md) already remove outer margins and control borders.
 
 | Control | Normalization |
 | --- | --- |
@@ -41,3 +41,4 @@ The [form tests](../../tests/forms.spec.mjs) cover state colors, tracking, keybo
 - 2026-12-27 — Accepted native colors, inherited tracking and block-axis resizing. Expanded the padding list to search, numeric and temporal editors and adopted targeted select and file-button rules after measuring the alternatives.
 - 2026-12-27 — Limited the inline size of editors, selects, file inputs and range sliders after testing wide fields, short fields and native controls at narrow widths.
 - 2026-12-27 — Constrained the file selector button and its gap after WebKit on CI reported 190px of scrollable content inside a 180px file field with 32px text.
+- 2026-12-27 — Adopted the shared visible focus style in ADR-0013 while preserving native control appearance.

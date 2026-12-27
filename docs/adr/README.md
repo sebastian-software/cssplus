@@ -16,6 +16,7 @@ Each record explains one choice in cssplus. Start with the current decision. The
 | [ADR-0010](0010-hidden.md) | accepted | Hidden content, application layout rules and native reveal |
 | [ADR-0011](0011-line-height.md) | accepted | Unitless line height and inheritance across shadow boundaries |
 | [ADR-0012](0012-mobile-text-sizing.md) | accepted | Mobile text adjustment and user zoom |
+| [ADR-0013](0013-visible-focus.md) | accepted | Visible focus geometry, system color and contrast on custom surfaces |
 
 ## Updating a decision
 

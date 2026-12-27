@@ -1,4 +1,4 @@
-# Element defaults in 0.1.0-alpha.10
+# Element defaults in 0.1.0-alpha.11
 
 Use this guide to inspect or override defaults. The [living decision records](adr/README.md) explain the choices, including the [cascade](adr/0001-package-and-cascade.md) and [component boundaries](adr/0002-component-boundaries.md).
 
@@ -76,6 +76,38 @@ The [form decision](adr/0008-forms.md) specifies which fields lose padding. Supp
 ```
 
 Single selects with omitted `size` or `size="1"` have a minimum block size of one line. Set `min-block-size` explicitly to override it. The native widget can need additional space. Multiple selects, larger listboxes and option indentation stay under browser control. The file button keeps a quarter-em gap before the filename. A theme changing the text color should also choose the background and check disabled, placeholder and focus states.
+
+## Visible focus
+
+When the browser matches `:focus-visible`, the reset draws a solid 2px outline with a 2px gap. `AccentColor` is a system color. Browsers without it keep the text color. Check the contrast on the surface **outside** the control. Keep the four pixels around each target clear of clipping and overlapping content.
+
+If a component owns a uniform surface, it can use [`contrast-color()`](https://www.w3.org/TR/css-color-5/#contrast-color) to select black or white. Use an unlayered rule scoped to the controls the component owns. The feature check preserves the reset color in older browsers.
+
+```css
+.toolbar {
+  --surface: #0060df;
+  background-color: var(--surface);
+}
+
+@supports (outline-color: contrast-color(white)) {
+  .toolbar > button:focus-visible {
+    outline-color: contrast-color(var(--surface));
+  }
+}
+```
+
+For a tinted ring, try `color-mix(in oklab, oklch(60% 0.18 260) 30%, contrast-color(var(--surface)))` as the color in that example. Mixing reduces contrast. [Measure the result](browser-tests.md#visible-focus) on every surface, including those within a different color scheme. Avoid guessing the background from the button's own fill.
+
+To restore the browser indicator, override both properties. The shorthand leaves the offset untouched.
+
+```css
+.toolbar > button:focus-visible {
+  outline: revert;
+  outline-offset: revert;
+}
+```
+
+See [ADR-0013](adr/0013-visible-focus.md) for the appearance and accessibility trade-offs.
 
 ## Preformatted text
 
