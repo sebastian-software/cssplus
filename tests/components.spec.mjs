@@ -112,6 +112,7 @@ test("recognizes explicit boundaries and documents the native host limit", async
 for (const mode of ["open", "closed"]) {
   test(`component opt-in with a shared sheet in ${mode} roots`, async ({ page }) => {
     await render(page, `<p>Document</p><x-one></x-one><x-two></x-two><x-three></x-three>`, false);
+    await page.addStyleTag({ content: "body { font-size: 16px; line-height: 2 }" });
     const values = await page.evaluate(({ css, mode }) => {
       const sheet = new CSSStyleSheet();
       sheet.replaceSync(css);
@@ -127,19 +128,52 @@ for (const mode of ["open", "closed"]) {
         const title = getComputedStyle(root.querySelector("h2"));
         return [title.marginTop, title.paddingTop, title.color,
           getComputedStyle(root.querySelector("slot p")).marginTop,
-          getComputedStyle(root.querySelector("x-child p")).marginTop];
+          getComputedStyle(root.querySelector("x-child p")).marginTop,
+          getComputedStyle(root.host).lineHeight];
       };
       return { values: roots.map(read), outside: getComputedStyle(document.querySelector("p")).marginTop,
         shared: roots[0].adoptedStyleSheets[0] === roots[1].adoptedStyleSheets[0] };
     }, { css, mode });
     expect(values.shared).toBe(true);
     expect(values.outside).toBe("16px");
-    expect(values.values[0]).toEqual(["0px", "7px", "rgb(10, 20, 30)", "0px", "16px"]);
+    expect(values.values[0]).toEqual(["0px", "7px", "rgb(10, 20, 30)", "0px", "16px", "16px"]);
     expect(values.values[1]).toEqual(values.values[0]);
     expect(values.values[2][0]).not.toBe("0px");
     expect(values.values[2][3]).toBe("16px");
+    expect(values.values[2][5]).toBe("32px");
   });
 }
+
+test("host line height replaces inheritance and yields to component and outer styles", async ({ page }) => {
+  await render(page, `<section style="font: 16px/2 sans-serif">
+    <x-chip><span>Assigned</span><span slot="note" style="line-height: 1.5">Note</span></x-chip>
+  </section>`);
+  const values = await page.locator("x-chip").evaluate((host, css) => {
+    const root = host.attachShadow({ mode: "open" });
+    root.innerHTML = `<style>.fixed { line-height: 1.25 }</style>
+      <span style="font-size: 20px">Label</span><slot></slot><slot name="note"></slot>
+      <div class="fixed">Fixed</div>`;
+    const nodes = [host, root.querySelector("span"), ...host.children, root.querySelector(".fixed")];
+    const read = () => nodes.map(n => getComputedStyle(n).lineHeight);
+    const inherited = read();
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(css);
+    root.adoptedStyleSheets = [sheet];
+    const adopted = read();
+    root.querySelector("style").sheet.insertRule(":host { line-height: 1.5 }");
+    const component = read();
+    const outer = document.createElement("style");
+    outer.textContent = ":where(x-chip) { line-height: 1.75 }";
+    document.head.append(outer);
+    return { inherited, adopted, component, direct: read() };
+  }, css);
+  expect(values).toEqual({
+    inherited: ["32px", "40px", "32px", "24px", "20px"],
+    adopted: ["16px", "20px", "16px", "24px", "20px"],
+    component: ["24px", "30px", "24px", "24px", "20px"],
+    direct: ["28px", "35px", "28px", "24px", "20px"]
+  });
+});
 
 test("document and nested shadow roots opt in independently", async ({ page }) => {
   await render(page, `<p>Outside</p><x-outer><p>Supplied</p></x-outer>`);

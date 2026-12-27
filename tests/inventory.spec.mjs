@@ -9,6 +9,8 @@ test("the element inventory catches new UA defaults and residual styles", async 
 
   const differences = [];
   const body = rows.find(row => row.tag === "body").reset;
+  expect(body.lineHeight).toBe(body.fontSize);
+  const outsideBody = new Set(["html", "head", "title", "meta", "base", "link", "style", "script", "noscript"]);
   for (const { tag, label, native, reset } of rows) {
     // A track inside video has no computed style in some engines.
     if (tag === "track" && !native.display && !reset.display) continue;
@@ -49,7 +51,8 @@ test("the element inventory catches new UA defaults and residual styles", async 
     }
     check("listStyleType", ["ul", "ol", "menu", "li"].includes(tag) ? "none" : native.listStyleType);
     if (tag !== "math") {
-      for (const key of ["fontSize", "fontWeight", "fontStyle", "fontFamily", "lineHeight"]) check(key, body[key]);
+      for (const key of ["fontSize", "fontWeight", "fontStyle", "fontFamily"]) check(key, body[key]);
+      check("lineHeight", outsideBody.has(tag) ? native.lineHeight : body.lineHeight);
     }
   }
   expect(differences).toEqual([]);
