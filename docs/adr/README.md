@@ -11,7 +11,7 @@ Each record explains one choice in cssplus. Start with the current decision. The
 | [ADR-0005](0005-media.md) | accepted | Media sizing, embedded content and native hiding |
 | [ADR-0006](0006-tables.md) | accepted | Cell spacing, rounded frames and sticky headers |
 | [ADR-0007](0007-wrapping.md) | accepted | Wrapping, intrinsic sizing and hyphenation |
-| [ADR-0008](0008-forms.md) | accepted | Native editors, selects, file buttons, colors and resizing |
+| [ADR-0008](0008-forms.md) | accepted | Native editors, responsive sizing, file buttons, colors and resizing |
 | [ADR-0009](0009-preformatted-text.md) | accepted | Local scrolling and two-space tab stops in preformatted blocks |
 | [ADR-0010](0010-hidden.md) | accepted | Hidden content, application layout rules and native reveal |
 

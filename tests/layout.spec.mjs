@@ -5,7 +5,6 @@ const poster = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' wid
 test("fieldsets shrink around wide controls in horizontal and vertical writing", async ({ page }) => {
   await render(page, `<style>
     form { inline-size: 180px; font: 16px/24px sans-serif }
-    input, select { max-inline-size: 100% }
   </style>
   <form><fieldset><input size="40"></fieldset>
     <fieldset><select><option>Versicherungsnummer des Hauptversicherungsnehmers</option></select></fieldset>
