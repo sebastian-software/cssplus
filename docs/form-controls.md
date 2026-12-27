@@ -52,6 +52,20 @@ In a separate experiment the probe drags a bottom corner 45px outward and 40px d
 
 Headless WebKit returned no movement even with `both`. A `null` result means the probe saw no size change. This leaves the axis behavior unverified on that platform. Check Safari directly before drawing a conclusion about it.
 
+## Narrow columns
+
+The [form tests](../tests/forms.spec.mjs) compare block and grid forms using 16px sans-serif text on a 24px line. Each fieldset contains one control. The wide cases include an input with `size="40"`, a textarea with `cols="40"`, a long German option, a listbox and a file input. A short input with `size="5"` serves as a control.
+
+| Engine | Width needed in a 320px form before the cap | With the cap | With the cap in a 180px form | Short input in both columns |
+| --- | ---: | ---: | ---: | ---: |
+| Chromium 156 | 420px | 320px | 180px | 68px |
+| Firefox 153 | 436px | 320px | 180px | 69px |
+| WebKit 26.5 | 437px | 320px | 180px | 56px |
+
+These are Linux fixture measurements. Font metrics vary, so the tests compare each engine against its own wide controls. With 32px text, the same fields fit the 320px and 180px columns. Doubling the font size checks geometry only. Browser zoom and readability of native parts need separate tests. The [layout tests](../tests/layout.spec.mjs) also check vertical writing. At 120px the form still submitted the selected option and full filename, and the range input responded to the arrow key.
+
+A separate visual check tried a cap on every input. At 180px with 22px text, the combined date and time control hid part of the time in all three engines. A long submit caption was clipped in Chromium and Firefox. The reset leaves these controls uncapped. The browser may abbreviate a filename or select label even when the box fits. Check translated labels and native picker surfaces on actual devices.
+
 ## Reproduce
 
 After [installing the browsers](../README.md#development), run these commands from the repository root.

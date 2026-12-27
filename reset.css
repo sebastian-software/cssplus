@@ -114,6 +114,18 @@
       letter-spacing: inherit;
     }
 
+    /* ADR-0008. Cap wide controls without stretching small ones. Keep picker segments intact. */
+    &:where(
+      textarea, select,
+      input:is(
+        :not([type]), [type=""], [type=text i], [type=search i], [type=tel i],
+        [type=url i], [type=email i], [type=password i], [type=number i],
+        [type=file i], [type=range i]
+      )
+    ) {
+      max-inline-size: 100%;
+    }
+
     /* A fixed block size clips native select labels in WebKit. Leave listbox rows alone. */
     &:where(select:not([multiple]):is(:not([size]), [size="1"])) {
       min-block-size: 1lh;

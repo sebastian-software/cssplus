@@ -123,8 +123,70 @@ test("textarea resizing follows the block axis, respects rows and yields to auth
   await expect(areas.last()).toHaveCSS("padding", "8px");
 });
 
+test("editors, listboxes and file inputs shrink in block and grid forms without stretching small fields", async ({ page }) => {
+  const options = '<option>Versicherungsnummer des Hauptversicherungsnehmers</option><option>Ort</option>';
+  await render(page, `<form style="font: 16px/24px sans-serif; inline-size: 800px">
+    <fieldset><input size="40"></fieldset><fieldset><textarea cols="40" rows="3"></textarea></fieldset>
+    <fieldset><select>${options}</select></fieldset><fieldset><select multiple>${options}</select></fieldset>
+    <fieldset><input type="file"></fieldset><fieldset><input type="text" size="5"></fieldset>
+  </form>`);
+  const form = page.locator("form");
+  const measure = (width, display) => form.evaluate((node, { width, display }) => {
+    node.style.inlineSize = width + "px";
+    node.style.display = display;
+    const fields = Array.from(node.querySelectorAll("fieldset > *"));
+    return { outer: node.scrollWidth, widths: fields.map(f => f.offsetWidth), heights: fields.map(f => f.offsetHeight) };
+  }, { width, display });
+  const wide = await measure(800, "block");
+  for (const width of wide.widths.slice(0, 5)) expect(width).toBeGreaterThan(180);
+  expect(wide.widths[5]).toBeLessThan(180);
+  for (const display of ["block", "grid"]) {
+    for (const width of [320, 180]) {
+      expect(await measure(width, display)).toEqual({
+        outer: width, widths: wide.widths.map(w => Math.min(w, width)), heights: wide.heights
+      });
+    }
+  }
+  await form.evaluate(node => node.style.font = "32px/1.5 sans-serif");
+  expect((await measure(320, "grid")).outer).toBe(320);
+  expect((await measure(180, "block")).outer).toBe(180);
+  await form.evaluate(node => node.style.font = "16px/24px sans-serif");
+  await page.addStyleTag({ content: ":where(input, textarea, select) { max-inline-size: none }" });
+  expect((await measure(180, "block")).widths).toEqual(wide.widths);
+});
+
+test("the inline limit follows input type and leaves picker segments and action labels intact", async ({ page }) => {
+  await render(page, '<input type=""><input type="SeArCh"><input type="future">');
+  const limits = () => page.locator("input").evaluateAll(nodes => nodes.map(n => getComputedStyle(n).maxInlineSize));
+  expect(await limits()).toEqual(["100%", "100%", "none"]);
+  const field = page.locator("input").first();
+  for (const type of ["datetime-local", "submit", "month", "file", "number"]) {
+    await field.evaluate((n, type) => n.type = type, type);
+    await expect(field).toHaveCSS("max-inline-size", ["file", "number"].includes(type) ? "100%" : "none");
+  }
+});
+
+test("narrow fields still accept edits, selections, slider keys and file uploads", async ({ page }) => {
+  await render(page, `<form style="inline-size: 120px; font: 16px/24px sans-serif">
+    <input name="name" size="40"><textarea name="note" cols="40"></textarea>
+    <select name="city"><option>City</option><option>San Francisco</option></select>
+    <input name="level" type="range" value="50"><input name="upload" type="file" dir="rtl">
+  </form>`);
+  await page.locator("[name=name]").fill("Alexandria");
+  await page.locator("textarea").fill("A note");
+  await page.locator("select").selectOption("San Francisco");
+  await page.locator("[type=range]").focus();
+  await page.keyboard.press("ArrowRight");
+  const filename = "Versicherungsnachweis-2026.txt";
+  await page.locator("[type=file]").setInputFiles({ name: filename, mimeType: "text/plain", buffer: Buffer.from("ok") });
+  expect(await page.locator("form").evaluate(node => {
+    const data = Object.fromEntries(new FormData(node));
+    return { ...data, upload: data.upload.name, width: node.scrollWidth };
+  })).toEqual({ name: "Alexandria", note: "A note", city: "San Francisco", level: "51", upload: filename, width: 120 });
+});
+
 test("form rules respect projected content, skipped subtrees and shadow-root adoption", async ({ page }) => {
-  const fields = '<input type="search"><textarea></textarea><input type="file">';
+  const fields = '<input type="search"><textarea></textarea><input type="file"><select></select>';
   await render(page, `<x-edit>${fields}</x-edit><section data-reset-skip>${fields}</section>`, false);
   await page.locator("x-edit").evaluate((host, fields) => {
     host.attachShadow({ mode: "open" }).innerHTML = `<slot></slot>${fields}`;
@@ -133,7 +195,8 @@ test("form rules respect projected content, skipped subtrees and shadow-root ado
     const styles = root => {
       const [editor, file] = root.querySelectorAll("input");
       return [getComputedStyle(editor).padding, getComputedStyle(root.querySelector("textarea")).resize,
-        getComputedStyle(file, "::file-selector-button").padding];
+        getComputedStyle(file, "::file-selector-button").padding,
+        Array.from(root.querySelectorAll("input, textarea, select"), n => getComputedStyle(n).maxInlineSize)];
     };
     const host = document.querySelector("x-edit");
     return [styles(host), styles(document.querySelector("section")), styles(host.shadowRoot)];
@@ -146,5 +209,6 @@ test("form rules respect projected content, skipped subtrees and shadow-root ado
     sheet.replaceSync(css);
     host.shadowRoot.adoptedStyleSheets = [sheet];
   }, css);
-  expect(await read()).toEqual([before[0], before[1], ["0px", expect.stringMatching(/^(block|vertical)$/), "0px"]]);
+  expect(await read()).toEqual([before[0], before[1],
+    ["0px", expect.stringMatching(/^(block|vertical)$/), "0px", Array(4).fill("100%")]]);
 });

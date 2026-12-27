@@ -6,7 +6,7 @@
 
 Use `border-box` directly on every matched element and its `::before` and `::after` boxes. Clear browser margins on both axes with `margin: unset`. Clear padding on roots, lists, table cells, fieldsets, legends, overlays and [selected form controls](0008-forms.md). Remove borders from horizontal rules, frames, fieldsets, inputs, buttons, file selector buttons, selects, textareas, progress bars and overlays.
 
-Set `min-inline-size: 0` on fieldsets. Let the application size individual controls.
+Set `min-inline-size: 0` on fieldsets. [ADR-0008](0008-forms.md) limits the inline size of selected controls within them.
 
 ## Why
 
@@ -27,3 +27,4 @@ Applications must supply visible boundaries and separators. Setting only a borde
 - 2026-12-27 — Recorded the measured spacing lists, direct box sizing and overlay geometry.
 - 2026-12-27 — Extended the spacing lists to cover the editors and picker rules accepted in ADR-0008.
 - 2026-12-27 — Removed the fieldset's intrinsic minimum after the narrow form comparison.
+- 2026-12-27 — Linked the separate decision on controls that can shrink within a fieldset.

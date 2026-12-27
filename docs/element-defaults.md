@@ -1,4 +1,4 @@
-# Element defaults in 0.1.0-alpha.7
+# Element defaults in 0.1.0-alpha.8
 
 Use this guide to inspect or override defaults. The [living decision records](adr/README.md) explain the choices, including the [cascade](adr/0001-package-and-cascade.md) and [component boundaries](adr/0002-component-boundaries.md).
 
@@ -25,7 +25,9 @@ Measured examples before the reset include an 8px body margin with no body paddi
 
 ## Form controls
 
-Fieldsets can shrink below the intrinsic width of a wide input or select. To let the controls shrink too, set `max-inline-size: 100%` on them. See [ADR-0003](adr/0003-boxes-and-spacing.md) for the narrow-column comparison.
+Fieldsets can shrink below their content's intrinsic width. Text inputs (including search, tel, URL, email and password), number, file and range inputs, textareas and selects have `max-inline-size: 100%`. In a wide column, `size` and `cols` still work. In a narrow column a long option or filename can be truncated on screen. See the [narrow-column comparison](form-controls.md#narrow-columns).
+
+Give date and time fields and action buttons room for their labels and native parts. Move these fields onto their own row when space runs out. The reset leaves their maximum size alone. For a field that needs its original width in a scrolling container, set `max-inline-size: none`. An explicit minimum can override the cap. A flex or grid wrapper may need `min-inline-size: 0` as well.
 
 The [form decision](adr/0008-forms.md) specifies which fields lose padding. Supply visible boundaries, comfortable hit areas and enough space for native buttons and picker indicators. For example, an application can give its editors more room while preserving the native palette.
 

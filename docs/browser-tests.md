@@ -1,12 +1,12 @@
 # Browser test notes
 
-The 0.1.0-alpha.7 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field and atom source modules at revision [a72fdf0](https://github.com/sebastian-software/htmlplus/tree/a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e). All pages ran headless at 1280 × 900. Each project ran the same 42 cases, including a CSS asset consistency check.
+The 0.1.0-alpha.8 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field and atom source modules at revision [a72fdf0](https://github.com/sebastian-software/htmlplus/tree/a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e). All pages ran headless at 1280 × 900. Each project ran the same 45 cases, including a CSS asset consistency check.
 
 | Engine | Passed | Skipped | Failed |
 | --- | ---: | ---: | ---: |
-| Chromium 156.0.8078.79 | 42 | 0 | 0 |
-| Firefox 153.0 | 42 | 0 | 0 |
-| Playwright WebKit 26.5 | 42 | 0 | 0 |
+| Chromium 156.0.8078.79 | 45 | 0 | 0 |
+| Firefox 153.0 | 45 | 0 | 0 |
+| Playwright WebKit 26.5 | 45 | 0 | 0 |
 
 ## Which margins change?
 
@@ -28,7 +28,7 @@ The [decision index](adr/README.md) links the rationale to these checks. The [se
 
 - [Component tests](../tests/components.spec.mjs) cover an unregistered tag, upgrades, light DOM, slot reassignment, moving a paragraph, an explicit boundary, an unmarked native host, open and closed roots, fallback content, nested components and an opt-in slot rule. Hidden content, fieldsets, embedded media and preformatted blocks are checked before and after shadow-root adoption. A bare div keeps its host padding, while a paragraph projected into it is still reset.
 - [Document tests](../tests/document.spec.mjs) check declared layer order, RTL, vertical text, native form controls, keyboard focus, overlay geometry, image widths, generated boxes, marker removal on nested lists, restored numbering, cascade keywords and application overrides. Tests exercise `hidden` with competing grid and inline styles, attribute removal and fragment navigation into `hidden="UNTIL-FOUND"`.
-- [Form tests](../tests/forms.spec.mjs) cover padding and type changes, inherited tracking, light and dark control palettes, disabled and read-only states, number stepping, form data, single and multiple selects, file selection and RTL spacing, textarea rows, writing modes and component isolation.
+- [Form tests](../tests/forms.spec.mjs) cover padding and type changes, inherited tracking, light and dark control palettes, disabled and read-only states, number stepping, form data, single and multiple selects, file selection and RTL spacing, narrow block and grid columns, doubled font sizes, range keys, textarea rows, writing modes and component isolation.
 - [Layout tests](../tests/layout.spec.mjs) check fieldsets in narrow columns, tab positions and scrolling inside preformatted blocks, image and video sizing, iframe and audio dimensions, PNG embeds and objects, vertical writing, hidden media, table gaps, and a painted sticky header border after scrolling. Flex cases cover a German compound, raw and linked URLs, Arabic and Japanese. The tests verify discretionary breaks and author control over hyphenation without assuming an installed dictionary.
 - [Inventory](../tests/inventory.spec.mjs) records 27 computed properties on 152 samples, including 113 named HTML element types, before and after the reset in the same engine. It records a JSON attachment per browser. The test checks the [element-level contract](element-defaults.md), including selected properties that should keep their native values.
 - [Naos](../tests/naos.spec.mjs) and [html+](../tests/htmlplus.spec.mjs) tests use compiled components. For the full run, set the source checkout path as described in the [integration guide](integrations.md#html).
