@@ -41,25 +41,6 @@ test("html+ field and atom keep native form behavior, tokens and projected conte
   const baseline = await read();
   await page.addStyleTag({ content: css });
   expect(await read()).toEqual(baseline);
-  if (await page.evaluate(() => /^Apple/.test(navigator.vendor))) {
-    console.log("Field host probe", await field.evaluate((host, css) => {
-      const root = host.shadowRoot;
-      const previous = root.adoptedStyleSheets;
-      const values = {};
-      for (const [key, rules] of Object.entries({
-        blank: "", host: ":host { line-height: 1 }", low: ":where(:host) { line-height: 1 }",
-        noHost: css.replace(":host {", "nonexistent {"), raw: css,
-        where: css.replace(":host {", ":where(:host) {")
-      })) {
-        const sheet = new CSSStyleSheet();
-        sheet.replaceSync(rules);
-        root.adoptedStyleSheets = [sheet, ...previous];
-        values[key] = getComputedStyle(host).boxSizing;
-      }
-      root.adoptedStyleSheets = previous;
-      return JSON.stringify(values);
-    }, css));
-  }
   await page.evaluate(css => {
     const sheet = new CSSStyleSheet();
     sheet.replaceSync(css);
@@ -88,4 +69,37 @@ test("html+ field and atom keep native form behavior, tokens and projected conte
   await expect(input).toBeFocused();
   await input.fill("Grace");
   expect(await page.locator("form").evaluate(form => new FormData(form).get("name"))).toBe("Grace");
+});
+
+test("inspect shadow host matching in fresh fields", async ({ page, browserName }) => {
+  if (browserName !== "webkit") return;
+  const result = buildSync({
+    stdin: { contents: 'import "./elements/field.ts";', resolveDir: resolve(checkout, "src") },
+    bundle: true, write: false, format: "iife"
+  });
+  await render(page, '<div style="font: 16px/2 sans-serif"></div>', false);
+  await page.addScriptTag({ content: result.outputFiles[0].text });
+  console.log("Field results", await page.evaluate(css => {
+    const values = {};
+    for (const [key, rules] of Object.entries({
+      blank: "", host: ":host { line-height: 1 }", low: ":where(:host) { line-height: 1 }",
+      noHost: css.replace(":host {", "nonexistent {"), raw: css,
+      where: css.replace(":host {", ":where(:host) {"),
+      hostLast: css.replace(":host {", "nonexistent {") + "@layer cssplus.reset { :host { line-height: 1 } }",
+      onlyHostLayer: "@layer cssplus.reset { :host { line-height: 1 } }",
+      isHost: css.replace(":host {", ":host(*) {"),
+      unrelated: "span { color: red }"
+    })) {
+      const field = document.createElement("hplus-field");
+      field.innerHTML = "<input>";
+      document.querySelector("div").append(field);
+      const root = field.shadowRoot;
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(rules);
+      const before = getComputedStyle(field).boxSizing;
+      root.adoptedStyleSheets = [sheet, ...root.adoptedStyleSheets];
+      values[key] = [before,getComputedStyle(field).boxSizing];
+    }
+    return JSON.stringify(values);
+  },css));
 });

@@ -12,7 +12,7 @@ test("the element inventory catches new UA defaults and residual styles", async 
   expect(body.lineHeight).toBe(body.fontSize);
   // Native single selects and their parts can retain normal line height. Firefox
   // also enforces a font-dependent minimum on single-line text editors.
-  const { ownMetrics, editorHeight } = await page.evaluate(() => {
+  const { ownMetrics, editorHeight } = await page.evaluate(isWebKit => {
     const probe = document.createElement("input");
     probe.style.font = "inherit";
     probe.style.lineHeight = "1";
@@ -20,9 +20,10 @@ test("the element inventory catches new UA defaults and residual styles", async 
     const editorHeight = getComputedStyle(probe).lineHeight;
     probe.remove();
     const ownMetrics = window.samples.map(el => !document.body.contains(el) ||
-      el.matches("select:not([multiple]), select *, track"));
+      el.matches("select:not([multiple]), select:not([multiple]) *, track") ||
+      (!isWebKit && el.matches("select[multiple] option")));
     return { ownMetrics, editorHeight };
-  });
+  }, browserName === "webkit");
   const editors = new Set(["input", "input[text]", "input[search]", "input[tel]", "input[url]",
     "input[email]", "input[password]", "input[number]", "input[week]", "input[month]"]);
   for (const [index, { tag, label, native, reset }] of rows.entries()) {
