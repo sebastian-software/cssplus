@@ -1,22 +1,24 @@
-# @effective/reset
+# cssplus
 
-An experimental element reset for design systems in modern browsers. Apply the same CSS to a page, a component's shadow root, or both. Each root opts in independently. The package has no runtime dependencies.
+cssplus starts with an element reset for design systems in modern browsers. Apply the same CSS to a page, a component's shadow root, or both. Each root opts in independently. The package has no runtime dependencies.
 
-**Local alpha.** Build with Node.js 24 and npm. The package name is provisional and the package is private. Run `npm ci` and `npm pack` to produce an installable tarball.
+**Local alpha.** The private package currently uses the provisional name `@effective/cssplus`. The unscoped [cssplus package on npm](https://www.npmjs.com/package/cssplus) is a separate project. Use Node.js 24 and npm to run `npm ci` and `npm pack` to produce an installable tarball.
+
+The reset leaves type sizes to the application. Responsive typography is a candidate for a future optional stylesheet.
 
 ## Document
 
 Load the CSS near the start of your application through a bundler.
 
 ```js
-import "@effective/reset/reset.css";
+import "@effective/cssplus/reset.css";
 ```
 
 For plain HTML, copy [reset.css](reset.css) and use a stylesheet link. The rules live in `@layer effective-reset`. Element selectors have zero specificity. Pseudo-elements retain their type specificity. Declare that layer first if you manage layer order. Unlayered application styles take precedence.
 
 - Native HTML elements and their generated boxes use `border-box`. A 100px image with an 8px border on each side stays 100px wide. Set `box-sizing: content-box` on an image to keep all 100px of content.
 - Margins come off elements with browser spacing. The reset clears padding on roots, lists, table cells, fieldsets, legends and overlays. Native input, button, select, option and textarea padding remains for now.
-- List markers move inside when indentation disappears. Use `<ul role="list" data-layout-list>` to remove markers too.
+- `ul`, `ol` and `menu` start without bullets, numbering or indentation. For meaningful lists, consider `role="list"` on `ul` and `ol` to [preserve list semantics in Safari](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/list-style#accessibility). See [how to restore numbering](docs/element-defaults.md#restoring-behavior-after-the-reset).
 - After clearing spacing, ordinary dialogs get automatic inline margins. Modals and open popovers get automatic margins on both axes. Native opening, focus behavior and positioning remain in effect.
 - Headings, emphasis, code and controls inherit typography. The reset leaves links underlined and preserves focus outlines and native appearance. It removes borders on controls, horizontal rules, frames and overlays. **Supply your own visible control boundaries, separators and typographic hierarchy before shipping.** Native widgets can still draw their own chrome.
 - Custom tags and their light DOM are outside the reset. A component can opt in inside its shadow root without directly styling its host or projected content.
@@ -28,7 +30,7 @@ See the [element inventory and design decisions](docs/element-defaults.md) for e
 Naos client-side components can use the text export directly in a `.wc.tsx` file.
 
 ```tsx
-import reset from "@effective/reset/text";
+import reset from "@effective/cssplus/text";
 import panel from "./panel.css?inline";
 
 export const options = { styles: [reset, panel] };
@@ -43,7 +45,7 @@ For Naos prerendering, use the CSS asset with `?inline` and supply the CSS at bu
 Plain Web Components can share a constructed sheet across instances in one document.
 
 ```js
-import reset from "@effective/reset/text";
+import reset from "@effective/cssplus/text";
 
 const sheet = new CSSStyleSheet();
 sheet.replaceSync(reset);

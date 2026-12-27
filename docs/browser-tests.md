@@ -1,6 +1,6 @@
 # Browser test notes
 
-The 0.1.0-alpha.1 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field and atom source modules at revision [a72fdf0](https://github.com/sebastian-software/htmlplus/tree/a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e). All pages ran headless at 1280 × 900. Each project ran the same 20 cases, including a CSS asset consistency check.
+The 0.1.0-alpha.2 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field and atom source modules at revision [a72fdf0](https://github.com/sebastian-software/htmlplus/tree/a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e). All pages ran headless at 1280 × 900. Each project ran the same 20 cases, including a CSS asset consistency check.
 
 | Engine | Passed | Skipped | Failed |
 | --- | ---: | ---: | ---: |
@@ -25,10 +25,10 @@ An early experiment used `@scope (:root, :host)` with a lower limit on unknown e
 ## Coverage
 
 - [Component tests](../tests/components.spec.mjs) cover an unregistered tag, upgrades, light DOM, slot reassignment, moving a paragraph, an explicit boundary, an unmarked native host, open and closed roots, fallback content, nested components and an opt-in slot rule. The unmarked native host test records a known limitation. A bare div keeps its host padding, while a paragraph projected into it is still reset.
-- [Document tests](../tests/document.spec.mjs) check RTL, vertical text, native form controls, keyboard focus, hidden content, overlay geometry, image widths, generated boxes, marker positioning, cascade keywords and application overrides.
+- [Document tests](../tests/document.spec.mjs) check RTL, vertical text, native form controls, keyboard focus, hidden content, overlay geometry, image widths, generated boxes, marker removal on nested lists, restored numbering, cascade keywords and application overrides.
 - [Inventory](../tests/inventory.spec.mjs) records 17 computed properties on 152 samples, including 113 named HTML element types, before and after the reset in the same engine. It records a JSON attachment per browser. The test checks the [element-level contract](element-defaults.md), including selected properties that should keep their native values.
 - [Naos](../tests/naos.spec.mjs) and [html+](../tests/htmlplus.spec.mjs) tests use compiled components. For the full run, set the source checkout path as described in the [integration guide](integrations.md#html).
 
 ## Before a stable release
 
-Test Safari on macOS and iOS, Android devices, forced colors, zoom, fragment navigation with hidden-until-found and screen reader behavior. A visible list marker alone cannot establish accessibility. Measure selector matching on large and deeply nested applications. Check minimum supported browser versions and revisit the HTML ancestor list when adding elements. No upstream repository changes or registry publication are required for these checks.
+Test Safari on macOS and iOS, Android devices, forced colors, zoom, fragment navigation with hidden-until-found and screen reader behavior. In particular, check how VoiceOver announces lists without markers, with and without an explicit list role. Measure selector matching on large and deeply nested applications. Check minimum supported browser versions and revisit the HTML ancestor list when adding elements. No upstream repository changes or registry publication are required for these checks.

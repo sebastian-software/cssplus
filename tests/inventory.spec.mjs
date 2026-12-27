@@ -24,7 +24,8 @@ test("the element inventory catches new UA defaults and residual styles", async 
     const nativeMedia = browserName === "webkit" && ["audio", "track"].includes(tag) &&
         reset.boxSizing === "content-box" && native.boxSizing === "content-box";
     if (!nativeMedia) check("boxSizing", "border-box");
-    for (const key of ["display", "appearance", "listStyleType"]) check(key, native[key]);
+    for (const key of ["display", "appearance"]) check(key, native[key]);
+    check("listStyleType", ["ul", "ol", "menu", "li"].includes(tag) ? "none" : native.listStyleType);
     if (tag !== "math") {
       for (const key of ["fontSize", "fontWeight", "fontStyle", "fontFamily", "lineHeight"]) check(key, body[key]);
     }

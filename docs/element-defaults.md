@@ -1,4 +1,4 @@
-# Element defaults in 0.1.0-alpha.1
+# Element defaults in 0.1.0-alpha.2
 
 The design goal is to let layout containers own spacing and let authors assign typography independently of heading rank. A selector group lists the elements affected by each property. The outer HTML list and the existing component boundary prevent reset declarations from matching autonomous custom elements and the light DOM they own. The first alpha's performance measurements do not measure this candidate.
 
@@ -27,6 +27,15 @@ Measured examples before the reset include an 8px body margin with no body paddi
 
 An overlay participates in the spacing and border reset. Centering is restored through automatic margins, using the browser's own position and inset rules. The tests open the elements and check the center to within one CSS pixel. A computed margin can be reported as auto or a resolved pixel value. Position is a better check than string equality here.
 
-The list rule moves markers inside after removing indentation. Wrapped lines have a different alignment from an outside marker. Links retain their native cue. Headings, emphasis, small print and inline code need appropriate visual styling in the consuming design system. A horizontal rule with no border is invisible until styled. A borderless input can be hard to find. Do not rely on focus indication alone to identify controls.
+The reset applies `list-style: none` to `ul`, `ol` and `menu`. Each `li` keeps its native display and inherits the marker from its list. To restore numbering and leave room for the markers in a text section, style just the list.
+
+```css
+.prose ol {
+  list-style: decimal;
+  padding-inline-start: 2em;
+}
+```
+
+Links retain their native cue. Headings, emphasis, small print and inline code need appropriate visual styling in the consuming design system. A horizontal rule with no border is invisible until styled. A borderless input can be hard to find. Do not rely on focus indication alone to identify controls.
 
 The CSS requests border-box on all matched native elements. WebKit on Linux can retain content-box on audio controls and track. Chromium and Firefox returned empty computed values on track in the video fixture. Native appearance, platform controls, MathML typography and operating system font choices need independent evaluation.

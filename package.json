@@ -1,6 +1,6 @@
 {
-  "name": "@effective/reset",
-  "version": "0.1.0-alpha.1",
+  "name": "@effective/cssplus",
+  "version": "0.1.0-alpha.2",
   "private": true,
   "description": "A layout reset for documents and individual shadow roots",
   "type": "module",

@@ -69,12 +69,8 @@
       text-align: inherit;
     }
 
-    /* Keep markers in view after removing indentation. */
+    /* Let list items inherit the marker chosen by the author on the list. */
     &:where(ul, ol, menu) {
-      list-style-position: inside;
-    }
-
-    &:where(ul, ol):where([data-layout-list][role="list"]) {
       list-style: none;
     }
 

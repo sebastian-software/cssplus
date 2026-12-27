@@ -22,7 +22,7 @@ function compile(code) {
 }
 
 test("Naos imports the text entry and shares one sheet across mounted instances", async ({ page }) => {
-  const { tag, script } = compile(source.replace("@effective/reset/reset.css?inline", "@effective/reset/text"));
+  const { tag, script } = compile(source.replace("@effective/cssplus/reset.css?inline", "@effective/cssplus/text"));
   await render(page, `<${tag}><p>Given</p></${tag}><${tag}></${tag}>`);
   await page.addScriptTag({ content: script });
   await expect(page.locator(tag).first()).toHaveCSS("padding", "11px");

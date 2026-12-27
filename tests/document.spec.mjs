@@ -40,17 +40,22 @@ test("unset clears margins while revert restores the browser's style", async ({ 
     revert: values.native, inherit: "31px" });
 });
 
-test("clears indentation while keeping markers inside ordinary lists", async ({ page }) => {
-  await render(page, `<ul dir="rtl"><li>Outer<ol><li>Inner</li></ol></li></ul>
-    <ol role="list"><li>Plain</li></ol>
-    <ol role="list" data-layout-list><li>Menu</li></ol>
-    <ul data-layout-list><li>Missing explicit role</li></ul>`);
-  const lists = await page.locator("ul, ol").evaluateAll(els => els.map(el => {
-    const s = getComputedStyle(el.firstElementChild);
-    return [getComputedStyle(el).padding, s.listStylePosition, s.listStyleType];
+test("clears list markers and indentation and lets authors restore numbering", async ({ page }) => {
+  await render(page, `<main>
+    <ul dir="rtl"><li>Outer<ul><li>Inner</li></ul></li></ul>
+    <ol><li>First</li></ol><ul role="list"><li>Plain</li></ul>
+    <menu><li>Action</li></menu>
+  </main><x-card><ol><li>Projected</li></ol></x-card>`);
+  const lists = await page.locator("main :is(ul, ol, menu)").evaluateAll(els => els.map(el => {
+    const list = getComputedStyle(el);
+    const item = getComputedStyle(el.firstElementChild);
+    return [list.margin, list.padding, item.display, item.listStyleType, item.listStyleImage, item.listStylePosition];
   }));
-  expect(lists).toEqual(["disc", "decimal", "decimal", "none", "disc"].map(type =>
-    ["0px", type === "none" ? "outside" : "inside", type]));
+  expect(lists).toEqual(Array(5).fill(["0px", "0px", "list-item", "none", "none", "outside"]));
+  await expect(page.locator("x-card li")).toHaveCSS("list-style-type", "decimal");
+  await page.addStyleTag({ content: ":where(main ol) { list-style: decimal; padding-inline-start: 2em }" });
+  await expect(page.locator("main ol > li")).toHaveCSS("list-style-type", "decimal");
+  await expect(page.locator("main ol")).toHaveCSS("padding-inline-start", "32px");
 });
 
 test("controls lose borders but keep keyboard focus, visibility and native appearance", async ({ page }) => {

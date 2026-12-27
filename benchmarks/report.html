@@ -2,7 +2,7 @@
 <html lang="de">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DOM-Tiefe und CSS-Resets · Effective Reset</title>
+<title>DOM-Tiefe und CSS-Resets · cssplus</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f6f7f4;color:#172e35;font:16px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
@@ -36,7 +36,7 @@ details{padding:6px 0}summary{cursor:pointer;font-weight:600}
 </style>
 <main>
 <header>
-<div class="tag">Effective Reset &nbsp; / &nbsp; Browser-Benchmark</div>
+<div class="tag">cssplus &nbsp; / &nbsp; Browser-Benchmark</div>
 <h1>Was kostet die Vorfahrenprüfung?</h1>
 <p>Wie verändern Baumtiefe und Elementzahl die Laufzeit? Verglichen werden die aktuelle CSS-Datei, Kontrollvarianten und die ausgewählten Referenzdateien.</p>
 </header>
@@ -70,7 +70,7 @@ details{padding:6px 0}summary{cursor:pointer;font-weight:600}
 <script>
 const data = /*DATA*/;
 const $ = id => document.getElementById(id);
-const labels = {current:"@effective/reset", simple:"Ohne Prüfung", tags:"Nur Elementnamen", attrs:"Nur Attribute", scoped:"@scope", native:"Browserstandard",
+const labels = {current:"Projekt-Reset", simple:"Ohne Prüfung", tags:"Nur Elementnamen", attrs:"Nur Attribute", scoped:"@scope", native:"Browserstandard",
   effective:"@effective/css", previous:"@effective/css-reset", modern:"modern-normalize",
   normalize:"Normalize.css", new:"The New CSS Reset", preflight:"Tailwind Preflight"};
 const browsers = {chromium:"Chromium",firefox:"Firefox",webkit:"WebKit"};
