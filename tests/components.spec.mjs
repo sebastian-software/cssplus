@@ -188,7 +188,8 @@ test("a component can normalize only the direct content of its selected slot", a
 });
 
 test("media, tables and wrapping respect component and slot boundaries", async ({ page }) => {
-  const content = '<img alt=""><table><tr><td>Cell</td></tr></table><p>Text</p>';
+  const content = `<img alt=""><iframe title="Example"></iframe><audio controls></audio><embed><object></object>
+    <table><tr><td>Cell</td></tr></table><p>Text</p>`;
   await render(page, `<x-card>${content}</x-card>`, false);
   const values = await page.evaluate(({ content, css }) => {
     const host = document.querySelector("x-card");
@@ -196,7 +197,8 @@ test("media, tables and wrapping respect component and slot boundaries", async (
     root.innerHTML = content + "<slot></slot>";
     const read = tree => {
       const style = tag => getComputedStyle(tree.querySelector(tag));
-      return [style("img").display, style("img").maxInlineSize, style("table").borderSpacing, style("p").overflowWrap];
+      const limits = ["img", "iframe", "audio", "embed", "object"].map(tag => style(tag).maxInlineSize);
+      return [style("img").display, limits, style("table").borderSpacing, style("p").overflowWrap];
     };
     const native = read(host);
     const sheet = new CSSStyleSheet();
@@ -208,5 +210,5 @@ test("media, tables and wrapping respect component and slot boundaries", async (
   }, { content, css });
   expect(values.projected).toEqual(values.native);
   expect(values.before).toEqual(values.native);
-  expect(values.internal).toEqual(["block", "100%", "0px", "anywhere"]);
+  expect(values.internal).toEqual(["block", Array(5).fill("100%"), "0px", "anywhere"]);
 });
