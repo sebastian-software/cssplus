@@ -39,7 +39,8 @@ export async function measure(page, css) {
     const props = ["display", "margin", "padding", "boxSizing", "borderWidth", "borderStyle",
       "fontSize", "fontFamily", "fontWeight", "fontStyle", "lineHeight", "verticalAlign",
       "textDecorationLine", "textAlign", "listStyleType", "borderSpacing", "appearance",
-      "maxInlineSize", "borderCollapse", "borderColor", "textIndent", "overflowWrap", "hyphens"];
+      "minInlineSize", "maxInlineSize", "borderCollapse", "borderColor", "textIndent",
+      "overflowWrap", "hyphens", "overflowX", "overflowY", "tabSize"];
     return window.samples.map(el => {
       const s = getComputedStyle(el);
       const type = el.getAttribute("type");

@@ -1,5 +1,37 @@
 import { test, expect, css, render } from "./helpers.mjs";
 
+test("hidden, fieldset and pre rules stay within the adopting tree", async ({ page }) => {
+  const content = `<div hidden style="display:grid">Grid</div><fieldset></fieldset><pre>Code</pre>`;
+  await render(page, `<x-box hidden style="display:block">${content}</x-box>
+    <section data-reset-skip>${content}</section><div slot="label" hidden style="display:flex"></div>`, false);
+  const host = page.locator("x-box");
+  await host.evaluate((node, content) => {
+    node.attachShadow({ mode: "open" }).innerHTML = `<slot></slot>${content}`;
+  }, content);
+  const read = () => page.evaluate(() => {
+    const styles = root => {
+      const style = tag => getComputedStyle(root.querySelector(tag));
+      return [style("div").display, style("fieldset").minInlineSize, style("pre").tabSize, style("pre").overflowX];
+    };
+    const host = document.querySelector("x-box");
+    return {
+      host: getComputedStyle(host).display, assigned: getComputedStyle(document.querySelector("[slot]")).display,
+      light: styles(host), skipped: styles(document.querySelector("section")), inside: styles(host.shadowRoot)
+    };
+  });
+  const before = await read();
+  expect(before.host).toBe("block");
+  expect(before.light[0]).toBe("grid");
+  await page.addStyleTag({ content: css });
+  expect(await read()).toEqual(before);
+  await host.evaluate((node, css) => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(css);
+    node.shadowRoot.adoptedStyleSheets = [sheet];
+  }, css);
+  expect(await read()).toEqual({ ...before, inside: ["none", "0px", "2", "auto"] });
+});
+
 test("document styles preserve host, named slots, default slots and their subtrees", async ({ page }) => {
   await render(page, `<x-card><p slot="caption">Name</p><p>Body</p>
     <section><p>Nested</p></section></x-card><p>Outside</p>`, false);

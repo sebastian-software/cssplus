@@ -10,7 +10,7 @@ Use **cssplus** for the public repository, **@plus/css** alongside `@plus/html` 
 
 ## Why
 
-Authors want predictable geometry with ordinary CSS overrides. A layer lets normal unlayered rules win. The element selectors use `:where()` for zero specificity, including the argument to the outer negation. Pseudo-elements retain their own type specificity. Applications can [declare a layer order](../../README.md#document) up front.
+Authors want predictable geometry with ordinary CSS overrides. A layer lets normal unlayered rules win over normal reset rules. The only important declaration protects [the hidden attribute](0010-hidden.md). The element selectors use `:where()` for zero specificity, including the argument to the outer negation. Pseudo-elements retain their own type specificity. Applications can [declare a layer order](../../README.md#document) up front.
 
 Use a positive list per property. A blanket `all: unset` would also clear appearance and other behavior that native widgets rely on. The [form comparison](../form-controls.md) shows how much repair this can require. A universal selector would cross [ownership boundaries](0002-component-boundaries.md).
 
@@ -21,3 +21,4 @@ New browser defaults need a deliberate review. Run the [element inventory](../el
 ## Changes
 
 - 2026-12-27 — Recorded the package, layer and distribution decisions from the first alphas.
+- 2026-12-27 — Reserved one important declaration for hidden content after testing competing display rules.

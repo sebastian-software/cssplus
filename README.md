@@ -11,7 +11,7 @@ The source is public. This alpha of `@plus/css` is available as a local tarball 
 To build the tarball from source, run `npm ci` and `npm pack` in the cssplus checkout with Node.js 24. Install the resulting file in your application, adjusting the path as needed.
 
 ```sh
-npm install ../cssplus/plus-css-0.1.0-alpha.5.tgz
+npm install ../cssplus/plus-css-0.1.0-alpha.6.tgz
 ```
 
 ## Document
@@ -24,7 +24,9 @@ import "@plus/css/reset.css";
 
 The shorter `import "@plus/css"` loads the same stylesheet. For a shadow root, use [the text export](#component) instead.
 
-For plain HTML, copy [reset.css](reset.css) and use a stylesheet link. The rules live in `@layer cssplus.reset`. Element selectors have zero specificity. Pseudo-elements retain their type specificity. Unlayered application styles take precedence.
+For plain HTML, copy [reset.css](reset.css) and use a stylesheet link. The rules live in `@layer cssplus.reset`. Element selectors have zero specificity. Pseudo-elements retain their type specificity. Unlayered application styles take precedence over normal reset declarations.
+
+The [one cascade exception](docs/adr/0010-hidden.md) is `hidden`. On matched elements, `display: none !important` keeps ordinary layout rules from revealing hidden content. Remove the attribute to show the element. The browser handles `hidden="until-found"` and fragment navigation.
 
 If you manage cascade layers, declare their order before loading the reset. In applications upgrading from an earlier alpha, update the reset layer name in the ordering statement.
 
@@ -36,7 +38,9 @@ If you manage cascade layers, declare their order before loading the reset. In a
 - Images and videos shrink to fit their container along the inline axis, with automatic block size. Both are blocks, as is `canvas`. Inline SVG icons keep their native display. Use `display: inline` for an inline image.
 - Tables keep separate borders with zero spacing, reset text indentation and inherit the parent's border color. Use `border-collapse: collapse` for a shared grid.
 - Paragraphs and headings allow emergency breaks in long words and URLs. The reset leaves hyphenation to the application. See [language and wrapping](docs/element-defaults.md#language-and-wrapping).
+- Long lines scroll inside `pre` blocks. Literal tabs use two-space stops there. See [preformatted text](docs/element-defaults.md#preformatted-text) for overrides.
 - Margins come off elements with browser spacing. The reset clears padding on roots, lists, table cells, fieldsets, legends and overlays.
+- Fieldsets can shrink to the available inline size. Their children still need to fit, for example with `max-inline-size: 100%` on a wide input.
 - Buttons, text editors, search, number, date and time inputs, textareas and selects start without padding. Controls inherit letter spacing and keep their native colors. Textareas resize along the block axis. See [form defaults](docs/element-defaults.md#form-controls) for the file button, single selects and exceptions.
 - `ul`, `ol` and `menu` start without bullets, numbering or indentation. For meaningful lists, consider `role="list"` on `ul` and `ol` to [preserve list semantics in Safari](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/list-style#accessibility). See [how to restore numbering](docs/element-defaults.md#restoring-behavior-after-the-reset).
 - After clearing spacing, ordinary dialogs get automatic inline margins. Modals and open popovers get automatic margins on both axes. Native opening, focus behavior and positioning remain in effect.

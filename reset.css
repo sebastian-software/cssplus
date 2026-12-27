@@ -29,6 +29,16 @@
       box-sizing: border-box;
     }
 
+    /* ADR-0010. Keep hidden content out of ordinary layouts, but allow native reveal. */
+    &:where([hidden]:not([hidden="until-found" i])) {
+      display: none !important;
+    }
+
+    /* ADR-0003. Let a fieldset shrink below the intrinsic width of its controls. */
+    &:where(fieldset) {
+      min-inline-size: 0;
+    }
+
     /* ADR-0003. Remove outer spacing on both axes, including native control margins. */
     &:where(
       body, h1, h2, h3, h4, h5, h6, p, blockquote, figure, pre, hr,
@@ -77,6 +87,12 @@
     /* ADR-0007. Allow emergency breaks without changing language-specific hyphenation. */
     &:where(p, h1, h2, h3, h4, h5, h6) {
       overflow-wrap: anywhere;
+    }
+
+    /* ADR-0009. Keep long lines intact and scroll inside the preformatted block. */
+    &:where(pre) {
+      overflow: auto;
+      tab-size: 2;
     }
 
     /* ADR-0004. Follow the author's type scale, including semantic headings. */

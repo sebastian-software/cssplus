@@ -6,11 +6,15 @@
 
 Use `border-box` directly on every matched element and its `::before` and `::after` boxes. Clear browser margins on both axes with `margin: unset`. Clear padding on roots, lists, table cells, fieldsets, legends, overlays and [selected form controls](0008-forms.md). Remove borders from horizontal rules, frames, fieldsets, inputs, buttons, file selector buttons, selects, textareas, progress bars and overlays.
 
+Set `min-inline-size: 0` on fieldsets. Let the application size individual controls.
+
 ## Why
 
 Layout containers can use `gap` without compensating for heading and paragraph margins or margin collapse. Ordinary divs already start at zero. The [inventory and keyword comparison](../element-defaults.md#why-these-declarations) explain why `unset` yields zero here while `revert` can expose the original browser spacing.
 
 Including padding and borders in the declared size makes adjoining boxes predictable. A 100px image with two 8px borders keeps an 84px content width in the absence of padding. Authors who need a 100px content width can set `content-box` locally. Applying the rule directly also avoids relying on box sizing inherited through a host.
+
+Browsers give fieldsets a minimum inline size of `min-content`. In a 180px form, an input with `size="40"` and `max-inline-size: 100%` caused the fieldset to reach 392px in Chromium, 436px in Firefox and 406px in WebKit. Clearing that minimum let both boxes fit the column. A fixed-size child can still overflow. The [layout tests](../../tests/layout.spec.mjs) exercise inputs and selects under this constraint and check the logical axis in vertical writing.
 
 ## Consequences
 
@@ -22,3 +26,4 @@ Applications must supply visible boundaries and separators. Setting only a borde
 
 - 2026-12-27 — Recorded the measured spacing lists, direct box sizing and overlay geometry.
 - 2026-12-27 — Extended the spacing lists to cover the editors and picker rules accepted in ADR-0008.
+- 2026-12-27 — Removed the fieldset's intrinsic minimum after the narrow form comparison.

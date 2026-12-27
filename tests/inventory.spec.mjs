@@ -30,7 +30,13 @@ test("the element inventory catches new UA defaults and residual styles", async 
     if (!nativeMedia) check("boxSizing", "border-box");
     check("display", ["img", "video", "canvas"].includes(tag) ? "block" : native.display);
     check("appearance", native.appearance);
+    if (tag === "fieldset") check("minInlineSize", "0px");
     check("maxInlineSize", ["img", "video"].includes(tag) ? "100%" : native.maxInlineSize);
+    check("tabSize", tag === "pre" ? "2" : native.tabSize);
+    if (tag === "pre") {
+      check("overflowX", "auto");
+      check("overflowY", "auto");
+    }
     check("overflowWrap", /^(p|h[1-6])$/.test(tag) ? "anywhere" : native.overflowWrap);
     check("hyphens", native.hyphens);
     if (tag === "table") {
