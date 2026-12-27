@@ -1,6 +1,6 @@
 # Element defaults in 0.1.0-alpha.4
 
-The design goal is to let layout containers own spacing and let authors assign typography independently of heading rank. A selector group lists the elements affected by each property. The outer HTML list and the existing component boundary prevent reset declarations from matching autonomous custom elements and the light DOM they own. The first alpha's performance measurements do not measure this candidate.
+Use this guide to inspect or override defaults. The [living decision records](adr/README.md) explain the choices, including the [cascade](adr/0001-package-and-cascade.md) and [component boundaries](adr/0002-component-boundaries.md).
 
 ## Why these declarations?
 
@@ -13,7 +13,7 @@ The design goal is to let layout containers own spacing and let authors assign t
 | `border: unset` | Resets the border shorthand. The initial border style is none, so the computed width is zero. A later border style alone can expose the initial medium width. |
 | `box-sizing: border-box` | Declared width includes padding and borders. With content-box, both add to the specified content width. |
 
-The [CSS cascade specification](https://www.w3.org/TR/css-cascade-5/#defaulting-keywords) defines these keywords. None hides a declaration in developer tools. To leave a property completely absent from the author cascade, omit the rule for that element.
+The [CSS cascade specification](https://www.w3.org/TR/css-cascade-5/#defaulting-keywords) defines these keywords. None hides a declaration in developer tools. To leave a property completely absent from the author cascade, omit the rule for that element. See [ADR-0003](adr/0003-boxes-and-spacing.md) for the spacing lists.
 
 ## Inventory
 
@@ -25,19 +25,17 @@ Measured examples before the reset include an 8px body margin with no body paddi
 
 ## Media
 
-The reset pairs `max-inline-size: 100%` with `block-size: auto` on images and videos. An image with intrinsic and declared dimensions of 640 × 360 fits a 240px container at 240 × 135. A maximum alone can leave the HTML height at 360px. Explicit CSS dimensions still win. For a fixed crop, set both dimensions and `object-fit` in the application.
-
-Block display removes the baseline gap under images, videos and canvases. Canvas sizing stays under application control. SVG, picture and audio keep their native display. The display rule skips hidden elements and closed popovers.
+Images and videos shrink proportionally along the inline axis. Use `display: inline` on an image that belongs in a line of text. For a fixed crop, set both dimensions and `object-fit: cover`. See [ADR-0005](adr/0005-media.md) for intrinsic dimensions, canvas sizing and visibility exceptions.
 
 ## Table borders
 
-All three tested browsers start with `separate` and 2px spacing. Zero spacing removes the gap while each cell keeps its own border. A rounded table frame and a sticky header's bottom border worked with this model. In a separate comparison, switching to `collapse` squared the frame and the header's bottom border scrolled away in all three engines. The header itself stayed in place. See [CSS Backgrounds and Borders](https://www.w3.org/TR/css-backgrounds-3/#border-radius-tables) and the [CSS table border models](https://www.w3.org/TR/CSS22/tables.html#borders).
+The reset keeps borders separate with zero spacing. [ADR-0006](adr/0006-tables.md) describes the scrolling and rounded-frame tests behind this choice.
 
 Two adjacent 1px borders draw a 2px divider with `separate`. Put the border on one side of each cell, or use `border-collapse: collapse` on a grid that needs shared lines. The latter resolves conflicting cell borders into one and ignores `border-spacing`. In either model, cssplus resets the table's text indent to zero and inherits its parent's border color.
 
 ## Language and wrapping
 
-Paragraphs and headings use [`overflow-wrap: anywhere`](https://www.w3.org/TR/css-text-3/#overflow-wrap-property). Normal line breaks take priority. When a token cannot fit on a line, the browser may break it between typographic character units without adding a hyphen. Grapheme clusters stay together. These opportunities reduce the minimum intrinsic width in flex and grid layouts. The property is inherited, including by links and potentially by nested components. An explicit `white-space: nowrap` still prevents wrapping.
+Paragraphs and headings use `overflow-wrap: anywhere`. Normal line breaks take priority. Emergency wrapping adds no hyphen. See [ADR-0007](adr/0007-wrapping.md) for intrinsic sizing, inheritance and language considerations.
 
 Set the correct HTML `lang` for the document and for passages in other languages. A prose stylesheet can opt into [automatic hyphenation](https://www.w3.org/TR/css-text-3/#hyphenation) where the browser has the necessary language resources. The following example keeps the emergency fallback and marks a literal address explicitly.
 
@@ -56,9 +54,9 @@ CSS cannot distinguish an unmarked URL from a word. An ordinary link can also ha
 
 ## Restoring behavior after the reset
 
-An overlay participates in the spacing and border reset. Centering is restored through automatic margins, using the browser's own position and inset rules. The tests open the elements and check the center to within one CSS pixel. A computed margin can be reported as auto or a resolved pixel value. Position is a better check than string equality here.
+Dialogs and popovers retain [native positioning with automatic margins](adr/0003-boxes-and-spacing.md). Supply your own padding and visible edges.
 
-The reset applies `list-style: none` to `ul`, `ol` and `menu`. Each `li` keeps its native display and inherits the marker from its list. To restore numbering and leave room for the markers in a text section, style just the list.
+The reset applies `list-style: none` to `ul`, `ol` and `menu`. Each `li` keeps its native display and inherits the marker from its list. See [ADR-0004](adr/0004-type-and-lists.md) for list semantics in Safari. To restore numbering and leave room for the markers in a text section, style just the list.
 
 ```css
 .prose ol {

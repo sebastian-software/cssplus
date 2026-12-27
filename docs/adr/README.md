@@ -1,0 +1,25 @@
+# Living architecture decisions
+
+Each record explains one choice in cssplus. Start with the current decision. The change notes explain what prompted a revision and Git retains the earlier versions.
+
+| Record | Status | Subject |
+| --- | --- | --- |
+| [ADR-0001](0001-package-and-cascade.md) | accepted | One low-specificity reset for design systems |
+| [ADR-0002](0002-component-boundaries.md) | accepted | Custom elements, light DOM and shadow roots |
+| [ADR-0003](0003-boxes-and-spacing.md) | accepted | Box sizing, spacing, borders and overlay positioning |
+| [ADR-0004](0004-type-and-lists.md) | accepted | Typography, decoration and list markers |
+| [ADR-0005](0005-media.md) | accepted | Media sizing, display and native hiding |
+| [ADR-0006](0006-tables.md) | accepted | Cell spacing, rounded frames and sticky headers |
+| [ADR-0007](0007-wrapping.md) | accepted | Wrapping, intrinsic sizing and hyphenation |
+| [ADR-0008](0008-forms.md) | proposed | Control padding, typography, colors and resizing |
+
+## Updating a decision
+
+Follow the [html+ convention](https://github.com/sebastian-software/htmlplus/tree/a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e/docs/adr). Keep the number and filename stable. Revise the same record as evidence changes. Give an independent decision the next free number.
+
+1. State the problem, current behavior, alternatives and consequences. Link the smallest reproducer or relevant browser tests. Distinguish observed results from recommendations.
+2. Use `proposed` for an open question, `accepted` for an agreed direction, `rejected` for a declined proposal and `deprecated` for a retired decision. Acceptance tracks the design. The code and tests show what ships.
+3. Keep the creation date, update the revision date and add a dated note about what changed and why. Update the index and affected examples, tests and CSS comments together.
+4. Put the reason in the record. In [reset.css](../../reset.css), leave a short comment with the ADR number where a maintainer might question a rule or omission.
+
+The [element guide](../element-defaults.md) explains how to override the reset. [Browser coverage](../browser-tests.md) and the [form comparison](../form-controls.md) record evidence and platform gaps.

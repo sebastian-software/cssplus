@@ -42,7 +42,7 @@ If you manage cascade layers, declare their order before loading the reset. In a
 - Headings, emphasis, code and controls inherit typography. The reset leaves links underlined and preserves focus outlines and native appearance. It removes borders on controls, horizontal rules, frames and overlays. **Supply your own visible control boundaries, separators and typographic hierarchy before shipping.** Native widgets can still draw their own chrome.
 - Custom tags and their light DOM are outside the reset. A component can opt in inside its shadow root without directly styling its host or projected content.
 
-See the [element inventory and design decisions](docs/element-defaults.md) for exceptions and test coverage.
+See the [element guide](docs/element-defaults.md) for overrides and the [living architecture decisions](docs/adr/README.md) for the reasoning behind each group of rules. The [form comparison](docs/form-controls.md) informs the [open questions about native controls](docs/adr/0008-forms.md).
 
 ## Component
 
@@ -103,6 +103,8 @@ npm run inventory
 ```
 
 `npm run build` creates the JS text export from `reset.css`. Tests and packing run this step automatically. The CSS file is the only source of reset rules.
+
+When a decision changes, revise its [existing record](docs/adr/README.md#updating-a-decision) together with the affected CSS comments, examples and browser tests. For form work, [compare native controls with six pinned resets](docs/form-controls.md#reproduce) using `npm run inventory:forms` after fetching the references.
 
 The html+ tests run when `HTMLPLUS_DIR` points to a source checkout. CI checks out a pinned revision. For a local full run, follow [the integration guide](docs/integrations.md#html). The compiled Naos tests always run.
 
