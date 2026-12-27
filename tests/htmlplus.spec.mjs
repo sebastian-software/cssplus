@@ -16,7 +16,7 @@ test("html+ field and atom keep native form behavior, tokens and projected conte
     format: "iife",
   });
   await render(page, `
-    <form style="inline-size: 384px; --hp-control-height: 48px">
+    <form style="inline-size: 384px; font: 16px/2 sans-serif; --hp-control-height: 48px; --hp-line-height: 23px">
       <hplus-field><input name="name" value="Ada"></hplus-field>
       <hplus-atom><svg slot="icon" width="16" height="16"></svg><span>Info</span></hplus-atom>
     </form>`, false);
@@ -49,7 +49,21 @@ test("html+ field and atom keep native form behavior, tokens and projected conte
       root.adoptedStyleSheets = [sheet, ...root.adoptedStyleSheets];
     }
   }, css);
-  // Only an explicit shadow-root import changes the atom's internal span.
+  // Field tokens take precedence. An atom that opts in gets the compact host default.
+  // Using :where(:host) for the reset also changed this host's box model in WebKit.
+  await expect(field).toHaveCSS("box-sizing", baseline[0].boxSizing);
+  await expect(field).toHaveCSS("line-height", "23px");
+  await expect(input).toHaveCSS("line-height", "23px");
+  const atom = page.locator("hplus-atom");
+  await expect(atom).toHaveCSS("line-height", "16px");
+  await expect(atom.locator("span[part=root]")).toHaveCSS("line-height", "16px");
+  // An inline atom can explicitly keep its surrounding typography.
+  await atom.evaluate(host => {
+    const style = document.createElement("style");
+    style.textContent = ":host { line-height: inherit }";
+    host.shadowRoot.append(style);
+  });
+  await expect(atom).toHaveCSS("line-height", "32px");
   const [fieldHost, editor, atomHost, icon, internalSpan] = baseline;
   expect(await read()).toEqual([fieldHost, editor, atomHost, icon,
     { ...internalSpan, boxSizing: "border-box" }]);

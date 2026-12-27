@@ -157,6 +157,26 @@ test("a declared image width includes the border unless the author opts out", as
   expect(widths).toEqual([100, 100, 116]);
 });
 
+test("body uses a unitless line height and respects local typography and opt-out", async ({ page }) => {
+  await render(page, `<style>
+    html { font-size: 16px; line-height: 2 }
+    nav { font-size: 20px }
+    article { line-height: 1.5 }
+  </style><nav>One<br>Two</nav><article><p>One<br>Two</p></article>`);
+  const body = page.locator("body");
+  await expect(page.locator("html")).toHaveCSS("line-height", "32px");
+  await expect(body).toHaveCSS("line-height", "16px");
+  await expect(page.locator("nav")).toHaveCSS("line-height", "20px");
+  await expect(page.locator("nav")).toHaveCSS("height", "40px");
+  await expect(page.locator("p")).toHaveCSS("height", "48px");
+  await body.evaluate(node => node.setAttribute("data-reset-skip", ""));
+  await expect(body).toHaveCSS("line-height", "32px");
+  await body.evaluate(node => node.removeAttribute("data-reset-skip"));
+  await page.addStyleTag({ content: ":where(body) { line-height: 1.25 }" });
+  await expect(page.locator("nav")).toHaveCSS("line-height", "25px");
+  await expect(page.locator("p")).toHaveCSS("line-height", "24px");
+});
+
 test("type follows the parent independently of HTML rank and application overrides win", async ({ page }) => {
   await render(page, `<style>
     article { font: italic 500 21px/32px sans-serif }

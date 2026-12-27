@@ -9,7 +9,24 @@ test("the element inventory catches new UA defaults and residual styles", async 
 
   const differences = [];
   const body = rows.find(row => row.tag === "body").reset;
-  for (const { tag, label, native, reset } of rows) {
+  expect(body.lineHeight).toBe(body.fontSize);
+  // Native single selects and their parts can retain normal line height. Firefox
+  // also enforces a font-dependent minimum on single-line text editors.
+  const { ownMetrics, editorHeight } = await page.evaluate(isWebKit => {
+    const probe = document.createElement("input");
+    probe.style.font = "inherit";
+    probe.style.lineHeight = "1";
+    document.body.append(probe);
+    const editorHeight = getComputedStyle(probe).lineHeight;
+    probe.remove();
+    const ownMetrics = window.samples.map(el => !document.body.contains(el) ||
+      el.matches("select:not([multiple]), select:not([multiple]) *, track") ||
+      (!isWebKit && el.matches("select[multiple] option")));
+    return { ownMetrics, editorHeight };
+  }, browserName === "webkit");
+  const editors = new Set(["input", "input[text]", "input[search]", "input[tel]", "input[url]",
+    "input[email]", "input[password]", "input[number]", "input[week]", "input[month]"]);
+  for (const [index, { tag, label, native, reset }] of rows.entries()) {
     // A track inside video has no computed style in some engines.
     if (tag === "track" && !native.display && !reset.display) continue;
     const check = (key, expected) => {
@@ -49,7 +66,9 @@ test("the element inventory catches new UA defaults and residual styles", async 
     }
     check("listStyleType", ["ul", "ol", "menu", "li"].includes(tag) ? "none" : native.listStyleType);
     if (tag !== "math") {
-      for (const key of ["fontSize", "fontWeight", "fontStyle", "fontFamily", "lineHeight"]) check(key, body[key]);
+      for (const key of ["fontSize", "fontWeight", "fontStyle", "fontFamily"]) check(key, body[key]);
+      const expectedLine = browserName === "firefox" && editors.has(label) ? editorHeight : body.lineHeight;
+      check("lineHeight", ownMetrics[index] ? native.lineHeight : expectedLine);
     }
   }
   expect(differences).toEqual([]);

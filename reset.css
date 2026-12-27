@@ -1,6 +1,11 @@
 /* See docs/adr/ for the decisions behind these rules. ADR-0001 covers the cascade. */
 @layer cssplus.reset {
-  /* ADR-0002. Leave custom hosts and the light DOM they own to the component. */
+  /* ADR-0011. Keep :host outside :where() to preserve the html+ field's box model in WebKit. */
+  :host {
+    line-height: 1;
+  }
+
+  /* ADR-0002. Document selectors skip custom hosts and the light DOM they own. */
   :where(
     a, abbr, address, area, article, aside, audio, b, base, bdi, bdo, blockquote, body, br, button,
     canvas, caption, cite, code, col, colgroup, data, datalist, dd, del, details, dfn, dialog, div,
@@ -97,6 +102,11 @@
     &:where(pre) {
       overflow: auto;
       tab-size: 2;
+    }
+
+    /* ADR-0011. Set the multiplier once so local text styles can change it. */
+    &:where(body) {
+      line-height: 1;
     }
 
     /* ADR-0004. Follow the author's type scale, including semantic headings. */

@@ -2,6 +2,24 @@
 
 [ADR-0002](adr/0002-component-boundaries.md) explains why each root opts in independently and how the reset protects caller-supplied content.
 
+## Component typography
+
+The document sets a line height on `body`. It can reach an unstyled custom element by inheritance. A component that adopts the reset starts with `line-height: 1` on its host, even inside a prose section with a different value. This default belongs to the reset layer. An unlayered component rule can change it.
+
+```css
+/* An inline component that follows the surrounding sentence. */
+:host { line-height: inherit; }
+```
+
+A selector in the page that styles the host directly can still win. For geometry that must survive such overrides, put the declaration on a private internal container in the shadow tree. This also lets the component expose a deliberate override through a custom property.
+
+```css
+/* A compact control with an internal label. */
+.label { line-height: var(--control-line-height, 1); }
+```
+
+Assigned content can inherit values from its slot. A declaration on the assigned element itself takes precedence over that inheritance. See [ADR-0011](adr/0011-line-height.md).
+
 ## Naos
 
 [Naos styling and declarative shadow DOM](https://github.com/sebastian-software/naos-ui/blob/b637d96578fe6d9d0d0b6ef8e2eddb0761c4f7a6/docs/styling-and-dsd.md) describes the two style delivery paths. Keep the reset an author choice per component. A panel with several headings and paragraphs gains a consistent starting point. A small icon or button may gain nothing.
@@ -59,7 +77,7 @@ git -C .fixtures/htmlplus checkout a72fdf0a95d1dffcb8dc13d17b57abdcb18f8c7e
 HTMLPLUS_DIR=.fixtures/htmlplus npm test
 ```
 
-The test compares the controls before adding CSS, after loading document CSS and after adding a separate reset sheet inside both roots. The document import leaves both controls untouched. After internal adoption, the atom's root span switches to border-box. The test checks its dimensions, the slotted control styles, focus delegation and native form data. Neither upstream library is modified.
+The test compares the controls before adding CSS, after loading document CSS and after adding a separate reset sheet inside both roots. In a form with its own line height, the document import leaves both controls untouched. After adoption, the field and its input keep the 23px value from `--hp-line-height`. The atom's root span switches to border-box and its line height changes from 32px to 16px. An explicit `:host { line-height: inherit; }` restores 32px. The test checks its dimensions, the slotted control styles, focus delegation and native form data. Neither upstream library is modified.
 
 ## Content supplied by the caller
 
