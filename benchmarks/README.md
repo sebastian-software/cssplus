@@ -21,6 +21,21 @@ The diagnostic run compares the current attribute check with the old tag-name ch
 
 For a short local check, `ENGINES=chromium CASES=wide,deep RUNS=3 npm run benchmark` selects a subset. Defaults are one discarded warm-up and seven measured rounds per combination. Set `OUTPUT` for a different JSON destination. Pass the same path to the report command after `--`.
 
+## Omitting rules
+
+Set `OMIT` to remove one block at a time from the complete reset in memory. The runner includes the original (`current`) and a second identical copy (`identical`) to expose timing variation. The source and package stay unchanged. These controls can break component boundaries and native behavior.
+
+The [available targets](omissions.mjs) include `rules` (30 single blocks), `groups` (five groups) and `guards` (six selector controls). Pass comma-separated names to narrow a run. In this mode `OMIT` takes the place of `VARIANTS` for DOM runs. Use `--diagnose` separately. For the playground, build html+ as described below.
+
+```sh
+node --test benchmarks/omissions.test.mjs
+ENGINES=chromium OMIT=rules,groups,guards npm run benchmark:playground
+ENGINES=chromium CASES=wide,deep OMIT=Boxes,Pseudos,Ancestors,BoxesOrAncestors npm run benchmark
+npm run benchmark:report -- playground.json benchmark.json
+```
+
+The last command writes the combined HTML and CSV beside the first input. Give each run a distinct filename using `OUTPUT`. Compare each variant to its own full reset. The report flags a difference in tree height or in the playground's dimensions and reference field. Equal probes cannot guarantee the same visual or component behavior. See the [alpha.15 study](results/omissions.md) for results, exact selections and the interaction between multiple rules.
+
 ## Comparing two versions
 
 Use a checkout containing the baseline commit. For the alpha.15 comparison, fetch the references as above and build the [html+ playground](https://github.com/sebastian-software/htmlplus/tree/abbd1c4435ef66a448845e472d6a4ef403dd360b) in a separate checkout at that revision. Run these commands from cssplus.

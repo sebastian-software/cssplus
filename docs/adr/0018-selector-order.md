@@ -20,6 +20,8 @@ In the [html+ playground measurements](../../benchmarks/results/selector-order.m
 - Putting the element's `box-sizing` directly on the parent saved one match attempt per candidate in Chromium. Its timing advantage was small and inconsistent across engines. Keep one declaration for all three boxes.
 - A universal box rule would also apply to custom hosts and explicit opt-outs. Removing generated boxes would change the size of styled decorations. Keep those variants as diagnostics only.
 
+The [rule omission study](../../benchmarks/results/omissions.md) found that box sizing and ancestor matching share work. Removing either also avoids some of the cost attributed to the other. Keep `:is([is], [data-reset-skip]) *` in the exclusion. Writing `[is] *, [data-reset-skip] *` separately preserved the tested boundaries and helped deep trees in Chromium and Firefox, but slowed the same workload in WebKit. There was no consistent benefit in the html+ playground.
+
 The local filter order is a source convention. Minifiers can rewrite selectors. Recheck both the source and the actual consumer bundle after toolchain changes or engine updates. Revisit this decision if repeated measurements across realistic workloads no longer justify it.
 
 ## Verification
@@ -29,3 +31,4 @@ The [document tests](../../tests/document.spec.mjs) guard the source order and c
 ## Changes
 
 - 2026-12-28 — Adopted local filters first in alpha.15 after comparing matching costs, layout, computed styles and bundled output. Retained the existing box rule.
+- 2026-12-28 — Retained the grouped ancestor check after measuring isolated rules, their interaction and a separate-selector alternative in all three engines.

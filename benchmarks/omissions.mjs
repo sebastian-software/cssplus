@@ -1,0 +1,70 @@
+import assert from "node:assert/strict";
+
+// Source-level controls only. Keep the author's exact nesting and unsupported
+// selectors intact, including the forced-colors block inside FieldPadding.
+const targets = {
+  Boxes: "&, &::before", Hidden: "[hidden]", Fieldset: "fieldset)", Margins: "body, h1",
+  Padding: "html, body", Borders: "hr, iframe", FieldPadding: ["textarea, select, input:is(", "padding"],
+  MediaDisplay: "img, video, canvas", MediaWidth: "img, video, iframe", MediaHeight: "img, video)",
+  Tables: "table)", Wrapping: "p, h1", Code: "pre)", TextSize: "html:root)", LineHeight: "body)",
+  Fonts: "h1, h2", Focus: ":focus-visible", ControlFonts: "button, input",
+  FieldWidth: ["textarea, select, input:is(", "max-inline-size"], SelectHeight: "select:not",
+  DatePadding: "input)&::-webkit-", FileButton: "input[type=file", Resize: "textarea)",
+  Scripts: "sub, sup", Decoration: "s, del", Alignment: "caption, th", Lists: "ul, ol",
+  Dialog: "dialog)", Modal: "dialog:modal",
+};
+
+const groups = {
+  Spacing: ["Margins", "Padding", "Borders"],
+  Controls: ["Fieldset", "FieldPadding", "ControlFonts", "FieldWidth", "SelectHeight", "DatePadding", "FileButton", "Resize"],
+  Media: ["MediaDisplay", "MediaWidth", "MediaHeight"],
+  Text: ["Wrapping", "Code", "TextSize", "LineHeight", "Fonts", "Scripts", "Decoration", "Alignment", "Lists"],
+  Overlays: ["Dialog", "Modal"],
+};
+
+// This intentionally targets the indentation of reset.css. Fail if rules are
+// added or cease to match their selector and first declaration.
+export function omissions(css, selection) {
+  const blocks = [...css.matchAll(/^    (?:&|:where\()[^{}]*\{[^]*?^    \}/gm)].map(match => match[0]);
+  assert.equal(blocks.length, Object.keys(targets).length, "Update the reset rule inventory");
+  const rules = {};
+  for (const [id, prefix] of Object.entries(targets)) {
+    const [selector, property] = Array.isArray(prefix) ? prefix : [prefix];
+    const hits = blocks.filter(block => {
+      const normalized = block.trim().replace(/^:where\(\s*/, "").replace(/\s+/g, " ");
+      return normalized.startsWith(selector) && (!property || normalized.includes("{ " + property + ":"));
+    });
+    assert.equal(hits.length, 1, "Check the omission for " + id);
+    rules[id] = hits[0];
+  }
+  assert.equal(new Set(Object.values(rules)).size, blocks.length);
+  const omit = ids => ids.reduce((sheet, id) => {
+    assert.ok(rules[id], "Unknown block " + id);
+    return sheet.replace(rules[id], "");
+  }, css);
+  const replace = (pattern, replacement) => {
+    const variant = css.replace(pattern, replacement);
+    assert.notEqual(variant, css, "Check the control for " + pattern);
+    return variant;
+  };
+  const singles = { Host: replace(/^  :host \{[^{}]*\}/m, "") };
+  for (const id of Object.keys(rules)) singles[id] = omit([id]);
+  const combined = Object.fromEntries(Object.entries(groups).map(([id, ids]) => [id, omit(ids)]));
+  const ancestors = /,\s*:is\(\[is\], \[data-reset-skip\]\) \*/;
+  const guards = {
+    Ancestors: replace(ancestors, ""),
+    IsAncestor: replace(ancestors, ", [data-reset-skip] *"),
+    SkipAncestor: replace(ancestors, ", [is] *"),
+    NativeList: replace(/^  :where\([^{}]*?\)(?=:not\(:where\()/m, "  *"),
+    Pseudos: replace("&, &::before, &::after", "&"),
+    BoxesOrAncestors: singles.Boxes.replace(ancestors, ""),
+  };
+  const options = { ...singles, ...combined, ...guards };
+  const sets = { rules: Object.keys(singles), groups: Object.keys(combined), guards: Object.keys(guards) };
+  const variants = { identical: css };
+  for (const id of selection.split(",").flatMap(key => Object.hasOwn(sets, key) ? sets[key] : [key])) {
+    if (!Object.hasOwn(options, id)) throw Error("Unknown omission " + id);
+    variants["no" + id] = options[id];
+  }
+  return variants;
+}

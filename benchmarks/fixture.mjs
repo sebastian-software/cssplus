@@ -42,10 +42,18 @@ export function prepare({ styles, shape }) {
     target.textContent = css;
     const values = [...probe.querySelectorAll("p")].map(el => getComputedStyle(el).marginTop);
     if (!target.sheet.cssRules.length && css) throw Error("No rules for " + id);
-    if (["current", "baseline", "scoped", "simple", "tags", "legacy"].includes(id)) {
+    if (["current", "identical", "baseline", "scoped", "simple", "tags", "legacy"].includes(id)) {
       const light = ["tags", "legacy"].includes(id) ? "16px" : "0px";
       const skipped = ["tags", "simple"].includes(id) ? "0px" : "16px";
       const expected = ["0px", light, light, skipped, skipped];
+      if (String(values) !== String(expected)) throw Error(id + " failed its boundary check: " + values);
+    }
+    if (Object.hasOwn(styles, "identical") && id.startsWith("no")) {
+      const plain = ["noSpacing", "noMargins"].includes(id) ? "16px" : "0px";
+      const both = ["noAncestors", "noBoxesOrAncestors"].includes(id);
+      const skip = both || id === "noSkipAncestor" ? "0px" : "16px";
+      const builtIn = both || id === "noIsAncestor" ? "0px" : "16px";
+      const expected = [plain, plain, plain, skip, builtIn];
       if (String(values) !== String(expected)) throw Error(id + " failed its boundary check: " + values);
     }
     checks[id] = values;

@@ -14,6 +14,7 @@ reset.js
 /diagnosis.html
 /benchmarks/results/*.html
 /benchmarks/results/*.csv
+!/benchmarks/results/omissions.csv
 /inventory.html
 /inventory.json
 /forms.json

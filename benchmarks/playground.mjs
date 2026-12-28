@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join, resolve, sep } from "node:path";
 import { chromium, firefox, webkit } from "@playwright/test";
+import { omissions } from "./omissions.mjs";
 
 // Keep selector tracing separate from wall-clock measurements. See ADR-0018.
 const trace = process.argv.includes("--trace");
@@ -19,6 +20,7 @@ const current = await readFile(new URL("../reset.css", import.meta.url), "utf8")
 const sheets = {};
 if (process.env.BASELINE) sheets.baseline = await readFile(process.env.BASELINE, "utf8");
 sheets.current = current;
+if (process.env.OMIT) Object.assign(sheets, omissions(current, process.env.OMIT));
 if (process.argv.includes("--boxes")) {
   const block = /&, &::before, &::after \{\s*box-sizing: border-box;\s*\}/;
   assert.match(current, block, "Update the box controls for reset.css");
@@ -106,7 +108,7 @@ async function measure(browser) {
   assert.equal(shape.padding, "8px 12px");
   assert.ok(shape.value);
   for (const round of rounds) {
-    for (const id of ["current", "baseline", "directBox"]) {
+    for (const id of ["current", "identical", "baseline", "directBox"]) {
       if (round[id]) assert.deepEqual(round[id].shape, shape, id + " changed the reference field or geometry");
     }
   }

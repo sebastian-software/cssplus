@@ -3,6 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { cpus } from "node:os";
 import { basename } from "node:path";
 import { prepare } from "./fixture.mjs";
+import { omissions } from "./omissions.mjs";
 import { styles } from "./variants.mjs";
 
 const engines = { chromium, firefox, webkit };
@@ -15,12 +16,15 @@ const shapes = [
   { id: "catalog", count: 16384, levels: 5 },
 ];
 const diagnose = process.argv.includes("--diagnose");
-const css = await styles(process.env.REFERENCES, diagnose);
+const omit = process.env.OMIT;
+if (omit && diagnose) throw Error("Run OMIT and --diagnose separately");
+const controls = await styles(omit ? undefined : process.env.REFERENCES, diagnose);
+const css = omit ? { current: controls.current, ...omissions(controls.current, omit) } : controls;
 if (process.env.BASELINE && !diagnose) css.baseline = await readFile(process.env.BASELINE, "utf8");
 const runs = Number(process.env.RUNS ?? 7);
 const warmup = Number(process.env.WARMUP ?? 1);
 const selected = (list, filter) => filter ? list.filter(id => filter.split(",").includes(id)) : list;
-const ids = selected(Object.keys(css), process.env.VARIANTS);
+const ids = omit ? Object.keys(css) : selected(Object.keys(css), process.env.VARIANTS);
 const cases = diagnose ? ["deep"] : selected(shapes.map(s => s.id), process.env.CASES);
 const browsers = selected(Object.keys(engines), process.env.ENGINES);
 if (!ids.length || !cases.length || !browsers.length || !Number.isInteger(runs) || runs < 1 ||
@@ -53,7 +57,7 @@ for (const name of browsers) {
       await page.setContent('<!doctype html><meta charset="utf-8"><body></body>');
       results.checks = await page.evaluate(prepare, { styles: css, shape });
       // Include all six reference stylesheets on the two extremes and the card list.
-      const panel = ["wide", "deep", "catalog"].includes(shape.id) ? ids : ids.filter(id =>
+      const panel = (omit || ["wide", "deep", "catalog"].includes(shape.id)) ? ids : ids.filter(id =>
         ["current", "baseline", "simple", "legacy", "scoped", "native"].includes(id));
       if (!panel.length) { await page.close(); continue; }
       const rounds = results.samples[shape.id] = [];
@@ -62,7 +66,7 @@ for (const name of browsers) {
         for (const id of shuffle(panel)) {
           round[id] = await page.evaluate(key => window.runSample(key), id);
         }
-        if (round.current && ["baseline", "simple", "scoped", "legacy", "tags"].some(key =>
+        if (round.current && ["identical", "baseline", "simple", "scoped", "legacy", "tags"].some(key =>
           !(shape.mixed && key === "legacy") &&
           round[key] && round.current.height !== round[key].height)) {
           throw Error("Control geometry diverged");
