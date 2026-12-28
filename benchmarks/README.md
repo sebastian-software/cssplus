@@ -17,7 +17,7 @@ npm run benchmark -- --diagnose
 npm run benchmark:report -- diagnosis.json
 ```
 
-The diagnostic run isolates the two ancestor clauses on the deep tree. The controls that remove one or both clauses break some boundary guarantees. They are only for measurement.
+The diagnostic run compares the current attribute check with the old tag-name check, the previous combined policy and a control without ancestor checks on the deep tree. The controls are for measurement only.
 
 For a short local check, `ENGINES=chromium CASES=wide,deep RUNS=3 npm run benchmark` selects a subset. Defaults are one discarded warm-up and seven measured rounds per combination. Set `OUTPUT` for a different JSON destination. Pass the same path to the report command after `--`.
 
@@ -32,7 +32,7 @@ For a short local check, `ENGINES=chromium CASES=wide,deep RUNS=3 npm run benchm
 | mixed | 8,192 | 128 branches of 32 levels, every fourth branch starts with a shadow host | Built-ins |
 | catalog | 16,384 | 1,024 articles with headings, links, lists and footers | All |
 
-Element counts exclude the common main wrapper, text nodes and the 32 shadow slots in the mixed case. Each chain level contributes a div and a paragraph. The next level is a sibling of the paragraph inside the div. The mixed case substitutes an x-item host with a default slot at the top of selected branches. This holds light-DOM element counts fixed while changing boundaries. The mixed tree and catalog are synthetic layouts.
+Element counts exclude the common main wrapper, text nodes and the 32 shadow slots in the mixed case. Each chain level contributes a div and a paragraph. The next level is a sibling of the paragraph inside the div. The mixed case substitutes an x-item host with a default slot at the top of selected branches. This holds light DOM element counts fixed while introducing slot assignments. The mixed tree and catalog are synthetic layouts.
 
 Each round shuffles the stylesheet order with a deterministic seed. Each sample starts from a fresh clone. CSS installation, CSS parsing, tree construction, collecting patch targets and teardown are outside the timed regions. Samples execute three operations in a fixed order.
 
@@ -44,19 +44,40 @@ Each metric measures elapsed time using `performance.now()` around synchronous o
 
 ## Controls and interpretation
 
-- **current** is [reset.css](../reset.css).
-- **simple** removes both ancestor checks but retains the direct attribute exclusions, layer, target elements and declarations. The runner checks matching total heights against the current reset on plain trees and cards. Mixed trees differ in geometry due to the missing component protection.
-- **scoped** places the boundaries in a document-only `@scope (:root) to (...)` rule. This is an experiment for these fixtures. It does not support isolated shadow roots.
+- **current** is [reset.css](../reset.css). The document resets slotted paragraphs and excludes subtrees marked with `is` or `data-reset-skip`.
+- **simple** retains only the two direct attribute exclusions. Descendants lose the opt-out. The layer, target elements and declarations are unchanged.
+- **legacy** uses the alpha.13 ancestor and slot exclusions with the current declarations. It protects all light DOM below unknown tags. Only this variant changes the geometry of the mixed tree among the matched controls. Compare the plain trees or article list for equal geometry.
+- **scoped** places the two attribute exclusions in a document-only `@scope (:root) to (...)` rule. This experiment does not support isolated shadow roots.
 - **native** includes the common application rule and no reset.
-- **tags** and **attrs** keep only the corresponding ancestor clause. A computed-style probe verifies each expected behavior before timing.
+- **tags** in diagnostic mode keeps only the old ancestor name check alongside the current direct exclusions.
+
+Before timing, a computed-style probe checks ordinary paragraphs, default and named light DOM children and both kinds of excluded subtree. The runner verifies matching heights for controls that should produce the same layout.
 
 The six reference files have different typography, list and spacing behavior. Their measured heights may differ. The Tailwind source is raw Preflight without theme compilation. The two Effective references use only their reset entry points. Use the matched controls for attributing overhead to selectors. Use the external files for context.
 
-Ratios in the report divide the median of the current CSS by the median of the control for the same operation, engine and tree. Quartiles use linear interpolation over sorted samples. Seven measurements reveal large differences here but provide weak evidence for small differences. Check the spread and rerun before a release.
+Ratios in the report divide the median of the current CSS by the median of the legacy control for the same operation, engine and tree. Reports without that variant use the simple control. Quartiles use linear interpolation over sorted samples. Seven measurements reveal large differences here but provide weak evidence for small differences. Check the spread and rerun before a release.
 
 ## Recorded measurements
 
-The [results summary](results/README.md) covers the original alpha at commit `68c0f74`. The [main measurements](results/benchmark.json) combine the chain and mixed cases from one run and the article list from a separate run. Both used the same reference files and browser versions. [Diagnostic measurements](results/diagnosis.json) were collected separately. They repeat the full reset and simple control so that estimates within this run have their own baseline.
+### Light DOM in alpha.14
+
+On 2026-12-28 we compared the reset against alpha.13 (`79c7bc6`) in the html+ playground. The new policy keeps only the two attribute exclusions. We loaded each sheet before the app styles, including html+ native styles, at 1280 × 900 with reduced motion. The document contained 663 elements, or 1,146–1,157 including open shadow roots. The reference editor kept its 1px border, 8px by 12px padding and submitted value. Page dimensions were unchanged across variants within each engine.
+
+Each cell is the median time per theme change in milliseconds. One warm-up round preceded nine measured rounds with rotating stylesheet order. Each sample averaged six synchronous changes between the base and dark themes with a forced layout read. The measurement includes application JavaScript and excludes paint. Preflight ran in its own layer.
+
+| Engine on Linux | App alone | Alpha.13 | Alpha.14 | Preflight |
+| --- | ---: | ---: | ---: | ---: |
+| Chromium 156.0.8078.79 | 8.67 | 41.42 | 25.88 | 9.57 |
+| Firefox 153.0 | 5.33 | 5.67 | 5.50 | 5.50 |
+| WebKit 26.5 | 19.50 | 32.83 | 29.33 | 25.00 |
+
+Chromium showed the clearest reduction. The Firefox quartile ranges overlapped. Chromium and WebKit still spent more time on this interaction with CSS Plus than with Preflight. These are measurements of one application in a shared environment. They cannot establish a general cost per page.
+
+The separate 8,192-element, 128-level stress test also showed lower median restyle times with the new selector in all three engines. Some synthetic rounds overlapped with other tests. Rerun on idle hardware for performance budgets. The playground comparison ran separately.
+
+### First alpha
+
+The historical `current` variant used both ancestor checks. The `attrs` diagnostic control retained the slot exclusion at that time. The [results summary](results/README.md) covers the original alpha at commit `68c0f74`. The [main measurements](results/benchmark.json) combine the chain and mixed cases from one run and the article list from a separate run. Both used the same reference files and browser versions. [Diagnostic measurements](results/diagnosis.json) were collected separately. They repeat the full reset and simple control so that estimates within this run have their own baseline.
 
 ```sh
 npm run benchmark:report -- benchmarks/results/benchmark.json

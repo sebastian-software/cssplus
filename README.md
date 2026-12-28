@@ -13,7 +13,7 @@ The source is public. This alpha of `@plus/css` is available as a local tarball 
 To build the tarball from source, run `npm ci` and `npm pack` in the cssplus checkout with Node.js 24. Install the resulting file in your application, adjusting the path as needed.
 
 ```sh
-npm install ../cssplus/plus-css-0.1.0-alpha.13.tgz
+npm install ../cssplus/plus-css-0.1.0-alpha.14.tgz
 ```
 
 ## Document
@@ -52,7 +52,7 @@ If you manage cascade layers, declare their order before loading the reset. In a
 - The page chooses its [color scheme](docs/element-defaults.md#color-scheme-opt-in). Loading the reset leaves HTML metadata and local theme choices intact.
 - The reset leaves animations, transitions and scrolling alone. Enable optional motion [inside the component that owns it](docs/integrations.md#reduced-motion).
 - Headings, emphasis, code and controls inherit typography. The reset leaves links underlined and preserves native appearance. It clears borders on controls, horizontal rules, frames and overlays by default. **Supply your own visible control boundaries, separators and typographic hierarchy before shipping.** Native widgets can still draw their own chrome.
-- The document reset skips custom tags and their light DOM. Inside an opted-in shadow root, the only host declaration is the line height. Assigned content can inherit it through the slot. See [component typography](docs/integrations.md#component-typography).
+- The document reset skips custom tags and applies to their native light DOM children, including named and default slot content. Inside an opted-in shadow root, the only host declaration is the line height. Assigned content can inherit it through the slot. See [component typography](docs/integrations.md#component-typography).
 
 See the [element guide](docs/element-defaults.md) for overrides and the [living architecture decisions](docs/adr/README.md) for the reasoning behind each group of rules. The [form comparison](docs/form-controls.md) records the measurements behind [ADR-0008](docs/adr/0008-forms.md).
 
@@ -105,18 +105,22 @@ class NoteCard extends HTMLElement {
 customElements.define("note-card", NoteCard);
 ```
 
-The internal heading loses its default margin. A paragraph supplied through the slot keeps its own margins and can inherit the host's line height. If the component owns a slot's spacing, it can declare a [targeted rule](docs/integrations.md#content-supplied-by-the-caller).
+The internal heading loses its default margin. The paragraph supplied through a slot follows the document's reset. Adopting the sheet only in the shadow root leaves the paragraph's margin alone. See [caller-supplied content](docs/integrations.md#content-supplied-by-the-caller).
 
 ## Boundaries
 
-The reset selects known HTML elements and checks that all ancestors in the same tree belong to a list of supported HTML containers. An unknown ancestor stops the reset even before a custom element upgrades. No registry lookup, script, prefix convention or per-component attribute is needed for tags like `hplus-field`.
+**Changed in alpha.14.** A native element receives the same reset before and after it moves under a custom tag, even with a `slot` attribute or before the component upgrades. Custom tags themselves stay outside the element list. Each shadow root chooses its own styles. Inheritance through a slot and explicit application styles can still change the result.
 
-There are tradeoffs.
+Normal document declarations take precedence over normal `::slotted()` rules. When a component styles native children, load its light DOM rules after the reset in the same tree. For [html+ fields](docs/integrations.md#html), use both imports.
 
-- Unknown tags, including future HTML containers, are conservative boundaries. Their light DOM keeps its defaults. The list needs review as HTML evolves.
-- A plain `div` with a shadow root looks like any other `div` to document CSS. Use `data-reset-skip` on the host or a surrounding container in that case, or for an ordinary HTML widget. The attribute only affects this reset within the same tree.
-- The type reset follows the parent font. Inherited values, custom properties and available space can still cross component boundaries. Other application styles remain effective.
-- The project targets modern engines with cascade layers, complex selectors and CSS nesting. See [the browser notes](docs/browser-tests.md) for tested versions and remaining coverage.
+```js
+import "@plus/css/reset.css";
+import "@plus/html/native.css";
+```
+
+To keep a widget's own defaults, mark the smallest affected subtree with `data-reset-skip`. For example, `<my-editor data-reset-skip><textarea></textarea></my-editor>` leaves the editor's light DOM alone. Customized built-ins marked with `is` and their descendants also stay outside the reset. Both exceptions apply in the current tree only. They leave inheritance and other stylesheets intact.
+
+See [ADR-0002](docs/adr/0002-component-boundaries.md) for the decision and the [browser notes](docs/browser-tests.md) for tested versions and remaining coverage.
 
 ## Development
 
@@ -142,7 +146,7 @@ To select an existing compatible executable, set `CHROMIUM_PATH`, `FIREFOX_PATH`
 
 ## Performance
 
-The recorded results are for the earlier layout-only alpha. This experiment retains its Web Component boundary. The [DOM benchmark](benchmarks/README.md) compares the CSS against six pinned reset files and isolates ancestor checks with matched controls. The benchmark runs separately from functional tests. It does not change the distributed CSS.
+The [DOM benchmark](benchmarks/README.md) compares the CSS with the previous automatic boundary, a control without ancestor checks and six pinned reset files. Historical measurements cover the earlier layout-only alpha. The benchmark runs separately from functional tests. It does not change the distributed CSS.
 
 ## License
 

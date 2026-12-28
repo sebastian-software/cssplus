@@ -48,7 +48,7 @@ for (const name of browsers) {
       results.checks = await page.evaluate(prepare, { styles: css, shape });
       // Include all six reference stylesheets on the two extremes and the card list.
       const panel = ["wide", "deep", "catalog"].includes(shape.id) ? ids : ids.filter(id =>
-        ["current", "simple", "scoped", "native"].includes(id));
+        ["current", "simple", "legacy", "scoped", "native"].includes(id));
       if (!panel.length) { await page.close(); continue; }
       const rounds = results.samples[shape.id] = [];
       for (let r = -warmup; r < runs; ++r) {
@@ -56,7 +56,8 @@ for (const name of browsers) {
         for (const id of shuffle(panel)) {
           round[id] = await page.evaluate(key => window.runSample(key), id);
         }
-        if (!shape.mixed && round.current && ["simple", "scoped", "tags", "attrs"].some(key =>
+        if (round.current && ["simple", "scoped", "legacy", "tags"].some(key =>
+          !(shape.mixed && key === "legacy") &&
           round[key] && round.current.height !== round[key].height)) {
           throw Error("Control geometry diverged");
         }

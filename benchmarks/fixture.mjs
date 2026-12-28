@@ -34,16 +34,18 @@ export function prepare({ styles, shape }) {
   const main = template.cloneNode(true);
   if (main.querySelectorAll("*").length !== count) throw Error("Unexpected tree size");
   const probe = document.createElement("aside");
-  probe.innerHTML = "<p>A</p><x-card><p>B</p></x-card><div data-reset-skip><p>C</p></div>";
+  probe.innerHTML = `<p>A</p><x-card><p>B</p><p slot="name">C</p></x-card>
+    <div data-reset-skip><p>D</p></div><section is="x-panel"><p>E</p></section>`;
   document.body.append(probe);
   const checks = {};
   for (const [id, css] of Object.entries(styles)) {
     target.textContent = css;
     const values = [...probe.querySelectorAll("p")].map(el => getComputedStyle(el).marginTop);
     if (!target.sheet.cssRules.length && css) throw Error("No rules for " + id);
-    if (["current", "scoped", "simple", "tags", "attrs"].includes(id)) {
-      const expected = ["0px", ["attrs", "simple"].includes(id) ? "0px" : "16px",
-        ["tags", "simple"].includes(id) ? "0px" : "16px"];
+    if (["current", "scoped", "simple", "tags", "legacy"].includes(id)) {
+      const light = ["tags", "legacy"].includes(id) ? "16px" : "0px";
+      const skipped = ["tags", "simple"].includes(id) ? "0px" : "16px";
+      const expected = ["0px", light, light, skipped, skipped];
       if (String(values) !== String(expected)) throw Error(id + " failed its boundary check: " + values);
     }
     checks[id] = values;

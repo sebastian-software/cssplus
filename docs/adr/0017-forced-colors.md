@@ -28,10 +28,11 @@ We also tried framing buttons. With unit line height and no padding, the label i
 
 ## Verification
 
-The [browser tests](../../tests/forced-colors.spec.mjs) check the allowlist, type and preference changes, disabled fieldsets, overrides, and shadow adoption. A pixel sample verifies the unfocused edge and its separation from the keyboard ring. The [html+ integration](../../tests/htmlplus.spec.mjs) compares a projected field before and after the document reset loads.
+The [browser tests](../../tests/forced-colors.spec.mjs) check the allowlist, type and preference changes, disabled fieldsets, overrides, and shadow adoption. A pixel sample verifies the unfocused edge and its separation from the keyboard ring. The [html+ integration](../../tests/htmlplus.spec.mjs) checks the disabled field with the reset followed by the html+ native stylesheet.
 
 WebKit matched the media query but retained a test color and shadow that Chromium and Firefox replaced or removed. Check [real Windows contrast themes](../browser-tests.md#forced-colors) before release. See [WCAG 2.2 on identifying controls](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) when reviewing application styles.
 
 ## Changes
 
 - 2026-12-28 — Adopted system borders for native editors in forced colors. Deferred actions and file selection after testing compact labels.
+- 2026-12-28 — Verified projected editors with the document reset and html+ native styles together.

@@ -1,6 +1,6 @@
 # ADR-0014 · Share the public CSS token namespace with html+
 
-**accepted** · Created 2026-12-27 · Updated 2026-12-27 · [Living decisions](README.md)
+**accepted** · Created 2026-12-27 · Updated 2026-12-28 · [Living decisions](README.md)
 
 ## Decision
 
@@ -16,14 +16,15 @@ The role stays separate from a palette. A primary fill that works under white te
 
 ## Boundaries and migration
 
-Custom properties can inherit across component boundaries. The [selector guard](0002-component-boundaries.md) still prevents direct styling of custom tags and their projected fields. A component can supply its own value on the host. A subtree can set `--plus-ring: initial` to discard the inherited custom property and use each consumer's fallback.
+Custom properties can inherit across component boundaries. The [element list](0002-component-boundaries.md) skips custom tags. Native projected fields receive the document ring unless a later field layer or an explicit opt-out takes precedence. A component can supply its own value on the host. A subtree can set `--plus-ring: initial` to discard the inherited custom property and use each consumer's fallback.
 
 The [html+ styling decision](https://github.com/sebastian-software/htmlplus/blob/db864ad366b15ce4c1cbc4feafb5bf1d92338d32/docs/adr/0002-css-styling-contract.md) replaces the old public `--hp-` prefix. Update copied themes and JavaScript property access as well as CSS declarations. The reset never reads legacy or private component properties.
 
 ## Verification
 
-The [focus tests](../../tests/focus.spec.mjs) check defaults, palette independence, local values, removal of inheritance, opted-in shadow content and a component-owned slot. The [integration tests](../../tests/htmlplus.spec.mjs) change one form token while tabbing between a plain input and an html+ field. They check a host override and recover both independent defaults. See the [integration guide](../integrations.md#html) for the pinned checkout.
+The [focus tests](../../tests/focus.spec.mjs) check defaults, palette independence, local values, removal of inheritance, opted-in shadow content and a slotted button with and without a host opt-out. The [integration tests](../../tests/htmlplus.spec.mjs) change one form token while tabbing between a plain input and an html+ field. With html+ native styles after the reset, they check a host override and recover both independent defaults. See the [integration guide](../integrations.md#html) for the pinned checkout.
 
 ## Changes
 
 - 2026-12-27 — Adopted the shared prefix and made the visible focus color the first shared role.
+- 2026-12-28 — Clarified the document ring and html+ field override for assigned controls.

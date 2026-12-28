@@ -1,6 +1,6 @@
 # Using the reset in component libraries
 
-[ADR-0002](adr/0002-component-boundaries.md) explains why each root opts in independently and how the reset protects caller-supplied content.
+[ADR-0002](adr/0002-component-boundaries.md) explains why each root opts in independently and which sheet applies to caller-supplied content.
 
 ## Component typography
 
@@ -69,6 +69,16 @@ The [Naos tests](../tests/naos.spec.mjs) use the actual 2.0.1 compiler and runti
 
 ## html+
 
+When upgrading from alpha.13, include the html+ native stylesheet in the same tree as the field. Component registration alone leaves normal `::slotted()` defaults vulnerable to document rules. Import the reset before the native stylesheet. If you declare cascade layers up front, use `@layer cssplus.reset, hp-native, app;`.
+
+```js
+import "@plus/css/reset.css";
+import "@plus/html/native.css";
+import "@plus/html/field";
+```
+
+This preserves the base appearance of wrapped inputs, textareas and selects. Plain editors outside `hplus-field` still use the reset. Applications can override either layer with unlayered CSS. If you cannot add document styles, opt out only the component-owned field with `<hplus-field data-reset-skip><input></hplus-field>`.
+
 The two packages share the [`--plus-` namespace](adr/0014-shared-tokens.md). A form can set `--plus-ring` once for native and slotted editors. The html+ host can override the role for its own input. No reset import inside the shadow root is required to inherit a custom property.
 
 ```html
@@ -100,7 +110,7 @@ When upgrading an older html+ theme, replace `--hp-` with `--plus-` in custom pr
 
 ### Component styles
 
-The [shared styles](https://github.com/sebastian-software/htmlplus/blob/c6d601d8cac2d96cfa47a7d4d01617e185312c1b/src/styles.ts) already handle host typography, universal box sizing and forced colors. Keep these declarations. This experimental reset changes typography and clears native borders by default. In [forced colors](adr/0017-forced-colors.md), it gives selected editors a system border inside roots that adopt it. The document reset skips editors projected into html+ fields. It also sets border-box on generated boxes. Keep existing component-specific dimensions and boundaries in unlayered CSS.
+The [shared styles](https://github.com/sebastian-software/htmlplus/blob/c6d601d8cac2d96cfa47a7d4d01617e185312c1b/src/styles.ts) already handle host typography, universal box sizing and forced colors. Keep these declarations. This experimental reset changes typography and clears native borders by default. In [forced colors](adr/0017-forced-colors.md), it gives selected editors a system border inside roots that adopt it. The rule also reaches editors inside html+ fields. The later `hp-native` layer supplies the field’s own disabled and forced-color rules. Keep existing component-specific dimensions and boundaries in unlayered CSS.
 
 For a new component with internal layout, add the reset ahead of its own CSS in the source component.
 
@@ -117,7 +127,7 @@ The [field](https://github.com/sebastian-software/htmlplus/blob/c6d601d8cac2d96c
 
 ### Integration tests
 
-To run the [compatibility tests](../tests/htmlplus.spec.mjs) from the project root, provide the html+ source checkout. The tests bundle the registration entry points and their checked-in generated runtime. They do not need an npm installation inside html+.
+To run the [compatibility tests](../tests/htmlplus.spec.mjs) from the project root, provide the html+ source checkout. The tests bundle the registration entry points, their checked-in generated runtime and the native stylesheet source. They do not need an npm installation inside html+.
 
 ```sh
 git clone https://github.com/sebastian-software/htmlplus.git .fixtures/htmlplus
@@ -127,18 +137,18 @@ HTMLPLUS_DIR=.fixtures/htmlplus npm test
 
 The [switch integration](../tests/htmlplus.spec.mjs) exercises both motion preferences with the reset installed in the document and inside the switch. It checks the thumb, keyboard focus and the submitted value.
 
-The test compares the controls before adding CSS, after loading document CSS and after adding a separate reset sheet inside both roots. In a form with its own line height, the document import leaves both controls untouched. After adoption, the field and its input keep the 23px value from `--plus-line-height`. The atom's root span switches to border-box and its line height changes from 32px to 16px. An explicit `:host { line-height: inherit; }` restores 32px. The test checks its dimensions, the slotted control styles, focus delegation and native form data. Neither upstream library is modified.
+The editor test checks the reset alone, a host with `data-reset-skip`, then the native styles and an ordinary application override. The field and atom test also adopts a separate reset inside both shadow roots. The field and its input keep the 23px value from `--plus-line-height`. The atom's assigned SVG receives document box sizing. Its internal root span switches to border-box on adoption and its line height changes from 32px to 16px. An explicit `:host { line-height: inherit; }` restores 32px. The test checks dimensions, focus delegation and native form data.
 
 ## Content supplied by the caller
 
-A component's own `h2` and a caller's `<p slot="body">` live in different trees. The shared reset only handles the former. To control the latter, the component can deliberately set a default for direct assignments to one slot.
+A component's own `h2` and a caller's `<p slot="body">` live in different trees. The heading follows the shadow sheet. The assigned paragraph, its descendants and any default slot content follow the sheet in the tree where the caller supplied them. Moving to a named slot or upgrading the host makes no difference to selector matching.
+
+To set custom spacing on a particular assignment, load a targeted rule in the caller's tree.
 
 ```css
-@layer cssplus.reset {
-  slot[name="body"]::slotted(:where(p, h2, blockquote)) {
-    margin: 0;
-  }
+:where(x-post > p[slot="body"]) {
+  margin-block-end: 1rem;
 }
 ```
 
-The [slot test](../tests/components.spec.mjs) verifies that an unassigned descendant paragraph inside a projected section and the default slot retain their margins. A normal document rule can override this default. To style a whole supplied article, define a light-DOM stylesheet owned by the application or render the relevant elements inside the component.
+When the document has no reset, a [shadow rule](../tests/components.spec.mjs) such as `slot[name="body"]::slotted(p)` can supply defaults for directly assigned paragraphs. It cannot reach a paragraph nested in an assigned section. Competing normal document rules win even at zero specificity in a layer. For an independent widget that needs its original defaults, `data-reset-skip` excludes the marked node and descendants in that tree. Its shadow root can still adopt a reset.

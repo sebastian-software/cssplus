@@ -79,7 +79,7 @@ test("application overrides win and revert restores the native ring", async ({ p
   expect(await outline(button)).toEqual(native);
 });
 
-test("a shadow root opts in independently and owns the focus of projected content", async ({ page }) => {
+test("the document styles projected focus independently of shadow adoption", async ({ page }) => {
   await render(page, `<section data-reset-skip><button>Skip</button></section>
     <x-card style="--plus-ring: #126abc"><button>Slot</button></x-card>`, false);
   const host = page.locator("x-card");
@@ -94,7 +94,7 @@ test("a shadow root opts in independently and owns the focus of projected conten
   await page.addStyleTag({ content: css });
   expect(await outline(skipped)).toEqual(native);
   await page.keyboard.press("Tab");
-  expect(await outline(page.getByText("Slot"))).toEqual(["dotted", "4px", "1px"]);
+  expect(await outline(page.getByText("Slot"))).toEqual(ring);
   await page.keyboard.press("Tab");
   const inside = page.getByText("Inside");
   await expect(inside).toBeFocused();
@@ -107,6 +107,9 @@ test("a shadow root opts in independently and owns the focus of projected conten
   expect(await outline(inside)).toEqual(ring);
   await expect(inside).toHaveCSS("outline-color", "rgb(18, 106, 188)");
   await page.keyboard.press("Shift+Tab");
+  expect(await outline(page.getByText("Slot"))).toEqual(ring);
+  await expect(page.getByText("Slot")).toHaveCSS("outline-color", "rgb(18, 106, 188)");
+  await host.evaluate(el => el.setAttribute("data-reset-skip", ""));
   expect(await outline(page.getByText("Slot"))).toEqual(["dotted", "4px", "1px"]);
   await expect(page.getByText("Slot")).toHaveCSS("outline-color", "rgb(255, 0, 0)");
 });
