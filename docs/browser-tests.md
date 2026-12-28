@@ -12,6 +12,8 @@ The 0.1.0-alpha.16 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and th
 
 The [inventory tests](../tests/inventory.spec.mjs) measure colored pixels on both sides of a styled checkbox, a slot in an adopting root and fallback content. They also check loaded images, a custom host, both explicit opt-outs and an unmarked control. The [full paint inventory](../benchmarks/results/pseudos.md) runs separately across 159 cases and five style configurations, with and without CSS Plus.
 
+The [document tests](../tests/document.spec.mjs) exercise separate overrides on the element and its decorations, and exempt elements with declarations in earlier layers and in the same layer. The [originating element comparison](../benchmarks/results/transfer.md) repeats these checks with live opt-outs, moves between subtrees and shadow roots that adopt the sheet independently.
+
 ## Native element list
 
 Alpha.16 matched alpha.15 for all 152 inventory samples across 113 HTML element names in each engine. A separate Vite 8.4.6 build also matched the source for every recorded property and passed the four focused cases below in each engine. All six html+ integration tests per engine also passed with [abbd1c4](https://github.com/sebastian-software/htmlplus/tree/abbd1c4435ef66a448845e472d6a4ef403dd360b). These comparisons cover the [inventory](../inventory/measure.mjs) and complement the [performance measurements](../benchmarks/results/native-list.md).

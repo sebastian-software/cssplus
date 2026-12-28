@@ -1,10 +1,27 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { omissions, unpainted } from "./omissions.mjs";
+import { omissions, transferVariants, unpainted } from "./omissions.mjs";
 import { names } from "../inventory/pseudos.mjs";
 
 const css = await readFile(new URL("../reset.css", import.meta.url), "utf8");
+
+test("the transfer controls leave both filters on elements and remove them from pseudo-elements", () => {
+  const sheets = { ...omissions(css, "transfer"), ...omissions(css, "origin") };
+  assert.equal(sheets.pseudoRule.replace("revert-rule", "revert-layer"), sheets.pseudoMarker);
+  assert.equal(sheets.identical, css);
+  assert.doesNotMatch(sheets.noPseudos, /::before|::after/);
+  for (const id of transferVariants) {
+    const sheet = sheets[id];
+    assert.doesNotMatch(sheet, /&::before|&::after/);
+    assert.equal(sheet.match(/::before|::after/g).length, 2);
+    assert.match(sheet, /^  ::before, ::after \{ [^{}]*box-sizing:/m);
+    const keys = sheet.match(/--_plus-[\w-]+: border-box;/g) ?? [];
+    assert.equal(keys.length, Number(["pseudoMarker", "pseudoRegistered", "pseudoRule"].includes(id)));
+    const element = sheet.slice(sheet.indexOf("  :not(:where(")).replace(/\n      --_plus-[\w-]+: border-box;/, "");
+    assert.equal(element, sheets.noPseudos.slice(sheets.noPseudos.indexOf("  :not(:where(")));
+  }
+});
 
 test("the pseudo experiment changes only the two generated box selectors", () => {
   const { identical, pseudoExclude, pseudoNested, pseudoAll, pseudoAllow, noPseudos } = omissions(css, "pseudos");

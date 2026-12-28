@@ -18,6 +18,8 @@ Set the property directly on the native element list and repeat it for nested `&
 
 Keep the same element names for generated boxes. The [generated content specification](https://www.w3.org/TR/css-pseudo-4/#generated-content) suppresses these boxes on replaced elements. An element's name alone cannot tell us whether the browser is showing replaced content. In the [paint inventory](../../benchmarks/results/pseudos.md), a loaded image had no markers, a broken image could paint both and a canvas could paint both with scripting disabled. A shorter list would need to track fallback states, author styling and browser changes.
 
+An author can size a native element as `content-box` while keeping its decorations at `border-box`. Conversely, an exempt host sized as `border-box` can have a `content-box` decoration. A universal `box-sizing: inherit` on both pseudo-elements breaks both cases. The [transfer experiment](../../benchmarks/results/transfer.md) preserved this independence with a custom property and `revert-rule`. Keep the direct rule for now given the engine differences in [ADR-0018](0018-selector-order.md).
+
 Browsers give fieldsets a minimum inline size of `min-content`. In a 180px form, an input with `size="40"` and `max-inline-size: 100%` caused the fieldset to reach 392px in Chromium, 436px in Firefox and 406px in WebKit. Clearing that minimum let both boxes fit the column. A fixed-size child can still overflow. The [layout tests](../../tests/layout.spec.mjs) exercise inputs and selects under this constraint and check the logical axis in vertical writing.
 
 ## Consequences
@@ -36,3 +38,4 @@ Applications must supply visible boundaries and separators. Setting only a borde
 - 2026-12-28 — Retained the shared rule after measuring the alternatives and checking both pseudo-elements on excluded subtrees.
 - 2026-12-28 — Moved element sizing onto the new native block in alpha.16. Generated boxes still receive their own declaration.
 - 2026-12-28 — Retained the same 115 targets after measuring visible generated boxes and narrower selectors.
+- 2026-12-28 — Tested origin overrides, individually sized decorations and earlier declarations on exempt elements. Kept independent sizing.

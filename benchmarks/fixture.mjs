@@ -8,6 +8,14 @@ export function prepare({ styles, shape }) {
     x-item { display: block }
     .tone * { outline-color: rgb(10 20 30) }
   `;
+  if (shape.id === "decorated") {
+    app.textContent += `
+      main p::before, main p::after {
+        content: ""; display: inline-block; width: 12px; height: 8px; padding-inline: 2px;
+        background: currentColor;
+      }
+    `;
+  }
   const template = document.createElement("main");
   if (shape.id === "catalog") {
     // Two plain paragraphs per card keep the patch cost comparable.
@@ -31,6 +39,10 @@ export function prepare({ styles, shape }) {
     for (let d = 0; d < levels; ++d) {
       const tag = mixed && !d && b % 4 === 0 ? "x-item" : "div";
       const container = document.createElement(tag);
+      if (shape.exclusions && !d) {
+        if (b % 4 === 1) container.setAttribute("data-reset-skip", "");
+        if (b % 4 === 2) container.setAttribute("is", "x-panel");
+      }
       const p = document.createElement("p");
       p.textContent = "Sample";
       container.append(p);

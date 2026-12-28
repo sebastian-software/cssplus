@@ -9,6 +9,7 @@ reset.js
 /benchmark.html
 /playground.json
 /selectors.json
+/transfer.json
 /diagnosis.json
 /diagnosis.csv
 /diagnosis.html
@@ -16,6 +17,7 @@ reset.js
 /benchmarks/results/*.csv
 !/benchmarks/results/omissions.csv
 !/benchmarks/results/pseudos.csv
+!/benchmarks/results/transfer.csv
 /inventory.html
 /inventory.json
 /forms.json

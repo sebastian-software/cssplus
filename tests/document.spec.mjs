@@ -204,12 +204,29 @@ test("type follows the parent independently of HTML rank and application overrid
 });
 
 test("elements and generated boxes share the same reset boundary", async ({ page }) => {
-  await render(page, `<style>*::before, *::after { content: "x" }</style>
+  await render(page, `<style>
+    @layer widget { .widget::before { box-sizing: border-box } }
+    @layer cssplus.reset { :where(.shared)::after { box-sizing: border-box } }
+    *::before, *::after { content: "x" }
+    .override::after { box-sizing: content-box }
+  </style>
     <div></div><x-badge><span></span></x-badge>
-    <div is="x-panel"><span></span></div><div data-reset-skip><span></span></div>`);
+    <div is="x-panel"><span></span></div><div data-reset-skip><span></span></div>
+    <div style="box-sizing:content-box"></div><div class="override"></div>
+    <div data-reset-skip style="box-sizing:border-box">
+      <span class="widget"></span><span class="shared"></span>
+    </div>`, false);
+  await page.addStyleTag({ content: css });
   const sizes = await page.locator("div, x-badge, span").evaluateAll(nodes =>
     nodes.map(el => [null, "::before", "::after"].map(pseudo => getComputedStyle(el, pseudo).boxSizing)));
   const reset = Array(3).fill("border-box");
   const native = Array(3).fill("content-box");
-  expect(sizes).toEqual([reset, native, reset, native, native, native, native]);
+  // Sizing the originating element and either decoration are independent.
+  // Excluded boxes must retain earlier declarations even in the same layer.
+  expect(sizes).toEqual([
+    reset, native, reset, native, native, native, native,
+    ["content-box", "border-box", "border-box"], ["border-box", "border-box", "content-box"],
+    ["border-box", "content-box", "content-box"], ["content-box", "border-box", "content-box"],
+    ["content-box", "content-box", "border-box"],
+  ]);
 });

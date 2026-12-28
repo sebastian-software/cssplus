@@ -31,6 +31,8 @@ The [rule omission study](../../benchmarks/results/omissions.md) found that box 
 
 The local filter order is a source convention. Minifiers can rewrite selectors. Recheck both the source and the actual consumer bundle after toolchain changes or engine updates. Revisit this decision if repeated measurements across realistic workloads no longer justify it.
 
+The [originating element experiment](../../benchmarks/results/transfer.md) removed the list and both opt-outs from the pseudo-element selectors entirely. A local custom property with `revert-rule` passed the measured cascade and component checks. Chromium benefited, including in html+. Firefox regressed on the decorated tree and WebKit showed workload-dependent results. The technique also writes a custom property on every element, including excluded hosts, and relies on a newer CSS-wide keyword. Keep the existing selectors in the distributed reset. Recheck decorated and undecorated trees together before adopting any replacement.
+
 ## Verification
 
 The [document tests](../../tests/document.spec.mjs) guard the source order and check element and pseudo-element sizing. The [component tests](../../tests/components.spec.mjs) cover assigned children, host exclusions and opt-in roots. Use the [inventory comparison and benchmarks](../../benchmarks/README.md#comparing-two-versions) when changing selector structure. Keep timings out of pass/fail tests.
@@ -41,3 +43,4 @@ The [document tests](../../tests/document.spec.mjs) guard the source order and c
 - 2026-12-28 — Retained the grouped ancestor check after measuring isolated rules, their interaction and a separate-selector alternative in all three engines.
 - 2026-12-28 — Limited the shared element list to general selectors in alpha.16 and changed the box rule to account for the additional nesting level.
 - 2026-12-28 — Compared nested and direct alternatives for pseudo-elements. Kept the shared rule and added a repeatable paint inventory.
+- 2026-12-28 — Measured five alternatives without repeated filters for generated boxes. Recorded the cascade failures and the cost of actual decorations.

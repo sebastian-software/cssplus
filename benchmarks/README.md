@@ -52,6 +52,25 @@ npm run benchmark:report -- playground.json benchmark.json
 
 `OMIT=pseudos` is a standalone panel. It includes a nested exclusion, a second nested positive list, two direct lists and a control without pseudo-element sizing. See [the results](results/pseudos.md) for the exact comparison and limits of the pixel probes.
 
+## Reusing the element decision
+
+The [transfer experiment](results/transfer.md) uses the same alpha.16 CSS and html+ checkout. Instead of cutting names from the list, these controls remove the element list and both opt-outs from the selectors for generated boxes. The element itself retains both checks.
+
+```sh
+mkdir -p .fixtures/transfer
+out=.fixtures/transfer
+OUTPUT="$out/transfer.json" npm run benchmark:transfer -- --paint --verify
+OMIT=transfer RUNS=23 REFERENCES=.fixtures/resets OUTPUT="$out/playground.json" npm run benchmark:playground
+OMIT=transfer RUNS=11 CASES=wide,deep,decorated OUTPUT="$out/trees.json" npm run benchmark
+OMIT=transfer OUTPUT="$out/trace.json" npm run benchmark:playground -- --trace
+OMIT=origin RUNS=25 OUTPUT="$out/origin.json" npm run benchmark:playground
+OMIT=origin RUNS=11 CASES=wide,deep,undecorated,decorated OUTPUT="$out/pair.json" npm run benchmark
+OMIT=origin OUTPUT="$out/rule-trace.json" npm run benchmark:playground -- --trace
+npm run benchmark:report -- "$out/origin.json" "$out/pair.json" "$out/playground.json" "$out/trees.json"
+```
+
+`npm run benchmark:transfer` compares the computed box model of the originating element and each pseudo-element against alpha.16. It records the baseline and only the differences for each variant. The three counts per row cover a standalone shadow root, the document and a shadow root with the document also opted in. Use `--paint` to compare the three custom property variants with the [pixel probes](#generated-boxes). Add `--verify` to require `revert-rule` support and fail on any difference for that candidate. Run the elapsed-time comparisons separately. Each panel has its own control and shuffled order.
+
 ## Comparing two versions
 
 Use a checkout containing the baseline commit. For the alpha.16 comparison, fetch the references as above and build the [html+ playground](https://github.com/sebastian-software/htmlplus/tree/abbd1c4435ef66a448845e472d6a4ef403dd360b) in a separate checkout at that revision. Run these commands from cssplus.
@@ -85,6 +104,8 @@ The [playground runner](playground.mjs) loads local assets from `HTMLPLUS_DIR/si
 | mixed | 8,192 | 128 branches of 32 levels, every fourth branch starts with a shadow host | Built-ins |
 | catalog | 16,384 | 1,024 articles with headings, links, lists and footers | All |
 | icons | 8,192 | 2,048 articles each containing one inline SVG, br and paragraph | `OMIT=pseudos` |
+| undecorated | 8,192 | 128 branches of 32 levels, split evenly between ordinary, slotted, skipped and customized roots | `OMIT=origin` or `transfer` |
+| decorated | 8,192 | Same tree, with a pair of inline-block decorations on each paragraph | `OMIT=origin` or `transfer` |
 
 Element counts exclude the common main wrapper, text nodes and the 32 shadow slots in the mixed case. Each chain level contributes a div and a paragraph. The next level is a sibling of the paragraph inside the div. The mixed case substitutes an x-item host with a default slot at the top of selected branches. This holds light DOM element counts fixed while introducing slot assignments. The mixed tree and catalog are synthetic layouts.
 

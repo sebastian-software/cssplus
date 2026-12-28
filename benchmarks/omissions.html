@@ -26,6 +26,12 @@ td:nth-child(2){width:24%}
 i{display:block;height:10px;background:#b1c2c8;border-radius:2px}
 .current{font-weight:bold;color:#006957}.current i{background:#007a68}
 .identical i{background:#3a525c}
+.pseudoRule{font-weight:bold;color:#295796}.pseudoRule i{background:#295796}
+#comparison h2{margin:0;font-size:19px}
+#comparison td,#comparison th{display:table-cell;width:auto}
+#comparison button{color:#254757;background:#edf2f4;border:1px solid transparent;border-radius:4px;padding:6px;min-width:5.6em;font:inherit;cursor:pointer}
+#comparison button[aria-pressed=true]{border-color:#295796}
+#comparison button:hover{background:#e2eeea}
 .changed{color:#955108}
 details{margin-top:18px;font-size:14px}
 summary{cursor:pointer;font-weight:600}
@@ -39,6 +45,13 @@ summary{cursor:pointer;font-weight:600}
 <small>CSS Plus &nbsp; / &nbsp; Browser-Benchmark</small>
 <h1>Welche Regeln kosten Zeit?</h1>
 <p id="intro">Pro Variante entfällt ein Teil des Resets. Eine unveränderte Kopie zeigt, wie stark die Laufzeit bei identischem CSS schwankt. Alle Zeiten in Millisekunden.</p>
+<template id="comparisonTemplate">
+<section id="comparison">
+<h2>Lokale Variable mit revert-rule im Vergleich zu Alpha 16</h2>
+<p>Negative Werte bedeuten kürzere Zeiten. Wähle eine Zahl, um die zugehörigen Messwerte unten zu sehen.</p>
+<table><thead><tr><th>Messung</th><th>Chromium</th><th>Firefox</th><th>WebKit</th></tr></thead><tbody></tbody></table>
+</section>
+</template>
 <div class="controls">
 <label>Messreihe<select id="series"></select></label>
 <label>Vorgang<select id="phase"></select></label>
@@ -47,7 +60,7 @@ summary{cursor:pointer;font-weight:600}
 <section>
 <table>
 <thead><tr><th>Variante</th><th>Median</th><th>ms</th><th>Δ ms</th><th>25.–75. Perzentil</th><th>Schneller</th></tr></thead>
-<tbody></tbody>
+<tbody id="results"></tbody>
 </table>
 <p id="note"></p>
 </section>
@@ -63,6 +76,8 @@ const labels = {
   current:"Vollständiger Reset",identical:"Identische Kopie",app:"Anwendung allein",preflight:"Tailwind Preflight",
   pseudoExclude:"7 Namen ausschließen",pseudoNested:"108 Namen · verschachtelt",
   pseudoAll:"115 Namen · direkt",pseudoAllow:"108 Namen · direkt",
+  pseudoGlobal:"Immer border-box",pseudoInherit:"Immer inherit",
+  pseudoMarker:"Variable · revert-layer",pseudoRegistered:"Registrierte Variable",pseudoRule:"Variable · revert-rule",
   baseline:"Vergleichsdatei",Boxes:"Box-Regel",Pseudos:"Box-Regel für Pseudoelemente",NativeList:"Positivliste der Elemente",
   Ancestors:"Vorfahrenprüfung",IsAncestor:"[is] an Vorfahren",SkipAncestor:"[data-reset-skip] an Vorfahren",BoxesOrAncestors:"Box-Regel und Vorfahrenprüfung",
   Controls:"Formulargruppe",Spacing:"Abstände und Rahmen",Text:"Textgruppe",Media:"Mediengruppe",Overlays:"Overlay-Gruppe",
@@ -75,17 +90,53 @@ const labels = {
   Dialog:"Dialogränder",Modal:"Modale Dialogränder",Popover:"Popover-Abstände und Rahmen",PopoverOpen:"Popover-Zentrierung"
 };
 const cases = {playground:"HTML Plus",small:"1.024 · 8 Ebenen",wide:"8.192 · 8 Ebenen",medium:"8.192 · 32 Ebenen",
-  deep:"8.192 · 128 Ebenen",mixed:"8.192 · mit Komponenten",catalog:"16.384 · Artikel",icons:"8.192 · 50 % svg und br"};
+  deep:"8.192 · 128 Ebenen",mixed:"8.192 · mit Komponenten",catalog:"16.384 · Artikel",icons:"8.192 · 50 % svg und br",
+  undecorated:"8.192 · ohne Dekorationen",decorated:"8.192 · mit Dekorationen"};
 const phases = {ms:"Theme wechseln",mount:"Teilbaum einfügen",restyle:"Stile neu berechnen",patch:"512 Absätze ersetzen"};
 const $ = id => document.getElementById(id);
 if (entries.some(row => row.variant === "pseudoAllow")) {
   document.title = document.querySelector("h1").textContent = "Lohnt sich eine kürzere Liste für ::before und ::after?";
   $("intro").textContent = "CSS Plus Alpha 16 verwendet 115 Namen. Die Varianten sparen audio, br, iframe, svg, textarea, video und wbr aus. Vergleiche die beiden direkten Listen, um die Wirkung der sieben Namen bei gleichem Aufbau zu sehen. Die identische Kopie zeigt die Messschwankung.";
 }
+if (entries.some(row => row.variant === "pseudoMarker")) {
+  document.title = document.querySelector("h1").textContent = "Eine Prüfung für Element und Pseudoelemente";
+  $("intro").textContent = "CSS Plus Alpha 16 prüft für ::before und ::after jeweils die Elementliste und die Ausnahmen. Die lokale CSS-Variable gibt die Entscheidung des Elements an beide Pseudoelemente weiter. Die identische Kopie zeigt die Messschwankung.";
+  document.querySelector("details p:last-child").textContent = "revert-rule nimmt nur die aktuelle Regel zurück. revert-layer überspringt auch frühere Regeln im selben Layer. Die registrierte Variante nutzt @property. Die direkten Regeln mit border-box und inherit können eigene Komponentenstile ändern. Gleiche Seitenmaße garantieren keine identischen Dekorationen.";
+}
 const fmt = n => n.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2});
 const key = row => [row.series, row.engine, cases[row.id] ?? row.id].join(" · ");
 const selected = () => entries.filter(row => key(row) === $("series").value);
 for (const name of new Set(entries.map(key))) $("series").add(new Option(name,name));
+const focus = entries.filter(row => row.variant === "pseudoRule" && ["ms", "restyle"].includes(row.phase));
+const links = new Map();
+if (focus.length) {
+  $("comparisonTemplate").replaceWith($("comparisonTemplate").content);
+  for (const item of new Set(focus.map(row => row.series + "/" + row.id))) {
+    const group = focus.filter(row => row.series + "/" + row.id === item);
+    const tr = $("comparison").querySelector("tbody").insertRow();
+    const title = group[0].id === "playground" ? "Theme wechseln" : cases[group[0].id];
+    tr.insertCell().textContent = title;
+    for (const engine of ["chromium", "firefox", "webkit"]) {
+      const row = group.find(r => r.engine === engine);
+      const cell = tr.insertCell();
+      if (!row) continue;
+      const full = entries.find(r => key(r) === key(row) && r.phase === row.phase && r.variant === "current");
+      if (!full.median) continue;
+      const delta = row.median / full.median - 1;
+      const button = cell.appendChild(document.createElement("button"));
+      button.textContent = delta.toLocaleString("de-DE",{style:"percent",signDisplay:"exceptZero",maximumFractionDigits:1});
+      button.setAttribute("aria-label", title+" · "+engine+" · "+button.textContent);
+      links.set(button,row);
+      button.onclick = () => {
+        $("series").value = key(row);
+        changeSeries();
+        $("phase").value = row.phase;
+        draw();
+        $("series").scrollIntoView({block:"nearest"});
+      };
+    }
+  }
+}
 function draw() {
   const view = selected().filter(row => row.phase === $("phase").value).sort((a,b) => a.median - b.median);
   const full = view.find(r => r.variant === "current");
@@ -99,7 +150,8 @@ function draw() {
     card.append(label,number);
     $("overview").append(card);
   }
-  const body = document.querySelector("tbody");
+  for (const [button,row] of links) button.setAttribute("aria-pressed", String(key(row) === $("series").value && row.phase === $("phase").value));
+  const body = $("results");
   body.replaceChildren();
   for (const row of view) {
     const tr = body.insertRow();

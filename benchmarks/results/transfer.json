@@ -1,0 +1,715 @@
+{
+  "chromium": {
+    "version": "156.0.8078.79",
+    "differences": {
+      "pseudoGlobal": {
+        "shadowOnly": {
+          "unknown": ["content-box", "border-box", "border-box"],
+          "host": ["border-box", "border-box", "border-box"],
+          "exempt": ["content-box", "border-box", "border-box"],
+          "skip": ["border-box", "border-box", "border-box"],
+          "descendant": ["content-box", "border-box", "border-box"],
+          "earlier": ["content-box", "border-box", "border-box"],
+          "same": ["content-box", "border-box", "border-box"],
+          "builtIn": ["content-box", "border-box", "border-box"],
+          "inside": ["content-box", "border-box", "border-box"],
+          "data-reset-skipOn": ["content-box", "border-box", "border-box"],
+          "isOn": ["content-box", "border-box", "border-box"],
+          "moved": ["content-box", "border-box", "border-box"]
+        },
+        "document": {
+          "unknown": ["content-box", "border-box", "border-box"],
+          "host": ["border-box", "border-box", "border-box"],
+          "exempt": ["content-box", "border-box", "border-box"],
+          "skip": ["border-box", "border-box", "border-box"],
+          "descendant": ["content-box", "border-box", "border-box"],
+          "earlier": ["content-box", "border-box", "border-box"],
+          "same": ["content-box", "border-box", "border-box"],
+          "builtIn": ["content-box", "border-box", "border-box"],
+          "inside": ["content-box", "border-box", "border-box"],
+          "data-reset-skipOn": ["content-box", "border-box", "border-box"],
+          "isOn": ["content-box", "border-box", "border-box"],
+          "moved": ["content-box", "border-box", "border-box"]
+        },
+        "both": {
+          "unknown": ["content-box", "border-box", "border-box"],
+          "host": ["border-box", "border-box", "border-box"],
+          "exempt": ["content-box", "border-box", "border-box"],
+          "skip": ["border-box", "border-box", "border-box"],
+          "descendant": ["content-box", "border-box", "border-box"],
+          "earlier": ["content-box", "border-box", "border-box"],
+          "same": ["content-box", "border-box", "border-box"],
+          "builtIn": ["content-box", "border-box", "border-box"],
+          "inside": ["content-box", "border-box", "border-box"],
+          "data-reset-skipOn": ["content-box", "border-box", "border-box"],
+          "isOn": ["content-box", "border-box", "border-box"],
+          "moved": ["content-box", "border-box", "border-box"]
+        }
+      },
+      "pseudoInherit": {
+        "shadowOnly": {
+          "content": ["content-box", "content-box", "content-box"],
+          "host": ["border-box", "border-box", "border-box"],
+          "exempt": ["content-box", "content-box", "content-box"],
+          "skip": ["border-box", "border-box", "border-box"],
+          "earlier": ["content-box", "content-box", "content-box"],
+          "same": ["content-box", "content-box", "content-box"]
+        },
+        "document": {
+          "content": ["content-box", "content-box", "content-box"],
+          "host": ["border-box", "border-box", "border-box"],
+          "exempt": ["content-box", "content-box", "content-box"],
+          "skip": ["border-box", "border-box", "border-box"],
+          "earlier": ["content-box", "content-box", "content-box"],
+          "same": ["content-box", "content-box", "content-box"]
+        },
+        "both": {
+          "content": ["content-box", "content-box", "content-box"],
+          "host": ["border-box", "border-box", "border-box"],
+          "exempt": ["content-box", "content-box", "content-box"],
+          "skip": ["border-box", "border-box", "border-box"],
+          "earlier": ["content-box", "content-box", "content-box"],
+          "same": ["content-box", "content-box", "content-box"]
+        }
+      },
+      "pseudoMarker": {
+        "shadowOnly": {
+          "same": ["content-box", "content-box", "content-box"]
+        },
+        "document": {
+          "same": ["content-box", "content-box", "content-box"]
+        },
+        "both": {
+          "same": ["content-box", "content-box", "content-box"]
+        }
+      },
+      "pseudoRegistered": {
+        "shadowOnly": {
+          "unknown": ["content-box", "border-box", "border-box"],
+          "host": ["border-box", "border-box", "border-box"],
+          "exempt": ["content-box", "border-box", "border-box"],
+          "skip": ["border-box", "border-box", "border-box"],
+          "descendant": ["content-box", "border-box", "border-box"],
+          "earlier": ["content-box", "border-box", "border-box"],
+          "same": ["content-box", "border-box", "border-box"],
+          "builtIn": ["content-box", "border-box", "border-box"],
+          "inside": ["content-box", "border-box", "border-box"],
+          "data-reset-skipOn": ["content-box", "border-box", "border-box"],
+          "isOn": ["content-box", "border-box", "border-box"],
+          "moved": ["content-box", "border-box", "border-box"]
+        },
+        "document": {
+          "same": ["content-box", "content-box", "content-box"]
+        },
+        "both": {
+          "same": ["content-box", "content-box", "content-box"]
+        }
+      },
+      "pseudoRule": {
+        "shadowOnly": {},
+        "document": {},
+        "both": {}
+      },
+      "noPseudos": {
+        "shadowOnly": {
+          "parent": ["border-box", "content-box", "content-box"],
+          "ordinary": ["border-box", "border-box", "content-box"],
+          "content": ["content-box", "content-box", "content-box"],
+          "override": ["border-box", "content-box", "content-box"],
+          "assigned": ["border-box", "content-box", "content-box"],
+          "dynamic": ["border-box", "content-box", "content-box"],
+          "child": ["border-box", "content-box", "content-box"],
+          "data-reset-skipOff": ["border-box", "content-box", "content-box"],
+          "isOff": ["border-box", "content-box", "content-box"],
+          "restored": ["border-box", "content-box", "content-box"]
+        },
+        "document": {
+          "parent": ["border-box", "content-box", "content-box"],
+          "ordinary": ["border-box", "border-box", "content-box"],
+          "content": ["content-box", "content-box", "content-box"],
+          "override": ["border-box", "content-box", "content-box"],
+          "assigned": ["border-box", "content-box", "content-box"],
+          "dynamic": ["border-box", "content-box", "content-box"],
+          "child": ["border-box", "content-box", "content-box"],
+          "data-reset-skipOff": ["border-box", "content-box", "content-box"],
+          "isOff": ["border-box", "content-box", "content-box"],
+          "restored": ["border-box", "content-box", "content-box"]
+        },
+        "both": {
+          "parent": ["border-box", "content-box", "content-box"],
+          "ordinary": ["border-box", "border-box", "content-box"],
+          "content": ["content-box", "content-box", "content-box"],
+          "override": ["border-box", "content-box", "content-box"],
+          "assigned": ["border-box", "content-box", "content-box"],
+          "dynamic": ["border-box", "content-box", "content-box"],
+          "child": ["border-box", "content-box", "content-box"],
+          "data-reset-skipOff": ["border-box", "content-box", "content-box"],
+          "isOff": ["border-box", "content-box", "content-box"],
+          "restored": ["border-box", "content-box", "content-box"]
+        }
+      }
+    },
+    "revertRule": true,
+    "reference": {
+      "shadowOnly": {
+        "parent": ["border-box", "border-box", "border-box"],
+        "ordinary": ["border-box", "border-box", "border-box"],
+        "content": ["content-box", "border-box", "border-box"],
+        "override": ["border-box", "border-box", "content-box"],
+        "unknown": ["content-box", "content-box", "content-box"],
+        "host": ["border-box", "content-box", "border-box"],
+        "assigned": ["border-box", "border-box", "border-box"],
+        "exempt": ["content-box", "border-box", "content-box"],
+        "skip": ["border-box", "content-box", "content-box"],
+        "descendant": ["content-box", "content-box", "content-box"],
+        "earlier": ["content-box", "border-box", "content-box"],
+        "same": ["content-box", "border-box", "content-box"],
+        "builtIn": ["content-box", "content-box", "content-box"],
+        "inside": ["content-box", "content-box", "content-box"],
+        "dynamic": ["border-box", "border-box", "border-box"],
+        "child": ["border-box", "border-box", "border-box"],
+        "data-reset-skipOn": ["content-box", "content-box", "content-box"],
+        "data-reset-skipOff": ["border-box", "border-box", "border-box"],
+        "isOn": ["content-box", "content-box", "content-box"],
+        "isOff": ["border-box", "border-box", "border-box"],
+        "moved": ["content-box", "content-box", "content-box"],
+        "restored": ["border-box", "border-box", "border-box"]
+      },
+      "document": {
+        "parent": ["border-box", "border-box", "border-box"],
+        "ordinary": ["border-box", "border-box", "border-box"],
+        "content": ["content-box", "border-box", "border-box"],
+        "override": ["border-box", "border-box", "content-box"],
+        "unknown": ["content-box", "content-box", "content-box"],
+        "host": ["border-box", "content-box", "border-box"],
+        "assigned": ["border-box", "border-box", "border-box"],
+        "exempt": ["content-box", "border-box", "content-box"],
+        "skip": ["border-box", "content-box", "content-box"],
+        "descendant": ["content-box", "content-box", "content-box"],
+        "earlier": ["content-box", "border-box", "content-box"],
+        "same": ["content-box", "border-box", "content-box"],
+        "builtIn": ["content-box", "content-box", "content-box"],
+        "inside": ["content-box", "content-box", "content-box"],
+        "dynamic": ["border-box", "border-box", "border-box"],
+        "child": ["border-box", "border-box", "border-box"],
+        "data-reset-skipOn": ["content-box", "content-box", "content-box"],
+        "data-reset-skipOff": ["border-box", "border-box", "border-box"],
+        "isOn": ["content-box", "content-box", "content-box"],
+        "isOff": ["border-box", "border-box", "border-box"],
+        "moved": ["content-box", "content-box", "content-box"],
+        "restored": ["border-box", "border-box", "border-box"]
+      },
+      "both": {
+        "parent": ["border-box", "border-box", "border-box"],
+        "ordinary": ["border-box", "border-box", "border-box"],
+        "content": ["content-box", "border-box", "border-box"],
+        "override": ["border-box", "border-box", "content-box"],
+        "unknown": ["content-box", "content-box", "content-box"],
+        "host": ["border-box", "content-box", "border-box"],
+        "assigned": ["border-box", "border-box", "border-box"],
+        "exempt": ["content-box", "border-box", "content-box"],
+        "skip": ["border-box", "content-box", "content-box"],
+        "descendant": ["content-box", "content-box", "content-box"],
+        "earlier": ["content-box", "border-box", "content-box"],
+        "same": ["content-box", "border-box", "content-box"],
+        "builtIn": ["content-box", "content-box", "content-box"],
+        "inside": ["content-box", "content-box", "content-box"],
+        "dynamic": ["border-box", "border-box", "border-box"],
+        "child": ["border-box", "border-box", "border-box"],
+        "data-reset-skipOn": ["content-box", "content-box", "content-box"],
+        "data-reset-skipOff": ["border-box", "border-box", "border-box"],
+        "isOn": ["content-box", "content-box", "content-box"],
+        "isOff": ["border-box", "border-box", "border-box"],
+        "moved": ["content-box", "content-box", "content-box"],
+        "restored": ["border-box", "border-box", "border-box"]
+      }
+    },
+    "paint": {
+      "pseudoMarker": [],
+      "pseudoRule": [],
+      "pseudoRegistered": []
+    }
+  },
+  "firefox": {
+    "version": "153.0",
+    "differences": {
+      "pseudoGlobal": {
+        "shadowOnly": {
+          "unknown": ["content-box", "border-box", "border-box"],
+          "host": ["border-box", "border-box", "border-box"],
+          "exempt": ["content-box", "border-box", "border-box"],
+          "skip": ["border-box", "border-box", "border-box"],
+          "descendant": ["content-box", "border-box", "border-box"],
+          "earlier": ["content-box", "border-box", "border-box"],
+          "same": ["content-box", "border-box", "border-box"],
+          "builtIn": ["content-box", "border-box", "border-box"],
+          "inside": ["content-box", "border-box", "border-box"],
+          "data-reset-skipOn": ["content-box", "border-box", "border-box"],
+          "isOn": ["content-box", "border-box", "border-box"],
+          "moved": ["content-box", "border-box", "border-box"]
+        },
+        "document": {
+          "unknown": ["content-box", "border-box", "border-box"],
+          "host": ["border-box", "border-box", "border-box"],
+          "exempt": ["content-box", "border-box", "border-box"],
+          "skip": ["border-box", "border-box", "border-box"],
+          "descendant": ["content-box", "border-box", "border-box"],
+          "earlier": ["content-box", "border-box", "border-box"],
+          "same": ["content-box", "border-box", "border-box"],
+          "builtIn": ["content-box", "border-box", "border-box"],
+          "inside": ["content-box", "border-box", "border-box"],
+          "data-reset-skipOn": ["content-box", "border-box", "border-box"],
+          "isOn": ["content-box", "border-box", "border-box"],
+          "moved": ["content-box", "border-box", "border-box"]
+        },
+        "both": {
+          "unknown": ["content-box", "border-box", "border-box"],
+          "host": ["border-box", "border-box", "border-box"],
+          "exempt": ["content-box", "border-box", "border-box"],
+          "skip": ["border-box", "border-box", "border-box"],
+          "descendant": ["content-box", "border-box", "border-box"],
+          "earlier": ["content-box", "border-box", "border-box"],
+          "same": ["content-box", "border-box", "border-box"],
+          "builtIn": ["content-box", "border-box", "border-box"],
+          "inside": ["content-box", "border-box", "border-box"],
+          "data-reset-skipOn": ["content-box", "border-box", "border-box"],
+          "isOn": ["content-box", "border-box", "border-box"],
+          "moved": ["content-box", "border-box", "border-box"]
+        }
+      },
+      "pseudoInherit": {
+        "shadowOnly": {
+          "content": ["content-box", "content-box", "content-box"],
+          "host": ["border-box", "border-box", "border-box"],
+          "exempt": ["content-box", "content-box", "content-box"],
+          "skip": ["border-box", "border-box", "border-box"],
+          "earlier": ["content-box", "content-box", "content-box"],
+          "same": ["content-box", "content-box", "content-box"]
+        },
+        "document": {
+          "content": ["content-box", "content-box", "content-box"],
+          "host": ["border-box", "border-box", "border-box"],
+          "exempt": ["content-box", "content-box", "content-box"],
+          "skip": ["border-box", "border-box", "border-box"],
+          "earlier": ["content-box", "content-box", "content-box"],
+          "same": ["content-box", "content-box", "content-box"]
+        },
+        "both": {
+          "content": ["content-box", "content-box", "content-box"],
+          "host": ["border-box", "border-box", "border-box"],
+          "exempt": ["content-box", "content-box", "content-box"],
+          "skip": ["border-box", "border-box", "border-box"],
+          "earlier": ["content-box", "content-box", "content-box"],
+          "same": ["content-box", "content-box", "content-box"]
+        }
+      },
+      "pseudoMarker": {
+        "shadowOnly": {
+          "same": ["content-box", "content-box", "content-box"]
+        },
+        "document": {
+          "same": ["content-box", "content-box", "content-box"]
+        },
+        "both": {
+          "same": ["content-box", "content-box", "content-box"]
+        }
+      },
+      "pseudoRegistered": {
+        "shadowOnly": {
+          "unknown": ["content-box", "border-box", "border-box"],
+          "host": ["border-box", "border-box", "border-box"],
+          "exempt": ["content-box", "border-box", "border-box"],
+          "skip": ["border-box", "border-box", "border-box"],
+          "descendant": ["content-box", "border-box", "border-box"],
+          "earlier": ["content-box", "border-box", "border-box"],
+          "same": ["content-box", "border-box", "border-box"],
+          "builtIn": ["content-box", "border-box", "border-box"],
+          "inside": ["content-box", "border-box", "border-box"],
+          "data-reset-skipOn": ["content-box", "border-box", "border-box"],
+          "isOn": ["content-box", "border-box", "border-box"],
+          "moved": ["content-box", "border-box", "border-box"]
+        },
+        "document": {
+          "same": ["content-box", "content-box", "content-box"]
+        },
+        "both": {
+          "same": ["content-box", "content-box", "content-box"]
+        }
+      },
+      "pseudoRule": {
+        "shadowOnly": {},
+        "document": {},
+        "both": {}
+      },
+      "noPseudos": {
+        "shadowOnly": {
+          "parent": ["border-box", "content-box", "content-box"],
+          "ordinary": ["border-box", "border-box", "content-box"],
+          "content": ["content-box", "content-box", "content-box"],
+          "override": ["border-box", "content-box", "content-box"],
+          "assigned": ["border-box", "content-box", "content-box"],
+          "dynamic": ["border-box", "content-box", "content-box"],
+          "child": ["border-box", "content-box", "content-box"],
+          "data-reset-skipOff": ["border-box", "content-box", "content-box"],
+          "isOff": ["border-box", "content-box", "content-box"],
+          "restored": ["border-box", "content-box", "content-box"]
+        },
+        "document": {
+          "parent": ["border-box", "content-box", "content-box"],
+          "ordinary": ["border-box", "border-box", "content-box"],
+          "content": ["content-box", "content-box", "content-box"],
+          "override": ["border-box", "content-box", "content-box"],
+          "assigned": ["border-box", "content-box", "content-box"],
+          "dynamic": ["border-box", "content-box", "content-box"],
+          "child": ["border-box", "content-box", "content-box"],
+          "data-reset-skipOff": ["border-box", "content-box", "content-box"],
+          "isOff": ["border-box", "content-box", "content-box"],
+          "restored": ["border-box", "content-box", "content-box"]
+        },
+        "both": {
+          "parent": ["border-box", "content-box", "content-box"],
+          "ordinary": ["border-box", "border-box", "content-box"],
+          "content": ["content-box", "content-box", "content-box"],
+          "override": ["border-box", "content-box", "content-box"],
+          "assigned": ["border-box", "content-box", "content-box"],
+          "dynamic": ["border-box", "content-box", "content-box"],
+          "child": ["border-box", "content-box", "content-box"],
+          "data-reset-skipOff": ["border-box", "content-box", "content-box"],
+          "isOff": ["border-box", "content-box", "content-box"],
+          "restored": ["border-box", "content-box", "content-box"]
+        }
+      }
+    },
+    "revertRule": true,
+    "reference": {
+      "shadowOnly": {
+        "parent": ["border-box", "border-box", "border-box"],
+        "ordinary": ["border-box", "border-box", "border-box"],
+        "content": ["content-box", "border-box", "border-box"],
+        "override": ["border-box", "border-box", "content-box"],
+        "unknown": ["content-box", "content-box", "content-box"],
+        "host": ["border-box", "content-box", "border-box"],
+        "assigned": ["border-box", "border-box", "border-box"],
+        "exempt": ["content-box", "border-box", "content-box"],
+        "skip": ["border-box", "content-box", "content-box"],
+        "descendant": ["content-box", "content-box", "content-box"],
+        "earlier": ["content-box", "border-box", "content-box"],
+        "same": ["content-box", "border-box", "content-box"],
+        "builtIn": ["content-box", "content-box", "content-box"],
+        "inside": ["content-box", "content-box", "content-box"],
+        "dynamic": ["border-box", "border-box", "border-box"],
+        "child": ["border-box", "border-box", "border-box"],
+        "data-reset-skipOn": ["content-box", "content-box", "content-box"],
+        "data-reset-skipOff": ["border-box", "border-box", "border-box"],
+        "isOn": ["content-box", "content-box", "content-box"],
+        "isOff": ["border-box", "border-box", "border-box"],
+        "moved": ["content-box", "content-box", "content-box"],
+        "restored": ["border-box", "border-box", "border-box"]
+      },
+      "document": {
+        "parent": ["border-box", "border-box", "border-box"],
+        "ordinary": ["border-box", "border-box", "border-box"],
+        "content": ["content-box", "border-box", "border-box"],
+        "override": ["border-box", "border-box", "content-box"],
+        "unknown": ["content-box", "content-box", "content-box"],
+        "host": ["border-box", "content-box", "border-box"],
+        "assigned": ["border-box", "border-box", "border-box"],
+        "exempt": ["content-box", "border-box", "content-box"],
+        "skip": ["border-box", "content-box", "content-box"],
+        "descendant": ["content-box", "content-box", "content-box"],
+        "earlier": ["content-box", "border-box", "content-box"],
+        "same": ["content-box", "border-box", "content-box"],
+        "builtIn": ["content-box", "content-box", "content-box"],
+        "inside": ["content-box", "content-box", "content-box"],
+        "dynamic": ["border-box", "border-box", "border-box"],
+        "child": ["border-box", "border-box", "border-box"],
+        "data-reset-skipOn": ["content-box", "content-box", "content-box"],
+        "data-reset-skipOff": ["border-box", "border-box", "border-box"],
+        "isOn": ["content-box", "content-box", "content-box"],
+        "isOff": ["border-box", "border-box", "border-box"],
+        "moved": ["content-box", "content-box", "content-box"],
+        "restored": ["border-box", "border-box", "border-box"]
+      },
+      "both": {
+        "parent": ["border-box", "border-box", "border-box"],
+        "ordinary": ["border-box", "border-box", "border-box"],
+        "content": ["content-box", "border-box", "border-box"],
+        "override": ["border-box", "border-box", "content-box"],
+        "unknown": ["content-box", "content-box", "content-box"],
+        "host": ["border-box", "content-box", "border-box"],
+        "assigned": ["border-box", "border-box", "border-box"],
+        "exempt": ["content-box", "border-box", "content-box"],
+        "skip": ["border-box", "content-box", "content-box"],
+        "descendant": ["content-box", "content-box", "content-box"],
+        "earlier": ["content-box", "border-box", "content-box"],
+        "same": ["content-box", "border-box", "content-box"],
+        "builtIn": ["content-box", "content-box", "content-box"],
+        "inside": ["content-box", "content-box", "content-box"],
+        "dynamic": ["border-box", "border-box", "border-box"],
+        "child": ["border-box", "border-box", "border-box"],
+        "data-reset-skipOn": ["content-box", "content-box", "content-box"],
+        "data-reset-skipOff": ["border-box", "border-box", "border-box"],
+        "isOn": ["content-box", "content-box", "content-box"],
+        "isOff": ["border-box", "border-box", "border-box"],
+        "moved": ["content-box", "content-box", "content-box"],
+        "restored": ["border-box", "border-box", "border-box"]
+      }
+    },
+    "paint": {
+      "pseudoMarker": [],
+      "pseudoRule": [],
+      "pseudoRegistered": []
+    }
+  },
+  "webkit": {
+    "version": "26.5",
+    "differences": {
+      "pseudoGlobal": {
+        "shadowOnly": {
+          "unknown": ["content-box", "border-box", "border-box"],
+          "host": ["border-box", "border-box", "border-box"],
+          "exempt": ["content-box", "border-box", "border-box"],
+          "skip": ["border-box", "border-box", "border-box"],
+          "descendant": ["content-box", "border-box", "border-box"],
+          "earlier": ["content-box", "border-box", "border-box"],
+          "same": ["content-box", "border-box", "border-box"],
+          "builtIn": ["content-box", "border-box", "border-box"],
+          "inside": ["content-box", "border-box", "border-box"],
+          "data-reset-skipOn": ["content-box", "border-box", "border-box"],
+          "isOn": ["content-box", "border-box", "border-box"],
+          "moved": ["content-box", "border-box", "border-box"]
+        },
+        "document": {
+          "unknown": ["content-box", "border-box", "border-box"],
+          "host": ["border-box", "border-box", "border-box"],
+          "exempt": ["content-box", "border-box", "border-box"],
+          "skip": ["border-box", "border-box", "border-box"],
+          "descendant": ["content-box", "border-box", "border-box"],
+          "earlier": ["content-box", "border-box", "border-box"],
+          "same": ["content-box", "border-box", "border-box"],
+          "builtIn": ["content-box", "border-box", "border-box"],
+          "inside": ["content-box", "border-box", "border-box"],
+          "data-reset-skipOn": ["content-box", "border-box", "border-box"],
+          "isOn": ["content-box", "border-box", "border-box"],
+          "moved": ["content-box", "border-box", "border-box"]
+        },
+        "both": {
+          "unknown": ["content-box", "border-box", "border-box"],
+          "host": ["border-box", "border-box", "border-box"],
+          "exempt": ["content-box", "border-box", "border-box"],
+          "skip": ["border-box", "border-box", "border-box"],
+          "descendant": ["content-box", "border-box", "border-box"],
+          "earlier": ["content-box", "border-box", "border-box"],
+          "same": ["content-box", "border-box", "border-box"],
+          "builtIn": ["content-box", "border-box", "border-box"],
+          "inside": ["content-box", "border-box", "border-box"],
+          "data-reset-skipOn": ["content-box", "border-box", "border-box"],
+          "isOn": ["content-box", "border-box", "border-box"],
+          "moved": ["content-box", "border-box", "border-box"]
+        }
+      },
+      "pseudoInherit": {
+        "shadowOnly": {
+          "content": ["content-box", "content-box", "content-box"],
+          "host": ["border-box", "border-box", "border-box"],
+          "exempt": ["content-box", "content-box", "content-box"],
+          "skip": ["border-box", "border-box", "border-box"],
+          "earlier": ["content-box", "content-box", "content-box"],
+          "same": ["content-box", "content-box", "content-box"]
+        },
+        "document": {
+          "content": ["content-box", "content-box", "content-box"],
+          "host": ["border-box", "border-box", "border-box"],
+          "exempt": ["content-box", "content-box", "content-box"],
+          "skip": ["border-box", "border-box", "border-box"],
+          "earlier": ["content-box", "content-box", "content-box"],
+          "same": ["content-box", "content-box", "content-box"]
+        },
+        "both": {
+          "content": ["content-box", "content-box", "content-box"],
+          "host": ["border-box", "border-box", "border-box"],
+          "exempt": ["content-box", "content-box", "content-box"],
+          "skip": ["border-box", "border-box", "border-box"],
+          "earlier": ["content-box", "content-box", "content-box"],
+          "same": ["content-box", "content-box", "content-box"]
+        }
+      },
+      "pseudoMarker": {
+        "shadowOnly": {
+          "same": ["content-box", "content-box", "content-box"]
+        },
+        "document": {
+          "same": ["content-box", "content-box", "content-box"]
+        },
+        "both": {
+          "same": ["content-box", "content-box", "content-box"]
+        }
+      },
+      "pseudoRegistered": {
+        "shadowOnly": {
+          "unknown": ["content-box", "border-box", "border-box"],
+          "host": ["border-box", "border-box", "border-box"],
+          "exempt": ["content-box", "border-box", "border-box"],
+          "skip": ["border-box", "border-box", "border-box"],
+          "descendant": ["content-box", "border-box", "border-box"],
+          "earlier": ["content-box", "border-box", "border-box"],
+          "same": ["content-box", "border-box", "border-box"],
+          "builtIn": ["content-box", "border-box", "border-box"],
+          "inside": ["content-box", "border-box", "border-box"],
+          "data-reset-skipOn": ["content-box", "border-box", "border-box"],
+          "isOn": ["content-box", "border-box", "border-box"],
+          "moved": ["content-box", "border-box", "border-box"]
+        },
+        "document": {
+          "unknown": ["content-box", "border-box", "border-box"],
+          "exempt": ["content-box", "border-box", "border-box"],
+          "skip": ["border-box", "border-box", "border-box"],
+          "descendant": ["content-box", "border-box", "border-box"],
+          "earlier": ["content-box", "border-box", "border-box"],
+          "same": ["content-box", "content-box", "border-box"],
+          "builtIn": ["content-box", "border-box", "border-box"],
+          "inside": ["content-box", "border-box", "border-box"],
+          "data-reset-skipOn": ["content-box", "border-box", "border-box"],
+          "isOn": ["content-box", "border-box", "border-box"],
+          "moved": ["content-box", "border-box", "border-box"]
+        },
+        "both": {
+          "unknown": ["content-box", "border-box", "border-box"],
+          "exempt": ["content-box", "border-box", "border-box"],
+          "skip": ["border-box", "border-box", "border-box"],
+          "descendant": ["content-box", "border-box", "border-box"],
+          "earlier": ["content-box", "border-box", "border-box"],
+          "same": ["content-box", "content-box", "border-box"],
+          "builtIn": ["content-box", "border-box", "border-box"],
+          "inside": ["content-box", "border-box", "border-box"],
+          "data-reset-skipOn": ["content-box", "border-box", "border-box"],
+          "isOn": ["content-box", "border-box", "border-box"],
+          "moved": ["content-box", "border-box", "border-box"]
+        }
+      },
+      "pseudoRule": {
+        "shadowOnly": {},
+        "document": {},
+        "both": {}
+      },
+      "noPseudos": {
+        "shadowOnly": {
+          "parent": ["border-box", "content-box", "content-box"],
+          "ordinary": ["border-box", "border-box", "content-box"],
+          "content": ["content-box", "content-box", "content-box"],
+          "override": ["border-box", "content-box", "content-box"],
+          "assigned": ["border-box", "content-box", "content-box"],
+          "dynamic": ["border-box", "content-box", "content-box"],
+          "child": ["border-box", "content-box", "content-box"],
+          "data-reset-skipOff": ["border-box", "content-box", "content-box"],
+          "isOff": ["border-box", "content-box", "content-box"],
+          "restored": ["border-box", "content-box", "content-box"]
+        },
+        "document": {
+          "parent": ["border-box", "content-box", "content-box"],
+          "ordinary": ["border-box", "border-box", "content-box"],
+          "content": ["content-box", "content-box", "content-box"],
+          "override": ["border-box", "content-box", "content-box"],
+          "assigned": ["border-box", "content-box", "content-box"],
+          "dynamic": ["border-box", "content-box", "content-box"],
+          "child": ["border-box", "content-box", "content-box"],
+          "data-reset-skipOff": ["border-box", "content-box", "content-box"],
+          "isOff": ["border-box", "content-box", "content-box"],
+          "restored": ["border-box", "content-box", "content-box"]
+        },
+        "both": {
+          "parent": ["border-box", "content-box", "content-box"],
+          "ordinary": ["border-box", "border-box", "content-box"],
+          "content": ["content-box", "content-box", "content-box"],
+          "override": ["border-box", "content-box", "content-box"],
+          "assigned": ["border-box", "content-box", "content-box"],
+          "dynamic": ["border-box", "content-box", "content-box"],
+          "child": ["border-box", "content-box", "content-box"],
+          "data-reset-skipOff": ["border-box", "content-box", "content-box"],
+          "isOff": ["border-box", "content-box", "content-box"],
+          "restored": ["border-box", "content-box", "content-box"]
+        }
+      }
+    },
+    "revertRule": true,
+    "reference": {
+      "shadowOnly": {
+        "parent": ["border-box", "border-box", "border-box"],
+        "ordinary": ["border-box", "border-box", "border-box"],
+        "content": ["content-box", "border-box", "border-box"],
+        "override": ["border-box", "border-box", "content-box"],
+        "unknown": ["content-box", "content-box", "content-box"],
+        "host": ["border-box", "content-box", "border-box"],
+        "assigned": ["border-box", "border-box", "border-box"],
+        "exempt": ["content-box", "border-box", "content-box"],
+        "skip": ["border-box", "content-box", "content-box"],
+        "descendant": ["content-box", "content-box", "content-box"],
+        "earlier": ["content-box", "border-box", "content-box"],
+        "same": ["content-box", "border-box", "content-box"],
+        "builtIn": ["content-box", "content-box", "content-box"],
+        "inside": ["content-box", "content-box", "content-box"],
+        "dynamic": ["border-box", "border-box", "border-box"],
+        "child": ["border-box", "border-box", "border-box"],
+        "data-reset-skipOn": ["content-box", "content-box", "content-box"],
+        "data-reset-skipOff": ["border-box", "border-box", "border-box"],
+        "isOn": ["content-box", "content-box", "content-box"],
+        "isOff": ["border-box", "border-box", "border-box"],
+        "moved": ["content-box", "content-box", "content-box"],
+        "restored": ["border-box", "border-box", "border-box"]
+      },
+      "document": {
+        "parent": ["border-box", "border-box", "border-box"],
+        "ordinary": ["border-box", "border-box", "border-box"],
+        "content": ["content-box", "border-box", "border-box"],
+        "override": ["border-box", "border-box", "content-box"],
+        "unknown": ["content-box", "content-box", "content-box"],
+        "host": ["border-box", "content-box", "border-box"],
+        "assigned": ["border-box", "border-box", "border-box"],
+        "exempt": ["content-box", "border-box", "content-box"],
+        "skip": ["border-box", "content-box", "content-box"],
+        "descendant": ["content-box", "content-box", "content-box"],
+        "earlier": ["content-box", "border-box", "content-box"],
+        "same": ["content-box", "border-box", "content-box"],
+        "builtIn": ["content-box", "content-box", "content-box"],
+        "inside": ["content-box", "content-box", "content-box"],
+        "dynamic": ["border-box", "border-box", "border-box"],
+        "child": ["border-box", "border-box", "border-box"],
+        "data-reset-skipOn": ["content-box", "content-box", "content-box"],
+        "data-reset-skipOff": ["border-box", "border-box", "border-box"],
+        "isOn": ["content-box", "content-box", "content-box"],
+        "isOff": ["border-box", "border-box", "border-box"],
+        "moved": ["content-box", "content-box", "content-box"],
+        "restored": ["border-box", "border-box", "border-box"]
+      },
+      "both": {
+        "parent": ["border-box", "border-box", "border-box"],
+        "ordinary": ["border-box", "border-box", "border-box"],
+        "content": ["content-box", "border-box", "border-box"],
+        "override": ["border-box", "border-box", "content-box"],
+        "unknown": ["content-box", "content-box", "content-box"],
+        "host": ["border-box", "content-box", "border-box"],
+        "assigned": ["border-box", "border-box", "border-box"],
+        "exempt": ["content-box", "border-box", "content-box"],
+        "skip": ["border-box", "content-box", "content-box"],
+        "descendant": ["content-box", "content-box", "content-box"],
+        "earlier": ["content-box", "border-box", "content-box"],
+        "same": ["content-box", "border-box", "content-box"],
+        "builtIn": ["content-box", "content-box", "content-box"],
+        "inside": ["content-box", "content-box", "content-box"],
+        "dynamic": ["border-box", "border-box", "border-box"],
+        "child": ["border-box", "border-box", "border-box"],
+        "data-reset-skipOn": ["content-box", "content-box", "content-box"],
+        "data-reset-skipOff": ["border-box", "border-box", "border-box"],
+        "isOn": ["content-box", "content-box", "content-box"],
+        "isOff": ["border-box", "border-box", "border-box"],
+        "moved": ["content-box", "content-box", "content-box"],
+        "restored": ["border-box", "border-box", "border-box"]
+      }
+    },
+    "paint": {
+      "pseudoMarker": [],
+      "pseudoRule": [],
+      "pseudoRegistered": []
+    }
+  }
+}

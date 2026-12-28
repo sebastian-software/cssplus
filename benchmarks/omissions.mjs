@@ -40,6 +40,39 @@ export function boxControls(css) {
 export const unpainted = ["audio", "br", "iframe", "svg", "textarea", "video", "wbr"];
 export const pseudoVariants = ["pseudoExclude", "pseudoNested", "pseudoAll", "pseudoAllow"];
 
+// Only the originating element checks the native list and both opt-outs.
+// The two marker strategies prevent an excluded child from inheriting a
+// parent's decision. The registered version explicitly inherits on pseudos.
+export const transferVariants = ["pseudoGlobal", "pseudoInherit", "pseudoMarker", "pseudoRegistered", "pseudoRule"];
+
+function transferControls(css, selection) {
+  const { withoutPseudos } = boxControls(css);
+  const layer = "@layer cssplus.reset {";
+  assert.ok(css.includes(layer));
+  const transfer = (rule, marker = "", setup = "") => {
+    const sheet = withoutPseudos.replace(layer, layer + "\n" + setup + "  ::before, ::after { " + rule + " }");
+    const element = "box-sizing: border-box;";
+    return marker ? sheet.replace(element, element + "\n      " + marker + ": border-box;") : sheet;
+  };
+  const local = "--_plus-pseudo-box";
+  const registered = "--_plus-registered-box";
+  const marker = transfer("box-sizing: var(" + local + ", revert-layer);", local,
+    "  * { " + local + ": initial; }\n");
+  if (selection === "origin") {
+    return { identical: css, pseudoMarker: marker,
+      pseudoRule: marker.replace(", revert-layer)", ", revert-rule)"), noPseudos: withoutPseudos };
+  }
+  return {
+    identical: css,
+    pseudoGlobal: transfer("box-sizing: border-box;"),
+    pseudoInherit: transfer("box-sizing: inherit;"),
+    pseudoMarker: marker,
+    pseudoRegistered: "@property " + registered + " { syntax: \"*\"; inherits: false; }\n" +
+      transfer(registered + ": inherit; box-sizing: var(" + registered + ", revert-layer);", registered),
+    noPseudos: withoutPseudos,
+  };
+}
+
 function pseudoControls(css, list) {
   const { withoutPseudos } = boxControls(css);
   const tags = css.match(list)[0].trim().slice(":where(".length, -1).trim().split(/,\s*/);
@@ -67,6 +100,7 @@ export function omissions(css, selection) {
   const list = /^    :where\(\s*a, abbr,[^{}]*?\)(?=& \{)/m;
   assert.match(css, list, "Update the native element list control");
   if (selection === "pseudos") return pseudoControls(css, list);
+  if (selection === "transfer" || selection === "origin") return transferControls(css, selection);
   const leaves = css.replace(list, "");
   const blocks = [...leaves.matchAll(/^(    |      )(?:&|:where\()[^{}]*\{[^]*?^\1\}/gm)].map(match => match[0]);
   assert.equal(blocks.length, Object.keys(targets).length, "Update the reset rule inventory");
