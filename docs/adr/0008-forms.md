@@ -1,10 +1,10 @@
 # ADR-0008 · Normalize native form controls
 
-**accepted** · Created 2026-12-27 · Updated 2026-12-27 · [Living decisions](README.md)
+**accepted** · Created 2026-12-27 · Updated 2026-12-28 · [Living decisions](README.md)
 
 ## Decision
 
-Keep native editing, keyboard behavior, foreground and background colors, opacity, appearance and picker affordances. The browser decides when to show focus. [ADR-0013](0013-visible-focus.md) defines the visible ring. Apply the following rules inside the existing [component boundary](0002-component-boundaries.md). The [spacing rules](0003-boxes-and-spacing.md) already remove outer margins and control borders.
+Keep native editing, keyboard behavior, foreground and background colors, opacity, appearance and picker affordances. [ADR-0016](0016-color-scheme.md) leaves color scheme selection to the page. The browser decides when to show focus. [ADR-0013](0013-visible-focus.md) defines the visible ring. Apply the following rules inside the existing [component boundary](0002-component-boundaries.md). The [spacing rules](0003-boxes-and-spacing.md) already remove outer margins and control borders.
 
 | Control | Normalization |
 | --- | --- |
@@ -42,3 +42,4 @@ The [form tests](../../tests/forms.spec.mjs) cover state colors, tracking, keybo
 - 2026-12-27 — Limited the inline size of editors, selects, file inputs and range sliders after testing wide fields, short fields and native controls at narrow widths.
 - 2026-12-27 — Constrained the file selector button and its gap after WebKit on CI reported 190px of scrollable content inside a 180px file field with 32px text.
 - 2026-12-27 — Adopted the shared visible focus style in ADR-0013 while preserving native control appearance.
+- 2026-12-28 — Linked the page opt-in that determines which native palette controls use.

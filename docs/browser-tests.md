@@ -1,12 +1,16 @@
 # Browser test notes
 
-The 0.1.0-alpha.12 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field, atom and switch source modules at revision [f5e8c84](https://github.com/sebastian-software/htmlplus/tree/f5e8c84ad72a243bcd70c0a5f45d09e60e6f20c9). All pages ran headless at 1280 × 900 except the mobile text cases at 390 × 844. Each project ran 59 cases, including a CSS asset consistency check.
+The 0.1.0-alpha.12 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field, atom and switch source modules at revision [c6d601d](https://github.com/sebastian-software/htmlplus/tree/c6d601d8cac2d96cfa47a7d4d01617e185312c1b). All pages ran headless at 1280 × 900 except the mobile text cases at 390 × 844. Each project ran 64 cases, including a CSS asset consistency check.
 
 | Engine | Passed | Skipped | Failed |
 | --- | ---: | ---: | ---: |
-| Chromium 156.0.8078.79 | 59 | 0 | 0 |
-| Firefox 153.0 | 59 | 0 | 0 |
-| Playwright WebKit 26.5 | 59 | 0 | 0 |
+| Chromium 156.0.8078.79 | 64 | 0 | 0 |
+| Firefox 153.0 | 64 | 0 | 0 |
+| Playwright WebKit 26.5 | 64 | 0 | 0 |
+
+## Color scheme opt-in
+
+The [scheme tests](../tests/color-scheme.spec.mjs) compare resolved input colors before and after the reset, in the document and in a shadow root. HTML metadata and CSS both allow a live system change. A fixed scheme, a local override and its removal all use the expected native palette. The [html+ test](../tests/htmlplus.spec.mjs) limits the opt-in to a form, overrides one field and checks its focus, value and sibling. See [ADR-0016](adr/0016-color-scheme.md).
 
 ## Reduced motion
 

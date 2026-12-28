@@ -84,11 +84,23 @@ The two packages share the [`--plus-` namespace](adr/0014-shared-tokens.md). A f
 .checkout hplus-field { --plus-control-height: 48px; }
 ```
 
-When upgrading an older html+ theme, replace `--hp-` with `--plus-` in custom property declarations and references. Keep class and element names. See the [html+ migration guide](https://github.com/sebastian-software/htmlplus/blob/f5e8c84ad72a243bcd70c0a5f45d09e60e6f20c9/docs/STYLING.md#shared-tokens-with-css-plus).
+To [opt in](element-defaults.md#color-scheme-opt-in) for this form alone, add the following declarations. Native controls inherit the scheme. The slotted editor also needs colors for its explicit html+ palette.
+
+```css
+.checkout {
+  color-scheme: light dark;
+  --plus-background: light-dark(#fff, #171717);
+  --plus-foreground: light-dark(#171717, #fafafa);
+}
+```
+
+A local `color-scheme: light` on `hplus-field` selects the light pair without changing the adjacent native field. Check borders and focus indicators on both surfaces. See the [html+ styling guide](https://github.com/sebastian-software/htmlplus/blob/c6d601d8cac2d96cfa47a7d4d01617e185312c1b/docs/STYLING.md#color-scheme-opt-in).
+
+When upgrading an older html+ theme, replace `--hp-` with `--plus-` in custom property declarations and references. Keep class and element names. See the [html+ migration guide](https://github.com/sebastian-software/htmlplus/blob/c6d601d8cac2d96cfa47a7d4d01617e185312c1b/docs/STYLING.md#shared-tokens-with-css-plus).
 
 ### Component styles
 
-The [shared styles](https://github.com/sebastian-software/htmlplus/blob/f5e8c84ad72a243bcd70c0a5f45d09e60e6f20c9/src/styles.ts) already handle host typography, universal box sizing and forced colors. Keep these declarations. This experimental reset changes typography and removes borders from native controls. It also sets border-box on generated boxes. Keep existing component-specific dimensions and boundaries in unlayered CSS.
+The [shared styles](https://github.com/sebastian-software/htmlplus/blob/c6d601d8cac2d96cfa47a7d4d01617e185312c1b/src/styles.ts) already handle host typography, universal box sizing and forced colors. Keep these declarations. This experimental reset changes typography and removes borders from native controls. It also sets border-box on generated boxes. Keep existing component-specific dimensions and boundaries in unlayered CSS.
 
 For a new component with internal layout, add the reset ahead of its own CSS in the source component.
 
@@ -99,9 +111,9 @@ import { accordionStyle } from "./accordion-style.js";
 export const options = { define: false, styles: [reset, accordionStyle] };
 ```
 
-This is a proposed integration for the [accordion view](https://github.com/sebastian-software/htmlplus/blob/f5e8c84ad72a243bcd70c0a5f45d09e60e6f20c9/src/accordion.wc.tsx). Its heading currently declares its own margin and font. Test for visual parity before removing such declarations. Keep specific control styles and the existing CSS variable contract.
+This is a proposed integration for the [accordion view](https://github.com/sebastian-software/htmlplus/blob/c6d601d8cac2d96cfa47a7d4d01617e185312c1b/src/accordion.wc.tsx). Its heading currently declares its own margin and font. Test for visual parity before removing such declarations. Keep specific control styles and the existing CSS variable contract.
 
-The [field](https://github.com/sebastian-software/htmlplus/blob/f5e8c84ad72a243bcd70c0a5f45d09e60e6f20c9/src/field.wc.tsx) contains just a slot. An internal layout reset offers little here. Its input lives in light DOM and [uses explicit slotted styles](https://github.com/sebastian-software/htmlplus/blob/f5e8c84ad72a243bcd70c0a5f45d09e60e6f20c9/src/native-field-styles.ts). The atom mostly renders spans and inherits typography. Prefer opting in where the template uses native blocks.
+The [field](https://github.com/sebastian-software/htmlplus/blob/c6d601d8cac2d96cfa47a7d4d01617e185312c1b/src/field.wc.tsx) contains just a slot. An internal layout reset offers little here. Its input lives in light DOM and [uses explicit slotted styles](https://github.com/sebastian-software/htmlplus/blob/c6d601d8cac2d96cfa47a7d4d01617e185312c1b/src/native-field-styles.ts). The atom mostly renders spans and inherits typography. Prefer opting in where the template uses native blocks.
 
 ### Integration tests
 
@@ -109,7 +121,7 @@ To run the [compatibility tests](../tests/htmlplus.spec.mjs) from the project ro
 
 ```sh
 git clone https://github.com/sebastian-software/htmlplus.git .fixtures/htmlplus
-git -C .fixtures/htmlplus checkout f5e8c84ad72a243bcd70c0a5f45d09e60e6f20c9
+git -C .fixtures/htmlplus checkout c6d601d8cac2d96cfa47a7d4d01617e185312c1b
 HTMLPLUS_DIR=.fixtures/htmlplus npm test
 ```
 

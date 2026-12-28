@@ -77,6 +77,23 @@ The [form decision](adr/0008-forms.md) specifies which fields lose padding. Supp
 
 Single selects with omitted `size` or `size="1"` have a minimum block size of one line. Set `min-block-size` explicitly to override it. The native widget can need additional space. Multiple selects, larger listboxes and option indentation stay under browser control. The file button keeps a quarter-em gap before the filename. A theme changing the text color should also choose the background and check disabled, placeholder and focus states.
 
+## Color scheme opt-in
+
+If your site uses browser defaults, no declaration is needed. A page designed for both schemes can announce support early in the head, before stylesheets load.
+
+```html
+<meta name="color-scheme" content="light dark">
+```
+
+Alternatively, declare the supported schemes in CSS. The page below follows the system while the receipt always uses a light palette.
+
+```css
+:root { color-scheme: light dark; }
+.receipt { color-scheme: light; }
+```
+
+For a dark-only page, use `color-scheme: dark` on the root. Set text and surface colors together when providing a custom palette. Native controls use the selected scheme, including inside shadow roots that adopt the reset. See [ADR-0016](adr/0016-color-scheme.md) and the [html+ example](integrations.md#html).
+
 ## Visible focus
 
 When the browser matches `:focus-visible`, the reset draws a solid 2px outline with a 2px gap. It reads [`--plus-ring`](adr/0014-shared-tokens.md) on the focused element and defaults to the system color `AccentColor`. Browsers without that system color use the text color. Check the contrast on the surface **outside** the control. Keep the four pixels around each target clear of clipping and overlapping content.
