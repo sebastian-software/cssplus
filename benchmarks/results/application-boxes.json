@@ -1,0 +1,479 @@
+{
+  "reportSha256": "5c28258716fb0367a042f6ceb8dbf5f0ac649b95461c18d119555ae5627b5623",
+  "engines": {
+    "chromium": {
+      "version": "156.0.8078.79",
+      "pages": {
+        "landing": {
+          "document": 204,
+          "documentWithRects": 193,
+          "shadow": 16,
+          "shadowWithRects": 15,
+          "documentOrigins": 0,
+          "shadowOrigins": 0,
+          "shadowSides": 0,
+          "hiddenShadowSides": 0,
+          "layout": {
+            "sides": {
+              "doc": 0,
+              "shadow": 0,
+              "user-agent": 0
+            },
+            "origins": {
+              "doc": 0,
+              "shadow": 0,
+              "user-agent": 0
+            }
+          }
+        },
+        "demo": {
+          "document": 662,
+          "documentWithRects": 526,
+          "shadow": 483,
+          "shadowWithRects": 282,
+          "documentOrigins": 0,
+          "shadowOrigins": 7,
+          "shadowSides": 7,
+          "hiddenShadowSides": 3,
+          "layout": {
+            "sides": {
+              "doc": 0,
+              "shadow": 7,
+              "user-agent": 0
+            },
+            "origins": {
+              "doc": 0,
+              "shadow": 7,
+              "user-agent": 0
+            }
+          }
+        },
+        "recipes": {
+          "document": 168,
+          "documentWithRects": 133,
+          "shadow": 6,
+          "shadowWithRects": 0,
+          "documentOrigins": 0,
+          "shadowOrigins": 0,
+          "shadowSides": 0,
+          "hiddenShadowSides": 0,
+          "layout": {
+            "sides": {
+              "doc": 0,
+              "shadow": 0,
+              "user-agent": 0
+            },
+            "origins": {
+              "doc": 0,
+              "shadow": 0,
+              "user-agent": 0
+            }
+          }
+        },
+        "react": {
+          "document": 2974,
+          "documentWithRects": 2960,
+          "shadow": 0,
+          "shadowWithRects": 0,
+          "documentOrigins": 0,
+          "shadowOrigins": 0,
+          "shadowSides": 0,
+          "hiddenShadowSides": 0,
+          "layout": {
+            "sides": {
+              "doc": 0,
+              "shadow": 0,
+              "user-agent": 0
+            },
+            "origins": {
+              "doc": 0,
+              "shadow": 0,
+              "user-agent": 0
+            }
+          }
+        }
+      },
+      "themeMs": [
+        {
+          "current": 27.516666665673256,
+          "identical": 31.5,
+          "candidate": 19.683333332339924
+        },
+        {
+          "identical": 26.983333333084982,
+          "current": 26.566666666418314,
+          "candidate": 22.03333333383004
+        },
+        {
+          "current": 27.099999999006588,
+          "identical": 26.450000000496704,
+          "candidate": 18.466666667411726
+        },
+        {
+          "identical": 25.883333332836628,
+          "current": 27.466666667411726,
+          "candidate": 19.549999999503296
+        },
+        {
+          "candidate": 18.46666666616996,
+          "identical": 26.816666666418314,
+          "current": 25.583333333333332
+        },
+        {
+          "candidate": 21.649999999751646,
+          "current": 28.75,
+          "identical": 26.950000000496704
+        },
+        {
+          "current": 29.150000000993412,
+          "candidate": 18.433333333581686,
+          "identical": 25.633333332836628
+        },
+        {
+          "current": 26.299999999503296,
+          "identical": 25.183333333581686,
+          "candidate": 18.599999999006588
+        },
+        {
+          "identical": 26.933333333581686,
+          "candidate": 19.100000000248354,
+          "current": 25.699999999254942
+        },
+        {
+          "candidate": 19.733333333084982,
+          "identical": 27.200000000496704,
+          "current": 25.866666667163372
+        },
+        {
+          "candidate": 19.100000000248354,
+          "current": 25.25,
+          "identical": 26.266666665673256
+        },
+        {
+          "current": 26.833333333333332,
+          "candidate": 19.183333332339924,
+          "identical": 27.199999999254942
+        },
+        {
+          "identical": 27.933333333581686,
+          "candidate": 18.933333333581686,
+          "current": 25.816666666418314
+        },
+        {
+          "candidate": 22.5,
+          "current": 25,
+          "identical": 25.266666666915018
+        },
+        {
+          "identical": 30.78333333383004,
+          "current": 26.28333333383004,
+          "candidate": 18.46666666616996
+        },
+        {
+          "identical": 26.75,
+          "current": 25.300000000745058,
+          "candidate": 19.516666666915018
+        },
+        {
+          "candidate": 19.066666666418314,
+          "current": 26.433333333581686,
+          "identical": 25.383333332836628
+        },
+        {
+          "identical": 25.5,
+          "candidate": 18.833333333333332,
+          "current": 25.78333333383004
+        },
+        {
+          "candidate": 40.333333333333336,
+          "current": 27.066666666418314,
+          "identical": 26.516666666915018
+        }
+      ]
+    },
+    "firefox": {
+      "version": "153.0",
+      "pages": {
+        "landing": {
+          "document": 204,
+          "documentWithRects": 193,
+          "shadow": 16,
+          "shadowWithRects": 15,
+          "documentOrigins": 0,
+          "shadowOrigins": 0,
+          "shadowSides": 0,
+          "hiddenShadowSides": 0
+        },
+        "demo": {
+          "document": 662,
+          "documentWithRects": 526,
+          "shadow": 483,
+          "shadowWithRects": 282,
+          "documentOrigins": 0,
+          "shadowOrigins": 7,
+          "shadowSides": 7,
+          "hiddenShadowSides": 3
+        },
+        "recipes": {
+          "document": 168,
+          "documentWithRects": 133,
+          "shadow": 6,
+          "shadowWithRects": 0,
+          "documentOrigins": 0,
+          "shadowOrigins": 0,
+          "shadowSides": 0,
+          "hiddenShadowSides": 0
+        },
+        "react": {
+          "document": 2974,
+          "documentWithRects": 2960,
+          "shadow": 0,
+          "shadowWithRects": 0,
+          "documentOrigins": 0,
+          "shadowOrigins": 0,
+          "shadowSides": 0,
+          "hiddenShadowSides": 0
+        }
+      },
+      "themeMs": [
+        {
+          "current": 10.166666666666666,
+          "identical": 9.833333333333334,
+          "candidate": 8.666666666666666
+        },
+        {
+          "identical": 8.833333333333334,
+          "current": 9.5,
+          "candidate": 9.333333333333334
+        },
+        {
+          "current": 9.166666666666666,
+          "identical": 8.833333333333334,
+          "candidate": 13.166666666666666
+        },
+        {
+          "identical": 9,
+          "current": 9,
+          "candidate": 9.166666666666666
+        },
+        {
+          "candidate": 9,
+          "identical": 9.666666666666666,
+          "current": 8.5
+        },
+        {
+          "candidate": 9,
+          "current": 10,
+          "identical": 10.166666666666666
+        },
+        {
+          "current": 9.166666666666666,
+          "candidate": 9.333333333333334,
+          "identical": 12.166666666666666
+        },
+        {
+          "current": 8.833333333333334,
+          "identical": 9.5,
+          "candidate": 9.166666666666666
+        },
+        {
+          "identical": 8.666666666666666,
+          "candidate": 8.666666666666666,
+          "current": 8.666666666666666
+        },
+        {
+          "candidate": 11.333333333333334,
+          "identical": 9.333333333333334,
+          "current": 9
+        },
+        {
+          "candidate": 9.166666666666666,
+          "current": 10.166666666666666,
+          "identical": 9.333333333333334
+        },
+        {
+          "current": 8.833333333333334,
+          "candidate": 9.333333333333334,
+          "identical": 10.666666666666666
+        },
+        {
+          "identical": 8.666666666666666,
+          "candidate": 8.833333333333334,
+          "current": 8.833333333333334
+        },
+        {
+          "candidate": 9.333333333333334,
+          "current": 9.5,
+          "identical": 10
+        },
+        {
+          "identical": 9.333333333333334,
+          "current": 9.166666666666666,
+          "candidate": 9.333333333333334
+        },
+        {
+          "identical": 9,
+          "current": 8.833333333333334,
+          "candidate": 9.5
+        },
+        {
+          "candidate": 9.833333333333334,
+          "current": 10.5,
+          "identical": 9.666666666666666
+        },
+        {
+          "identical": 10.166666666666666,
+          "candidate": 10,
+          "current": 9.333333333333334
+        },
+        {
+          "candidate": 9.333333333333334,
+          "current": 10.833333333333334,
+          "identical": 11.333333333333334
+        }
+      ]
+    },
+    "webkit": {
+      "version": "26.5",
+      "pages": {
+        "landing": {
+          "document": 204,
+          "documentWithRects": 193,
+          "shadow": 17,
+          "shadowWithRects": 16,
+          "documentOrigins": 0,
+          "shadowOrigins": 0,
+          "shadowSides": 0,
+          "hiddenShadowSides": 0
+        },
+        "demo": {
+          "document": 662,
+          "documentWithRects": 526,
+          "shadow": 494,
+          "shadowWithRects": 290,
+          "documentOrigins": 0,
+          "shadowOrigins": 7,
+          "shadowSides": 7,
+          "hiddenShadowSides": 3
+        },
+        "recipes": {
+          "document": 168,
+          "documentWithRects": 133,
+          "shadow": 6,
+          "shadowWithRects": 0,
+          "documentOrigins": 0,
+          "shadowOrigins": 0,
+          "shadowSides": 0,
+          "hiddenShadowSides": 0
+        },
+        "react": {
+          "document": 2974,
+          "documentWithRects": 2960,
+          "shadow": 0,
+          "shadowWithRects": 0,
+          "documentOrigins": 0,
+          "shadowOrigins": 0,
+          "shadowSides": 0,
+          "hiddenShadowSides": 0
+        }
+      },
+      "themeMs": [
+        {
+          "current": 40,
+          "identical": 31.166666666666668,
+          "candidate": 35
+        },
+        {
+          "identical": 32,
+          "current": 33.5,
+          "candidate": 31.333333333333332
+        },
+        {
+          "current": 38.333333333333336,
+          "identical": 30.666666666666668,
+          "candidate": 39.5
+        },
+        {
+          "identical": 39.333333333333336,
+          "current": 35.166666666666664,
+          "candidate": 33.5
+        },
+        {
+          "candidate": 35,
+          "identical": 36.333333333333336,
+          "current": 33.333333333333336
+        },
+        {
+          "candidate": 31.666666666666668,
+          "current": 33.333333333333336,
+          "identical": 32.833333333333336
+        },
+        {
+          "current": 31.666666666666668,
+          "candidate": 31.5,
+          "identical": 32
+        },
+        {
+          "current": 31.5,
+          "identical": 33,
+          "candidate": 31.5
+        },
+        {
+          "identical": 31.666666666666668,
+          "candidate": 37.666666666666664,
+          "current": 31.5
+        },
+        {
+          "candidate": 31.5,
+          "identical": 33.666666666666664,
+          "current": 31.666666666666668
+        },
+        {
+          "candidate": 31.666666666666668,
+          "current": 31.5,
+          "identical": 38.333333333333336
+        },
+        {
+          "current": 37,
+          "candidate": 37.333333333333336,
+          "identical": 36.333333333333336
+        },
+        {
+          "identical": 37.833333333333336,
+          "candidate": 42.5,
+          "current": 35.166666666666664
+        },
+        {
+          "candidate": 36.666666666666664,
+          "current": 36.833333333333336,
+          "identical": 36.166666666666664
+        },
+        {
+          "identical": 34.666666666666664,
+          "current": 39,
+          "candidate": 35.666666666666664
+        },
+        {
+          "identical": 37.5,
+          "current": 38.333333333333336,
+          "candidate": 33.833333333333336
+        },
+        {
+          "candidate": 31.5,
+          "current": 31.833333333333332,
+          "identical": 31.833333333333332
+        },
+        {
+          "identical": 31.833333333333332,
+          "candidate": 31.833333333333332,
+          "current": 30.833333333333332
+        },
+        {
+          "candidate": 32.166666666666664,
+          "current": 32.666666666666664,
+          "identical": 31.166666666666668
+        }
+      ]
+    }
+  }
+}

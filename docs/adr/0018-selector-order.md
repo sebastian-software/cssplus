@@ -33,6 +33,8 @@ The local filter order is a source convention. Minifiers can rewrite selectors. 
 
 The [originating element experiment](../../benchmarks/results/transfer.md) removed the list and both opt-outs from the pseudo-element selectors entirely. A local custom property with `revert-rule` passed the measured cascade and component checks. Chromium benefited, including in html+. Firefox regressed on the decorated tree and WebKit showed workload-dependent results. The technique also writes a custom property on every element, including excluded hosts, and relies on a newer CSS-wide keyword. Keep the existing selectors in the distributed reset. Recheck decorated and undecorated trees together before adopting any replacement.
 
+Weight [application snapshots and interactions](../../benchmarks/results/transfer.md#application-snapshots) more heavily than a decoration on both sides of every paragraph. Keep the latter as a stress test. Coverage of generated boxes, author overrides and component boundaries remains a correctness requirement even for sparse use. Count document and shadow-root styles separately.
+
 ## Verification
 
 The [document tests](../../tests/document.spec.mjs) guard the source order and check element and pseudo-element sizing. The [component tests](../../tests/components.spec.mjs) cover assigned children, host exclusions and opt-in roots. Use the [inventory comparison and benchmarks](../../benchmarks/README.md#comparing-two-versions) when changing selector structure. Keep timings out of pass/fail tests.
@@ -44,3 +46,4 @@ The [document tests](../../tests/document.spec.mjs) guard the source order and c
 - 2026-12-28 — Limited the shared element list to general selectors in alpha.16 and changed the box rule to account for the additional nesting level.
 - 2026-12-28 — Compared nested and direct alternatives for pseudo-elements. Kept the shared rule and added a repeatable paint inventory.
 - 2026-12-28 — Measured five alternatives without repeated filters for generated boxes. Recorded the cascade failures and the cost of actual decorations.
+- 2026-12-28 — Prioritized application workloads after comparing three html+ views and a React-based report. Retained the decorated fixture for stress testing.

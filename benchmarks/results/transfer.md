@@ -90,4 +90,20 @@ Insertion and partial updates behaved differently. For the decorated tree, initi
 
 A separate Chromium selector trace recorded 547 attempts per side for the original nested selector and 547 for the plain pseudo-element selector. The new universal initialization added 547 attempts, taking the total from 10,961 to 11,508. Each pseudo-element selector is simpler. The engine can match it without repeating the native list or either opt-out. The extra universal declaration and variable resolution still cost work. The trace counts describe selector matching only. They cannot establish how each engine apportions the time.
 
-**Decision.** Keep the direct rule in the default stylesheet under [ADR-0003](../../docs/adr/0003-boxes-and-spacing.md) and [ADR-0018](../../docs/adr/0018-selector-order.md). The variable is a viable experiment for modern engines. The cross-engine results depend on the workload. The decorated tree deliberately exercises a high density of generated boxes. Neither it nor a single application establishes a universal break-even point. Recheck both the application and the pair of fixtures when engines change.
+## Application snapshots
+
+We checked initial views at 1280 × 900 in the same three engines. The [observations and individual rounds](application-boxes.json) cover the html+ landing page (204 document elements), playground (662), styling recipes (168) and a React-based Playwright report (2,974 elements, 168 test rows). None had an active document decoration in the sampled state. The playground had seven inside open shadow roots, including three hidden decorations. The document selector does not reach these boxes. Adding alpha.16 and switching the playground to dark mode left the counts unchanged.
+
+We examined elements with client rectangles and counted origins with a displayed `::before` or `::after` whose computed content differed from `none` and `normal`. In Chromium a separate DOM layout snapshot confirmed the counts. These are state-specific observations. The approach can miss origins without client rectangles and does not establish how many pixels are visible. Hover, focus or loading states can add decorations. The rendering framework alone does not determine the frequency.
+
+For the already mounted React report, we alternated the root classes `light-mode` and `dark-mode` six times per sample, reading layout and computed colors after each switch. We checked the color change, body height and scroll width. This measures a synchronous CSS theme change on that DOM. It excludes React rendering and paint. The following medians in milliseconds use 19 shuffled rounds after one warm-up.
+
+| Engine | Alpha.16 | Identical copy | Variable with revert-rule | Faster than alpha.16 |
+| --- | ---: | ---: | ---: | ---: |
+| Chromium | 26.30 | 26.75 | 19.10 | 18/19 |
+| Firefox | 9.17 | 9.50 | 9.33 | 7/19 |
+| WebKit | 33.33 | 33.00 | 33.50 | 11/19 |
+
+The candidate saved 7.20ms per switch in Chromium. The other two differences were smaller than the difference between identical controls. The results show why even a page without generated boxes can benefit from cheaper selectors.
+
+**Decision.** Prioritize application measurements over the dense synthetic case. Keep the decorated tree as a stress test and the component and cascade checks as correctness requirements. The variable is the leading optimization candidate for modern engines. The distributed stylesheet retains the direct rule under [ADR-0003](../../docs/adr/0003-boxes-and-spacing.md) and [ADR-0018](../../docs/adr/0018-selector-order.md) pending a compatibility decision for `revert-rule`.
