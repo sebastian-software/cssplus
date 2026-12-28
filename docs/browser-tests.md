@@ -1,12 +1,20 @@
 # Browser test notes
 
-The 0.1.0-alpha.12 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field, atom and switch source modules at revision [c6d601d](https://github.com/sebastian-software/htmlplus/tree/c6d601d8cac2d96cfa47a7d4d01617e185312c1b). All pages ran headless at 1280 × 900 except the mobile text cases at 390 × 844. Each project ran 64 cases, including a CSS asset consistency check.
+The 0.1.0-alpha.13 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field, atom and switch source modules at revision [c6d601d](https://github.com/sebastian-software/htmlplus/tree/c6d601d8cac2d96cfa47a7d4d01617e185312c1b). All pages ran headless at 1280 × 900 except the mobile text cases at 390 × 844. Each project ran 69 cases, including a CSS asset consistency check.
 
 | Engine | Passed | Skipped | Failed |
 | --- | ---: | ---: | ---: |
-| Chromium 156.0.8078.79 | 64 | 0 | 0 |
-| Firefox 153.0 | 64 | 0 | 0 |
-| Playwright WebKit 26.5 | 64 | 0 | 0 |
+| Chromium 156.0.8078.79 | 69 | 0 | 0 |
+| Firefox 153.0 | 69 | 0 | 0 |
+| Playwright WebKit 26.5 | 69 | 0 | 0 |
+
+## Forced colors
+
+The [forced color tests](../tests/forced-colors.spec.mjs) switch between a higher contrast preference, forced colors and ordinary rendering. They cover the input type list, buttons, file selection including its pseudo-element, select lists, disabled fieldsets and application overrides. Independent swatches resolve the engine's own `FieldText` and `GrayText` colors. At the top center of an empty input, a screenshot checks the 1px border before focus and the separate 2px ring and 2px gap after Tab.
+
+An opted-in shadow root gets the same border. The document rule skips custom hosts, their children and opt-outs. A [real html+ field](../tests/htmlplus.spec.mjs) retains its disabled styles. See [ADR-0017](adr/0017-forced-colors.md).
+
+Emulation verifies the media query and rendering in these builds. WebKit left a separate color and shadow probe unchanged. Before release, check light and dark Windows contrast themes with empty, disabled, read-only and focused fields. Include compact buttons and file selection, which have no new border rule.
 
 ## Color scheme opt-in
 

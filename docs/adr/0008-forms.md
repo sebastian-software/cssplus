@@ -4,7 +4,7 @@
 
 ## Decision
 
-Keep native editing, keyboard behavior, foreground and background colors, opacity, appearance and picker affordances. [ADR-0016](0016-color-scheme.md) leaves color scheme selection to the page. The browser decides when to show focus. [ADR-0013](0013-visible-focus.md) defines the visible ring. Apply the following rules inside the existing [component boundary](0002-component-boundaries.md). The [spacing rules](0003-boxes-and-spacing.md) already remove outer margins and control borders.
+Keep native editing, keyboard behavior, foreground and background colors, opacity, appearance and picker affordances. [ADR-0016](0016-color-scheme.md) leaves color scheme selection to the page. The browser decides when to show focus. [ADR-0013](0013-visible-focus.md) defines the visible ring. Apply the following rules inside the existing [component boundary](0002-component-boundaries.md). The [spacing rules](0003-boxes-and-spacing.md) remove outer margins and control borders by default. In [forced colors](0017-forced-colors.md), editors and selects get a 1px system border. Buttons and file inputs keep the default reset.
 
 | Control | Normalization |
 | --- | --- |
@@ -43,3 +43,4 @@ The [form tests](../../tests/forms.spec.mjs) cover state colors, tracking, keybo
 - 2026-12-27 — Constrained the file selector button and its gap after WebKit on CI reported 190px of scrollable content inside a 180px file field with 32px text.
 - 2026-12-27 — Adopted the shared visible focus style in ADR-0013 while preserving native control appearance.
 - 2026-12-28 — Linked the page opt-in that determines which native palette controls use.
+- 2026-12-28 — Separated editors from action controls for the forced color rule in ADR-0017. Both groups retain their padding reset.
