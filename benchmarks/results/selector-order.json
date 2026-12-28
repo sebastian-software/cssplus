@@ -1,0 +1,149 @@
+{
+  "platform": "linux",
+  "node": "v24.22.3",
+  "playwright": "1.62.0",
+  "versions": {
+    "chromium": "156.0.8078.79",
+    "firefox": "153.0",
+    "webkit": "26.5"
+  },
+  "baseline": "5d01b1f2795ff4a0712f3824d6b8b366a17148f9",
+  "current": "0.1.0-alpha.15",
+  "htmlplus": "abbd1c4435ef66a448845e472d6a4ef403dd360b",
+  "preflight": "4a74dde2ee972de7f58548ac6f8b626ffc19f002",
+  "unit": "ms per theme change, six changes per sample",
+  "playground": {
+    "chromium": {
+      "shape": {
+        "height": 6392,
+        "width": 1280,
+        "borderWidth": "1px",
+        "padding": "8px 12px",
+        "value": "ORDER-1042"
+      },
+      "roundsInTestOrder": [
+        {"universal": 8.3833, "app": 6.3333, "withoutBoxes": 8.1, "preflight": 26.2333, "withoutPseudos": 8.5833, "baseline": 19.15, "directBox": 12.5, "current": 13.8},
+        {"withoutPseudos": 9.3167, "baseline": 20.1667, "universal": 8.9333, "preflight": 6.25, "app": 5.2333, "current": 11.95, "directBox": 9, "withoutBoxes": 8.4333},
+        {"app": 5.9833, "withoutPseudos": 8.0333, "withoutBoxes": 22.0833, "preflight": 7.0667, "universal": 8.75, "directBox": 12.3, "current": 11.9667, "baseline": 23.1},
+        {"preflight": 7.5167, "app": 7.5167, "withoutBoxes": 8.7667, "current": 18.4833, "withoutPseudos": 15.0667, "baseline": 23.0333, "directBox": 11.55, "universal": 8.2667},
+        {"withoutBoxes": 11.1833, "directBox": 11.65, "preflight": 7.9833, "baseline": 22.05, "universal": 17.1, "app": 6, "current": 12.4833, "withoutPseudos": 10.8},
+        {"app": 7.5167, "universal": 10.9333, "directBox": 13.4333, "withoutBoxes": 9.7333, "preflight": 7.0167, "baseline": 21.9833, "withoutPseudos": 11, "current": 15.1333},
+        {"withoutBoxes": 11.2167, "baseline": 21.8833, "preflight": 7.5833, "withoutPseudos": 10.2333, "universal": 10.35, "app": 5.35, "directBox": 9.9667, "current": 12.6167},
+        {"universal": 25.45, "directBox": 10.05, "preflight": 7.8, "baseline": 22.9667, "current": 11.0167, "app": 6.8833, "withoutPseudos": 8.5167, "withoutBoxes": 7.85},
+        {"withoutBoxes": 7.7667, "preflight": 7.8667, "directBox": 14.6667, "universal": 10.75, "withoutPseudos": 11.35, "current": 12.5833, "app": 6.4833, "baseline": 25.2},
+        {"directBox": 10.2, "baseline": 21.8333, "withoutPseudos": 22.9, "universal": 9.4333, "current": 17.05, "withoutBoxes": 10.3167, "app": 6.9167, "preflight": 8.2833},
+        {"universal": 9.0333, "current": 11.1833, "directBox": 11.65, "baseline": 24.0167, "withoutBoxes": 10.3333, "preflight": 7.8167, "app": 7.3833, "withoutPseudos": 11.0833},
+        {"directBox": 11.3167, "withoutBoxes": 9.2833, "preflight": 6.6, "withoutPseudos": 9.9833, "app": 8.2833, "current": 11.05, "baseline": 30.7167, "universal": 10.0167},
+        {"preflight": 7.5333, "app": 7.3333, "baseline": 23.3667, "current": 10.25, "withoutBoxes": 10.0167, "directBox": 11.0833, "universal": 9.8, "withoutPseudos": 8.1667}
+      ]
+    },
+    "firefox": {
+      "shape": {
+        "height": 6384,
+        "width": 1280,
+        "borderWidth": "1px",
+        "padding": "8px 12px",
+        "value": "ORDER-1042"
+      },
+      "roundsInTestOrder": [
+        {"universal": 4.8333, "app": 4.8333, "withoutBoxes": 10, "preflight": 5.1667, "withoutPseudos": 5, "baseline": 5.5, "directBox": 5, "current": 4.8333},
+        {"withoutPseudos": 5.5, "baseline": 4.3333, "universal": 4.3333, "preflight": 4.1667, "app": 4.1667, "current": 4.8333, "directBox": 4.6667, "withoutBoxes": 4.1667},
+        {"app": 5.1667, "withoutPseudos": 4.8333, "withoutBoxes": 4.5, "preflight": 7, "universal": 4.8333, "directBox": 5.5, "current": 4.3333, "baseline": 4},
+        {"preflight": 5, "app": 4.1667, "withoutBoxes": 4.5, "current": 4.3333, "withoutPseudos": 5.3333, "baseline": 4, "directBox": 5, "universal": 4},
+        {"withoutBoxes": 4.3333, "directBox": 4.5, "preflight": 4.5, "baseline": 4.5, "universal": 4.3333, "app": 4.5, "current": 6.3333, "withoutPseudos": 4.1667},
+        {"app": 5.6667, "universal": 4.5, "directBox": 17.8333, "withoutBoxes": 5, "preflight": 4.8333, "baseline": 4.5, "withoutPseudos": 6, "current": 5.1667},
+        {"withoutBoxes": 5.8333, "baseline": 4.3333, "preflight": 6, "withoutPseudos": 4.3333, "universal": 4.1667, "app": 4.3333, "directBox": 4.3333, "current": 4.3333},
+        {"universal": 5.3333, "directBox": 4.6667, "preflight": 5.8333, "baseline": 6, "current": 7, "app": 6.1667, "withoutPseudos": 6.6667, "withoutBoxes": 5.1667},
+        {"withoutBoxes": 4.8333, "preflight": 4.8333, "directBox": 5.3333, "universal": 4, "withoutPseudos": 4.5, "current": 4.8333, "app": 4.3333, "baseline": 4.1667},
+        {"directBox": 4.6667, "baseline": 4.3333, "withoutPseudos": 4.3333, "universal": 4, "current": 4.6667, "withoutBoxes": 5, "app": 6, "preflight": 6.8333},
+        {"universal": 4.8333, "current": 4.1667, "directBox": 5.1667, "baseline": 4, "withoutBoxes": 4.3333, "preflight": 4.3333, "app": 4, "withoutPseudos": 4.3333},
+        {"directBox": 5.5, "withoutBoxes": 5.3333, "preflight": 4.5, "withoutPseudos": 5.3333, "app": 4.3333, "current": 7.3333, "baseline": 5.3333, "universal": 7.8333},
+        {"preflight": 8.5, "app": 6, "baseline": 5.8333, "current": 4.3333, "withoutBoxes": 4.6667, "directBox": 5.3333, "universal": 5.5, "withoutPseudos": 4.6667}
+      ]
+    },
+    "webkit": {
+      "shape": {
+        "height": 6373,
+        "width": 1280,
+        "borderWidth": "1px",
+        "padding": "8px 12px",
+        "value": "ORDER-1042"
+      },
+      "roundsInTestOrder": [
+        {"universal": 30.5, "app": 20.8333, "withoutBoxes": 21.5, "preflight": 20.1667, "withoutPseudos": 18, "baseline": 23, "directBox": 26.3333, "current": 21},
+        {"withoutPseudos": 29.3333, "baseline": 49.5, "universal": 33.5, "preflight": 25.3333, "app": 21.5, "current": 29.6667, "directBox": 27.8333, "withoutBoxes": 29},
+        {"app": 24.5, "withoutPseudos": 26.8333, "withoutBoxes": 26.3333, "preflight": 27.8333, "universal": 32.5, "directBox": 37.8333, "current": 28.5, "baseline": 31.6667},
+        {"preflight": 26, "app": 18.8333, "withoutBoxes": 24, "current": 26.6667, "withoutPseudos": 27.5, "baseline": 30.5, "directBox": 32.6667, "universal": 26},
+        {"withoutBoxes": 25.1667, "directBox": 27.8333, "preflight": 27.8333, "baseline": 31.1667, "universal": 29.1667, "app": 16.8333, "current": 25, "withoutPseudos": 20.6667},
+        {"app": 17.3333, "universal": 23.1667, "directBox": 25.6667, "withoutBoxes": 19, "preflight": 23, "baseline": 37, "withoutPseudos": 23.3333, "current": 24.3333},
+        {"withoutBoxes": 22.1667, "baseline": 30.1667, "preflight": 24.8333, "withoutPseudos": 22.8333, "universal": 26.6667, "app": 23, "directBox": 51, "current": 42.6667},
+        {"universal": 26.5, "directBox": 32, "preflight": 31.1667, "baseline": 48.5, "current": 25.3333, "app": 21.3333, "withoutPseudos": 17.8333, "withoutBoxes": 17.8333},
+        {"withoutBoxes": 17.3333, "preflight": 22, "directBox": 23.3333, "universal": 26.8333, "withoutPseudos": 25.1667, "current": 28.1667, "app": 19.1667, "baseline": 29.5},
+        {"directBox": 39.6667, "baseline": 37.6667, "withoutPseudos": 27.8333, "universal": 27.3333, "current": 24, "withoutBoxes": 19.5, "app": 18.1667, "preflight": 20.8333},
+        {"universal": 23.8333, "current": 28.8333, "directBox": 34.3333, "baseline": 31.1667, "withoutBoxes": 27, "preflight": 30.3333, "app": 19, "withoutPseudos": 24},
+        {"directBox": 30.8333, "withoutBoxes": 20.8333, "preflight": 24.5, "withoutPseudos": 24.6667, "app": 18.5, "current": 26.1667, "baseline": 30, "universal": 36.1667},
+        {"preflight": 24.1667, "app": 23, "baseline": 34.5, "current": 26, "withoutBoxes": 21.8333, "directBox": 24, "universal": 23.6667, "withoutPseudos": 21.1667}
+      ]
+    }
+  },
+  "chromiumTrace": {
+    "baseline": {
+      "attempts": 10961,
+      "matches": 2329,
+      "elapsedUs": 14269,
+      "example": {
+        "selector": "&:where(sub, sup)",
+        "attempts": 547,
+        "matches": 0,
+        "elapsedUs": 691
+      }
+    },
+    "current": {
+      "attempts": 10961,
+      "matches": 2329,
+      "elapsedUs": 4571,
+      "example": {
+        "selector": ":where(sub, sup)&",
+        "attempts": 547,
+        "matches": 0,
+        "elapsedUs": 96
+      }
+    },
+    "directBox": {"attempts": 10414, "matches": 1842, "elapsedUs": 6258},
+    "withoutPseudos": {"attempts": 9867, "matches": 1355, "elapsedUs": 6703},
+    "withoutBoxes": {"attempts": 9320, "matches": 868, "elapsedUs": 3121},
+    "universal": {"attempts": 10961, "matches": 2488, "elapsedUs": 3116},
+    "preflight": {"attempts": 2371, "matches": 2280, "elapsedUs": 208}
+  },
+  "repeatMs": {
+    "chromium": {
+      "baseline": [21, 20.3667, 20.5, 20.75, 20.2167, 49.7833, 26.2167, 20.3667, 19.2333, 21.1, 23.3667, 20.6, 26.5, 22.1333, 22.3167, 24.6, 23.75, 39.75, 59.4167, 20.8167, 17.9167],
+      "current": [11.9667, 11.2667, 11.65, 10.3167, 11.75, 16.35, 9.9333, 12.4667, 9.4833, 9.3, 12.6667, 15.2333, 9.5833, 8.95, 8.65, 12.4, 12.8333, 26.5, 34.4667, 12.0333, 11.05],
+      "preflight": [7.0667, 6, 7.7833, 7.7333, 7.5, 10.3, 13.2833, 5.4833, 5.9333, 8.6, 7.8167, 8.1, 6.1, 22.2167, 6.2, 7.9667, 9.5833, 5.8, 11.7833, 6.9, 6.4833]
+    },
+    "firefox": {
+      "baseline": [15.5, 9.1667, 9, 23.3333, 17.5, 7.8333, 7, 6.3333, 9.1667, 8.5, 5.6667, 7.1667, 5.1667, 6.3333, 5.8333, 6, 7.5, 5.8333, 7.3333, 5.6667, 5.5],
+      "current": [8.8333, 25.8333, 12, 8.6667, 14.1667, 11.1667, 7.3333, 6.8333, 6.8333, 8.1667, 8, 6, 9.8333, 6.5, 5.8333, 7.5, 8.1667, 7, 8.8333, 5.5, 6.1667],
+      "preflight": [19.3333, 9.1667, 9, 9.1667, 9.3333, 9, 10, 6.8333, 6.8333, 8, 7.8333, 7.5, 7, 6.5, 6.6667, 6, 8.3333, 12, 5, 6, 5.6667]
+    },
+    "webkit": {
+      "baseline": [35.1667, 43.1667, 41.6667, 52.1667, 24.5, 29.3333, 25.6667, 26.6667, 38.6667, 24.8333, 32.1667, 24.8333, 55.6667, 44.6667, 43.3333, 65.3333, 37.3333, 26.1667, 23.5, 26.1667, 28.5],
+      "current": [29.3333, 35.6667, 36, 35.6667, 23.6667, 42.8333, 21.5, 26.3333, 30, 22.8333, 24, 43.3333, 40.1667, 41, 46.8333, 38, 44, 22.3333, 22.8333, 23.6667, 30],
+      "preflight": [29.8333, 29.5, 36.6667, 53.3333, 22.8333, 21.8333, 21.6667, 22.5, 27.3333, 23.1667, 22.1667, 22.1667, 39.8333, 38.3333, 57.5, 42.3333, 84.5, 27, 22.5, 26.8333, 21.8333]
+    }
+  },
+  "prototypeMs": {
+    "chromium": {
+      "baseline": [29.1833, 30.1333, 22.9333, 26.3333, 28.8167, 19.6667, 23.7167, 25.9667, 23.6167, 23.9, 23.6667],
+      "current": [18.65, 13.7667, 12.2333, 12.8333, 10.2, 10.75, 13.6333, 12.45, 11.4167, 11.5167, 10.9167],
+      "preflight": [11.7333, 12.2833, 8.2167, 7.5167, 6.9333, 6.7, 10.7167, 7.4167, 6.7167, 6.7333, 6.8333],
+      "split": [19.55, 12.5667, 10.5167, 13.5667, 11.3167, 9.4333, 13.3, 14.2833, 9.25, 18.1333, 13.45],
+      "baselineVite": [28.6667, 33.8333, 24.4833, 27.6667, 25.05, 23.4833, 28.0667, 23.65, 20.8, 21.8, 28.2167],
+      "currentVite": [20.25, 12.6667, 13.15, 10.4167, 10.0167, 10.9167, 15.6667, 14.05, 21.4, 10.8, 10.65],
+      "preflightVite": [17.8833, 10.4833, 7.65, 8.4, 5.8167, 8.6833, 6.7833, 9.3333, 8.1667, 9.2333, 7.1667],
+      "splitVite": [11.9, 10.7833, 12.2, 9.2333, 8.5833, 9.0167, 15.9667, 12.05, 10.95, 9.6, 16.3],
+      "app": [12.5, 6.9167, 8.1667, 8.15, 6.3167, 5.5833, 7.6833, 7.1833, 8.1667, 7.35, 5.6]
+    }
+  },
+  "vite8.4.6Bytes": {"baseline": 26723, "current": 26723, "preflight": 3563, "split": 99239}
+}

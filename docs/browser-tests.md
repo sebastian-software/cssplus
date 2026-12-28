@@ -1,12 +1,18 @@
 # Browser test notes
 
-The 0.1.0-alpha.14 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field, atom and switch source modules at revision [c6d601d](https://github.com/sebastian-software/htmlplus/tree/c6d601d8cac2d96cfa47a7d4d01617e185312c1b). All pages ran headless at 1280 × 900 except the mobile text cases at 390 × 844. Each project ran 70 cases, including a CSS asset consistency check.
+The 0.1.0-alpha.15 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field, atom and switch source modules at revision [c6d601d](https://github.com/sebastian-software/htmlplus/tree/c6d601d8cac2d96cfa47a7d4d01617e185312c1b). All pages ran headless at 1280 × 900 except the mobile text cases at 390 × 844. Each project ran 70 cases, including a CSS asset consistency check.
 
 | Engine | Passed | Skipped | Failed |
 | --- | ---: | ---: | ---: |
 | Chromium 156.0.8078.79 | 70 | 0 | 0 |
 | Firefox 153.0 | 70 | 0 | 0 |
 | Playwright WebKit 26.5 | 70 | 0 | 0 |
+
+## Selector order
+
+Alpha.15 applies [ADR-0018](adr/0018-selector-order.md) to all 30 nested local filters. The [inventory comparison](../benchmarks/README.md#comparing-two-versions) found identical native and reset values to alpha.14 for 152 samples covering 113 HTML element names in each engine. This checks the properties in [measure.mjs](../inventory/measure.mjs). It cannot establish equivalence for every possible page.
+
+The [document tests](../tests/document.spec.mjs) check both generated boxes on an ordinary element, a custom host, its native child, and the roots and descendants of both opt-outs. In addition to the pinned run above, all six [html+ tests](../tests/htmlplus.spec.mjs) per browser passed against [abbd1c4](https://github.com/sebastian-software/htmlplus/tree/abbd1c4435ef66a448845e472d6a4ef403dd360b). The [timing study](../benchmarks/results/selector-order.md) runs separately.
 
 ## Forced colors
 

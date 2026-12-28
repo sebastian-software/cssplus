@@ -1,13 +1,13 @@
 # ADR-0013 · Normalize visible focus
 
-**accepted** · Created 2026-12-27 · Updated 2026-12-27 · [Living decisions](README.md)
+**accepted** · Created 2026-12-27 · Updated 2026-12-28 · [Living decisions](README.md)
 
 ## Decision
 
 Inside the [existing element and component guard](0002-component-boundaries.md), apply this rule in `cssplus.reset`.
 
 ```css
-&:where(:focus-visible) {
+:where(:focus-visible)& {
   outline: 2px solid;
   outline-color: var(--plus-ring, AccentColor);
   outline-offset: 2px;
@@ -40,3 +40,4 @@ The [focus tests](../../tests/focus.spec.mjs) cover keyboard and pointer input, 
 
 - 2026-12-27 — Adopted the 2px system-colored ring and 2px gap. Updated the focus portion of [ADR-0008](0008-forms.md).
 - 2026-12-27 — Added `--plus-ring` through ADR-0014 so both packages can use an application color while retaining their defaults.
+- 2026-12-28 — Aligned the example with [ADR-0018](0018-selector-order.md). Focus behavior is unchanged.

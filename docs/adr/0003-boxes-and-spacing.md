@@ -14,6 +14,8 @@ Layout containers can use `gap` without compensating for heading and paragraph m
 
 Including padding and borders in the declared size makes adjoining boxes predictable. A 100px image with two 8px borders keeps an 84px content width in the absence of padding. Authors who need a 100px content width can set `content-box` locally. Applying the rule directly also avoids relying on box sizing inherited through a host.
 
+Keep the element and both pseudo-elements in one nested rule. [ADR-0018](0018-selector-order.md) compares the cost of this rule with a separate declaration on the parent and controls that change which boxes are affected.
+
 Browsers give fieldsets a minimum inline size of `min-content`. In a 180px form, an input with `size="40"` and `max-inline-size: 100%` caused the fieldset to reach 392px in Chromium, 436px in Firefox and 406px in WebKit. Clearing that minimum let both boxes fit the column. A fixed-size child can still overflow. The [layout tests](../../tests/layout.spec.mjs) exercise inputs and selects under this constraint and check the logical axis in vertical writing.
 
 ## Consequences
@@ -29,3 +31,4 @@ Applications must supply visible boundaries and separators. Setting only a borde
 - 2026-12-27 — Removed the fieldset's intrinsic minimum after the narrow form comparison.
 - 2026-12-27 — Linked the separate decision on controls that can shrink within a fieldset.
 - 2026-12-28 — Linked the forced color exception to the general border reset.
+- 2026-12-28 — Retained the shared rule after measuring the alternatives and checking both pseudo-elements on excluded subtrees.

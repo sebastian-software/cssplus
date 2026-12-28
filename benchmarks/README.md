@@ -21,6 +21,28 @@ The diagnostic run compares the current attribute check with the old tag-name ch
 
 For a short local check, `ENGINES=chromium CASES=wide,deep RUNS=3 npm run benchmark` selects a subset. Defaults are one discarded warm-up and seven measured rounds per combination. Set `OUTPUT` for a different JSON destination. Pass the same path to the report command after `--`.
 
+## Comparing two versions
+
+Use a checkout containing the baseline commit. For the alpha.15 comparison, fetch the references as above and build the [html+ playground](https://github.com/sebastian-software/htmlplus/tree/abbd1c4435ef66a448845e472d6a4ef403dd360b) in a separate checkout at that revision. Run these commands from cssplus.
+
+```sh
+export HTMLPLUS_DIR=../htmlplus
+(cd "$HTMLPLUS_DIR" && npm ci && npm run build:demo)
+git show 5d01b1f2795ff4a0712f3824d6b8b366a17148f9:reset.css > .fixtures/alpha.14.css
+export BASELINE=.fixtures/alpha.14.css REFERENCES=.fixtures/resets
+npm run inventory
+VARIANTS=current,baseline,preflight npm run benchmark
+npm run benchmark:report
+npm run benchmark:playground -- --boxes
+npm run benchmark:playground -- --boxes --trace
+```
+
+`BASELINE` is an optional path to a stylesheet with the same intended behavior. The inventory compares the computed values of every sample against that file. The DOM benchmark checks the same boundaries and heights for both versions. It uses the baseline filename and package version in the report. The separate `--diagnose` mode always uses its own controls.
+
+The [playground runner](playground.mjs) loads local assets from `HTMLPLUS_DIR/site` and switches the application theme. It writes the shuffled samples and field geometry to `playground.json`. Set `RUNS`, `ENGINES` or `OUTPUT` to change the defaults. Without `BASELINE` or `REFERENCES`, it compares the app with and without the current reset. With `REFERENCES`, it also includes Preflight in its own layer. The optional `--boxes` flag adds four [box sizing controls](results/selector-order.md#box-sizing). Three intentionally break the contract.
+
+`--trace` runs separately in Chromium and writes per-selector statistics for a single change per sheet to `selectors.json`. It relies on Chromium's DevTools tracing events, which may change between builds. Keep instrumentation out of the elapsed-time run.
+
 ## Workloads
 
 | ID | Elements | Structure | Stylesheets |
@@ -45,6 +67,7 @@ Each metric measures elapsed time using `performance.now()` around synchronous o
 ## Controls and interpretation
 
 - **current** is [reset.css](../reset.css). The document resets slotted paragraphs and excludes subtrees marked with `is` or `data-reset-skip`.
+- **baseline** is the optional previous version supplied via `BASELINE`.
 - **simple** retains only the two direct attribute exclusions. Descendants lose the opt-out. The layer, target elements and declarations are unchanged.
 - **legacy** uses the alpha.13 ancestor and slot exclusions with the current declarations. It protects all light DOM below unknown tags. Only this variant changes the geometry of the mixed tree among the matched controls. Compare the plain trees or article list for equal geometry.
 - **scoped** places the two attribute exclusions in a document-only `@scope (:root) to (...)` rule. This experiment does not support isolated shadow roots.
@@ -55,9 +78,13 @@ Before timing, a computed-style probe checks ordinary paragraphs, default and na
 
 The six reference files have different typography, list and spacing behavior. Their measured heights may differ. The Tailwind source is raw Preflight without theme compilation. The two Effective references use only their reset entry points. Use the matched controls for attributing overhead to selectors. Use the external files for context.
 
-Ratios in the report divide the median of the current CSS by the median of the legacy control for the same operation, engine and tree. Reports without that variant use the simple control. Quartiles use linear interpolation over sorted samples. Seven measurements reveal large differences here but provide weak evidence for small differences. Check the spread and rerun before a release.
+Ratios in the report divide the median of the current CSS by the median of the baseline for the same operation, engine and tree. Without a baseline the report uses the legacy control, then the simple control if needed. Quartiles use linear interpolation over sorted samples. Seven measurements reveal large differences here but provide weak evidence for small differences. Check the spread and rerun before a release.
 
 ## Recorded measurements
+
+### Selector order in alpha.15
+
+The [measurements and traces](results/selector-order.md) compare alpha.14 and alpha.15 in the html+ playground and the synthetic DOM fixtures. [ADR-0018](../docs/adr/0018-selector-order.md) records the source convention and why the box rule stayed intact.
 
 ### Light DOM in alpha.14
 

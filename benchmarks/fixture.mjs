@@ -42,7 +42,7 @@ export function prepare({ styles, shape }) {
     target.textContent = css;
     const values = [...probe.querySelectorAll("p")].map(el => getComputedStyle(el).marginTop);
     if (!target.sheet.cssRules.length && css) throw Error("No rules for " + id);
-    if (["current", "scoped", "simple", "tags", "legacy"].includes(id)) {
+    if (["current", "baseline", "scoped", "simple", "tags", "legacy"].includes(id)) {
       const light = ["tags", "legacy"].includes(id) ? "16px" : "0px";
       const skipped = ["tags", "simple"].includes(id) ? "0px" : "16px";
       const expected = ["0px", light, light, skipped, skipped];

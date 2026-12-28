@@ -1,5 +1,7 @@
 # Ancestor matching in the first alpha
 
+For the alpha.15 comparison, see [selector order, box sizing and the html+ playground](selector-order.md).
+
 **Historical results.** [ADR-0002](../../docs/adr/0002-component-boundaries.md) replaced the automatic boundary in alpha.14. These measurements and recommendations describe the first alpha only.
 
 **Original recommendation.** Keep the automatic boundary behavior as a compatibility target. Rework its implementation before making this stylesheet the default for large applications. Both the initial insertion and full-tree restyle were expensive in deeply nested Chromium and Firefox fixtures. Changing exclusively to a document-level scope improved some measurements but introduced a large WebKit regression and would leave component-internal adoption unresolved.

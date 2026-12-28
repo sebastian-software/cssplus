@@ -9,7 +9,7 @@ function quantile(values, p) {
 
 const input = process.argv[2] || "benchmark.json";
 const prefix = input.replace(/\.json$/, "");
-const { engines, shapes, runs, warmup, viewport, cpu } = JSON.parse(await readFile(input, "utf8"));
+const { engines, shapes, runs, warmup, viewport, cpu, comparison } = JSON.parse(await readFile(input, "utf8"));
 const entries = [];
 for (const [engine, { version, samples }] of Object.entries(engines)) {
   for (const [id, rounds] of Object.entries(samples)) {
@@ -28,6 +28,6 @@ for (const [engine, { version, samples }] of Object.entries(engines)) {
 const csv = [Object.keys(entries[0]), ...entries.map(Object.values)].map(row => row.join(",")).join("\n");
 await writeFile(prefix + ".csv", csv + "\n");
 const template = await readFile(new URL("report.html", import.meta.url), "utf8");
-const data = JSON.stringify({ entries, runs, warmup, viewport, cpu }).replaceAll("<", "\\u003c");
+const data = JSON.stringify({ entries, runs, warmup, viewport, cpu, comparison }).replaceAll("<", "\\u003c");
 await writeFile(prefix + ".html", template.replace("/*DATA*/", () => data));
 console.log("Wrote", entries.length, "rows to", prefix + ".csv", "and", prefix + ".html");

@@ -7,6 +7,8 @@ reset.js
 /benchmark.json
 /benchmark.csv
 /benchmark.html
+/playground.json
+/selectors.json
 /diagnosis.json
 /diagnosis.csv
 /diagnosis.html

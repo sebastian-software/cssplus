@@ -1,6 +1,7 @@
 import { chromium, firefox, webkit } from "@playwright/test";
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { cpus } from "node:os";
+import { basename } from "node:path";
 import { prepare } from "./fixture.mjs";
 import { styles } from "./variants.mjs";
 
@@ -15,6 +16,7 @@ const shapes = [
 ];
 const diagnose = process.argv.includes("--diagnose");
 const css = await styles(process.env.REFERENCES, diagnose);
+if (process.env.BASELINE && !diagnose) css.baseline = await readFile(process.env.BASELINE, "utf8");
 const runs = Number(process.env.RUNS ?? 7);
 const warmup = Number(process.env.WARMUP ?? 1);
 const selected = (list, filter) => filter ? list.filter(id => filter.split(",").includes(id)) : list;
@@ -27,6 +29,10 @@ if (!ids.length || !cases.length || !browsers.length || !Number.isInteger(runs) 
 const viewport = { width: 1280, height: 900 };
 const report = { cpu: cpus()[0].model, node: process.version, platform: process.platform, viewport,
   runs, warmup, ids, shapes: shapes.filter(s => cases.includes(s.id)), engines: {} };
+if (ids.includes("baseline")) {
+  const { version } = JSON.parse(await readFile(new URL("../package.json", import.meta.url)));
+  report.comparison = { current: version, baseline: basename(process.env.BASELINE, ".css") };
+}
 const output = process.env.OUTPUT ?? (diagnose ? "diagnosis.json" : "benchmark.json");
 let seed = 173;
 function shuffle(list) {
@@ -48,7 +54,7 @@ for (const name of browsers) {
       results.checks = await page.evaluate(prepare, { styles: css, shape });
       // Include all six reference stylesheets on the two extremes and the card list.
       const panel = ["wide", "deep", "catalog"].includes(shape.id) ? ids : ids.filter(id =>
-        ["current", "simple", "legacy", "scoped", "native"].includes(id));
+        ["current", "baseline", "simple", "legacy", "scoped", "native"].includes(id));
       if (!panel.length) { await page.close(); continue; }
       const rounds = results.samples[shape.id] = [];
       for (let r = -warmup; r < runs; ++r) {
@@ -56,7 +62,7 @@ for (const name of browsers) {
         for (const id of shuffle(panel)) {
           round[id] = await page.evaluate(key => window.runSample(key), id);
         }
-        if (round.current && ["simple", "scoped", "legacy", "tags"].some(key =>
+        if (round.current && ["baseline", "simple", "scoped", "legacy", "tags"].some(key =>
           !(shape.mixed && key === "legacy") &&
           round[key] && round.current.height !== round[key].height)) {
           throw Error("Control geometry diverged");

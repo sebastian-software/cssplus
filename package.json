@@ -1,6 +1,6 @@
 {
   "name": "@plus/css",
-  "version": "0.1.0-alpha.14",
+  "version": "0.1.0-alpha.15",
   "private": true,
   "license": "(Apache-2.0 OR MIT)",
   "repository": {
@@ -33,6 +33,7 @@
     "prepack": "npm run build",
     "test": "npm run build && playwright test",
     "benchmark": "node benchmarks/run.mjs",
+    "benchmark:playground": "node benchmarks/playground.mjs",
     "benchmark:fetch": "node benchmarks/fetch.mjs",
     "benchmark:report": "node benchmarks/report.mjs",
     "inventory": "node inventory/run.mjs",
