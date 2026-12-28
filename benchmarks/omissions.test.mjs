@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { omissions, transferVariants, unpainted } from "./omissions.mjs";
+import { boxControls, omissions, transferVariants, unpainted } from "./omissions.mjs";
 import { names } from "../inventory/pseudos.mjs";
 
 const css = await readFile(new URL("../reset.css", import.meta.url), "utf8");
@@ -27,7 +27,7 @@ test("the pseudo experiment changes only the two generated box selectors", () =>
   const { identical, pseudoExclude, pseudoNested, pseudoAll, pseudoAllow, noPseudos } = omissions(css, "pseudos");
   assert.equal(identical, css);
   const filter = ":not(:where(" + unpainted.join(", ") + "))";
-  assert.equal(pseudoExclude.replaceAll(filter, ""), css);
+  assert.equal(pseudoExclude.replaceAll(filter, ""), boxControls(css).directBox);
   const reduced = names.filter(name => !unpainted.includes(name));
   const fullList = css.match(/:where\(\s*(a, abbr,[^()]+)\)&/)[1].trim().split(/,\s*/);
   assert.deepEqual(fullList, names);
@@ -47,7 +47,7 @@ test("the native list is limited to boxes, hidden, focus and popover states", ()
   assert.match(group[1], /box-sizing: border-box/);
   const nested = [...group[1].matchAll(/^      (\S.*) \{$/gm)].map(match => match[1]);
   assert.deepEqual(nested, [
-    "&::before, &::after",
+    "@supports not (box-sizing: revert-rule)",
     ':where([hidden]:not([hidden="until-found" i]))&',
     ":where(:focus-visible)&",
     ":where([popover])&",
@@ -64,7 +64,8 @@ test("each single omission removes exactly one complete rule from the original s
   const blocks = text => text.match(/^    }$|^      }$|^  :host/gm).length -
     (text.match(/^      @media /gm) ?? []).length;
   for (const [id, variant] of Object.entries(variants)) {
-    assert.equal(blocks(variant), blocks(css) - 1, id);
+    // The box treatment spans the global and nested feature queries.
+    assert.equal(blocks(variant), blocks(css) - (id === "noBoxes" ? 2 : 1), id);
     assert.equal(variant.split("{").length, variant.split("}").length, id);
   }
   assert.doesNotMatch(variants.noFieldPadding, /@media \(forced-colors/);
@@ -81,6 +82,8 @@ test("omit the box rule and ancestor check separately and together", () => {
   assert.equal(noBoxesOrAncestors, noBoxes.replace(/,\s*:is\(\[is\], \[data-reset-skip\]\) \*/, ""));
   assert.doesNotMatch(noBoxes, /box-sizing:/);
   assert.doesNotMatch(noPseudos, /&::before/);
+  assert.doesNotMatch(noPseudos, /--_plus-pseudo-box|revert-rule|::before|::after/);
+  assert.doesNotMatch(noBoxes, /--_plus-pseudo-box|revert-rule|::before|::after/);
   assert.match(noPseudos, /box-sizing: border-box/);
 });
 

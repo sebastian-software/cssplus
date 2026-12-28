@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 // Source-level controls only. Keep the author's exact nesting and unsupported
 // selectors intact, including the forced-colors block inside FieldPadding.
 const targets = {
-  Boxes: "&::before", Hidden: "[hidden]", Fieldset: "fieldset)", Margins: "body, h1",
+  Hidden: "[hidden]", Fieldset: "fieldset)", Margins: "body, h1",
   Padding: "html, body", Borders: "hr, iframe", FieldPadding: ["textarea, select, input:is(", "padding"],
   MediaDisplay: "img, video, canvas", MediaWidth: "img, video, iframe", MediaHeight: "img, video)",
   Tables: "table)", Wrapping: "p, h1", Code: "pre)", TextSize: "html:root)", LineHeight: "body)",
@@ -22,16 +22,20 @@ const groups = {
   Overlays: ["Dialog", "Modal", "PopoverOpen"],
 };
 
-// Treat both declarations as a single omission. The shared native wrapper
-// must remain in place for hidden, focus and popover rules.
+// Remove the complete transfer, including initialization and the fallback,
+// before reconstructing the direct controls. Leave the native wrapper intact.
 export function boxControls(css) {
-  const pseudo = /&::before, &::after \{\s*box-sizing: border-box;\s*\}/;
-  const both = new RegExp("box-sizing: border-box;\\s*" + pseudo.source);
-  assert.match(css, both, "Update the box controls for reset.css");
+  const setup = /^  \* \{\s*--_plus-pseudo-box: initial;\s*\}\s*@supports \(box-sizing: revert-rule\) \{\s*::before, ::after \{\s*box-sizing: var\(--_plus-pseudo-box, revert-rule\);\s*\}\s*\}/m;
+  const native = /^      box-sizing: border-box;\s*--_plus-pseudo-box: border-box;\s*@supports not \(box-sizing: revert-rule\) \{\s*&::before, &::after \{\s*box-sizing: border-box;\s*\}\s*\}/m;
+  assert.match(css, setup, "Update the pseudo-element controls for reset.css");
+  assert.match(css, native, "Update the native box controls for reset.css");
+  const replace = rule => css.replace(setup, "").replace(native, rule);
+  const element = "      box-sizing: border-box;";
   return {
-    nestedBox: css.replace(both, "&, &::before, &::after { box-sizing: border-box; }"),
-    withoutPseudos: css.replace(pseudo, ""),
-    withoutBoxes: css.replace(both, ""),
+    directBox: replace(element + "\n\n      &::before, &::after {\n        box-sizing: border-box;\n      }"),
+    nestedBox: replace("      &, &::before, &::after { box-sizing: border-box; }"),
+    withoutPseudos: replace(element),
+    withoutBoxes: replace(""),
   };
 }
 
@@ -74,7 +78,7 @@ function transferControls(css, selection) {
 }
 
 function pseudoControls(css, list) {
-  const { withoutPseudos } = boxControls(css);
+  const { directBox, withoutPseudos } = boxControls(css);
   const tags = css.match(list)[0].trim().slice(":where(".length, -1).trim().split(/,\s*/);
   const reduced = tags.filter(tag => !unpainted.includes(tag));
   assert.equal(tags.length - reduced.length, unpainted.length);
@@ -85,7 +89,7 @@ function pseudoControls(css, list) {
     "    " + both(":where(" + names.join(", ") + ")&") + " { box-sizing: border-box; }\n\n" + match);
   return {
     identical: css,
-    pseudoExclude: css.replace(both("&"), both(":not(:where(" + unpainted.join(", ") + "))&")),
+    pseudoExclude: directBox.replace(both("&"), both(":not(:where(" + unpainted.join(", ") + "))&")),
     pseudoNested: withoutPseudos.replace(list, match =>
       "    :where(" + reduced.join(", ") + ")& { " + both("&") + " { box-sizing: border-box; } }\n\n" + match),
     pseudoAll: separate(tags),

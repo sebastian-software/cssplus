@@ -8,7 +8,7 @@ Write nested element and state filters as `:where(table)&` or `:where(:focus-vis
 
 Use the [two attribute exclusions](0002-component-boundaries.md) as the common parent. They cover each marked element and its descendants. When every branch of a selector names a supported element, attach the rule directly to that parent. This includes `dialog:modal`, editor pseudo-elements and the disabled state nested inside the editor rule. A rule for `table` already excludes autonomous custom tags.
 
-Keep the 115-name list in one nested block for targets that could otherwise include a custom host. It sets [box sizing](0003-boxes-and-spacing.md) on the element and both generated boxes, then covers `[hidden]`, `:focus-visible`, `[popover]` and `:popover-open`. Keep the separate `:host` line height outside both blocks.
+Keep the 115-name list in one nested block for targets that could otherwise include a custom host. It sets [box sizing](0003-boxes-and-spacing.md) on the element, determines eligibility for both generated boxes, then covers `[hidden]`, `:focus-visible`, `[popover]` and `:popover-open`. Keep the separate `:host` line height outside both blocks.
 
 Split mixed lists when only one branch needs the native check. In particular, apply popover spacing after the ordinary margin reset, restore centering for open popovers, then allow the forced-color editor rule to restore its border. The element and state selectors retain zero specificity.
 
@@ -31,9 +31,23 @@ The [rule omission study](../../benchmarks/results/omissions.md) found that box 
 
 The local filter order is a source convention. Minifiers can rewrite selectors. Recheck both the source and the actual consumer bundle after toolchain changes or engine updates. Revisit this decision if repeated measurements across realistic workloads no longer justify it.
 
-The [originating element experiment](../../benchmarks/results/transfer.md) removed the list and both opt-outs from the pseudo-element selectors entirely. A local custom property with `revert-rule` passed the measured cascade and component checks. Chromium benefited, including in html+. Firefox regressed on the decorated tree and WebKit showed workload-dependent results. The technique also writes a custom property on every element, including excluded hosts, and relies on a newer CSS-wide keyword. Keep the existing selectors in the distributed reset. Recheck decorated and undecorated trees together before adopting any replacement.
+## Generated boxes
+
+Alpha.17 uses the [originating element experiment](../../benchmarks/results/transfer.md). Initialize `--_plus-pseudo-box: initial` on every element. This gives the unregistered property its guaranteed-invalid value and stops it from inheriting across elements. The existing native block sets it to `border-box` for eligible elements at equal specificity, later in source order. Keep the two declarations outside the feature query. Putting the marker in a nested conditional introduced 547 extra matches of the native selector in a Chromium trace.
+
+The pseudo-elements inherit the marker from their own element. With `@supports (box-sizing: revert-rule)`, both use `box-sizing: var(--_plus-pseudo-box, revert-rule)`. The [rollback](https://drafts.csswg.org/css-cascade-5/#revert-rule-keyword) preserves earlier declarations in the same layer on exempt elements. `revert-layer` lost such a declaration in all three engines. A registered, non-inheriting property failed the standalone shadow-root checks.
+
+Check support with the literal keyword. A declaration using `var()` can parse even if the substituted value will be invalid. [MDN compatibility data](https://github.com/mdn/browser-compat-data/blob/main/css/types/global_keywords.json) lists Chrome 148, Firefox 150 and Safari 27. Browsers without the keyword get the direct nested rule under the opposite query. Both paths use the same element list. The private marker is unused on the fallback path. Do not register it or use it as an application token.
+
+The [release comparison](../../benchmarks/results/alpha17.md) found a consistent Chromium gain in html+ and on deep trees. Firefox regressed on the earlier heavily decorated tree and WebKit showed workload-dependent results. Keep checking both engines on application workloads.
 
 Weight [application snapshots and interactions](../../benchmarks/results/transfer.md#application-snapshots) more heavily than a decoration on both sides of every paragraph. Keep the latter as a stress test. Coverage of generated boxes, author overrides and component boundaries remains a correctness requirement even for sparse use. Count document and shadow-root styles separately.
+
+### Related implementations
+
+- [Basecoat](https://github.com/hunvreus/basecoat/blob/dcb9261d0909a5bb11d14caaf19b96c5088db31c/src/css/components/field.css#L23-L41) initializes a private checkbox offset on the field. Its children read the value with a `revert-rule` fallback and separate feature queries.
+- [Google Chrome's progress guide](https://github.com/GoogleChrome/modern-web-guidance-src/blob/c51a67c728c91a5ae30a541af1c99cfc36ed8673/guides/ui-components/progress/guide.md#L144-L152) uses `var(--progress-bar-animation, revert-rule)` on progress pseudo-elements. [Web Platform Tests](https://github.com/web-platform-tests/wpt/blob/9aa0ce30538b3ceae3d8a9e85ed319fcfc159f7b/css/css-variables/revert-rule-in-fallback.html) cover the keyword in variable fallbacks.
+- [Cocoar UI](https://github.com/cocoar-dev/cocoar-ui-vue/blob/44802314d8be9db183cfb3cbc38ab72f300eb29b/packages/ui/src/components/select/CoarSelectDropdownPanel.vue#L182-L186) uses a variable for `box-sizing` with `revert-layer` on a select option. The [pinned resets](../../benchmarks/sources.json) include several direct `border-box` rules. We found no exact match for this use of a marker on native elements and a rollback on both decorations in the sources reviewed.
 
 ## Verification
 
@@ -47,3 +61,4 @@ The [document tests](../../tests/document.spec.mjs) guard the source order and c
 - 2026-12-28 — Compared nested and direct alternatives for pseudo-elements. Kept the shared rule and added a repeatable paint inventory.
 - 2026-12-28 — Measured five alternatives without repeated filters for generated boxes. Recorded the cascade failures and the cost of actual decorations.
 - 2026-12-28 — Prioritized application workloads after comparing three html+ views and a React-based report. Retained the decorated fixture for stress testing.
+- 2026-12-28 — Shipped the origin marker behind complementary pseudo-element rules in alpha.17 and tested the fallback in Chromium 145.

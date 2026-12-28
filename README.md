@@ -13,7 +13,7 @@ The source is public. This alpha of `@plus/css` is available as a local tarball 
 To build the tarball from source, run `npm ci` and `npm pack` in the cssplus checkout with Node.js 24. Install the resulting file in your application, adjusting the path as needed.
 
 ```sh
-npm install ../cssplus/plus-css-0.1.0-alpha.16.tgz
+npm install ../cssplus/plus-css-0.1.0-alpha.17.tgz
 ```
 
 ## Document
@@ -37,6 +37,7 @@ If you manage cascade layers, declare their order before loading the reset. In a
 ```
 
 - Native HTML elements and their generated boxes use `border-box`. A 100px image with an 8px border on each side stays 100px wide. Set `box-sizing: content-box` on an image to keep all 100px of content.
+- Override `box-sizing` on an element and its decorations independently. Browsers supporting [`revert-rule`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/revert-rule) reuse the element's reset decision for `::before` and `::after`. Other supported browsers use the direct selectors automatically. The internal `--_plus-pseudo-box` property is reserved for the reset. See [ADR-0018](docs/adr/0018-selector-order.md#generated-boxes).
 - Images and videos shrink to fit their container along the inline axis, with automatic block size. Both are blocks, as is `canvas`. Inline SVG icons keep their native display. Use `display: inline` for an inline image.
 - `iframe`, `audio`, `embed` and `object` also shrink along the inline axis. They keep their native display and existing block sizing. See [how to give a video frame an aspect ratio](docs/element-defaults.md#media).
 - Tables keep separate borders with zero spacing, reset text indentation and inherit the parent's border color. Use `border-collapse: collapse` for a shared grid.

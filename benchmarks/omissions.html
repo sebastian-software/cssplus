@@ -47,7 +47,7 @@ summary{cursor:pointer;font-weight:600}
 <p id="intro">Pro Variante entfällt ein Teil des Resets. Eine unveränderte Kopie zeigt, wie stark die Laufzeit bei identischem CSS schwankt. Alle Zeiten in Millisekunden.</p>
 <template id="comparisonTemplate">
 <section id="comparison">
-<h2>Lokale Variable mit revert-rule im Vergleich zu Alpha 16</h2>
+<h2>Lokale Variable mit revert-rule im Vergleich zum vollständigen Reset</h2>
 <p>Negative Werte bedeuten kürzere Zeiten. Wähle eine Zahl, um die zugehörigen Messwerte unten zu sehen.</p>
 <table><thead><tr><th>Messung</th><th>Chromium</th><th>Firefox</th><th>WebKit</th></tr></thead><tbody></tbody></table>
 </section>
@@ -100,7 +100,7 @@ if (entries.some(row => row.variant === "pseudoAllow")) {
 }
 if (entries.some(row => row.variant === "pseudoMarker")) {
   document.title = document.querySelector("h1").textContent = "Eine Prüfung für Element und Pseudoelemente";
-  $("intro").textContent = "CSS Plus Alpha 16 prüft für ::before und ::after jeweils die Elementliste und die Ausnahmen. Die lokale CSS-Variable gibt die Entscheidung des Elements an beide Pseudoelemente weiter. Die identische Kopie zeigt die Messschwankung.";
+  $("intro").textContent = "Die lokale CSS-Variable gibt die Entscheidung des Elements an ::before und ::after weiter. Die Variante mit revert-rule verwendet diesen Weg ohne Feature-Abfrage. Die identische Kopie zeigt die Messschwankung.";
   document.querySelector("details p:last-child").textContent = "revert-rule nimmt nur die aktuelle Regel zurück. revert-layer überspringt auch frühere Regeln im selben Layer. Die registrierte Variante nutzt @property. Die direkten Regeln mit border-box und inherit können eigene Komponentenstile ändern. Gleiche Seitenmaße garantieren keine identischen Dekorationen.";
 }
 const fmt = n => n.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2});

@@ -2,6 +2,8 @@
 
 **Yes in the three tested builds.** A custom property and `revert-rule` let both pseudo-element selectors skip the 115 names and the two attribute exclusions, including the ancestor checks. The originating element still performs those checks. This experiment uses alpha.16 at `0d05a52` and leaves the distributed stylesheet unchanged.
 
+The [alpha.17 comparison](alpha17.md) documents the subsequent adoption with a feature query and direct fallback.
+
 ## Candidate
 
 This is the relevant part of [`pseudoRule`](../omissions.mjs), shortened to three native names. The experiment retains all 115 names in the existing block and removes its nested `&::before, &::after` rule.
@@ -106,4 +108,4 @@ For the already mounted React report, we alternated the root classes `light-mode
 
 The candidate saved 7.20ms per switch in Chromium. The other two differences were smaller than the difference between identical controls. The results show why even a page without generated boxes can benefit from cheaper selectors.
 
-**Decision.** Prioritize application measurements over the dense synthetic case. Keep the decorated tree as a stress test and the component and cascade checks as correctness requirements. The variable is the leading optimization candidate for modern engines. The distributed stylesheet retains the direct rule under [ADR-0003](../../docs/adr/0003-boxes-and-spacing.md) and [ADR-0018](../../docs/adr/0018-selector-order.md) pending a compatibility decision for `revert-rule`.
+**Alpha.16 decision.** Prioritize application measurements over the dense synthetic case. Keep the decorated tree as a stress test and the component and cascade checks as correctness requirements. The variable is the leading optimization candidate for modern engines. The distributed stylesheet retains the direct rule under [ADR-0003](../../docs/adr/0003-boxes-and-spacing.md) and [ADR-0018](../../docs/adr/0018-selector-order.md) pending a compatibility decision for `revert-rule`.

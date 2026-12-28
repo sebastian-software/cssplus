@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { chromium, firefox, webkit } from "@playwright/test";
-import { omissions, transferVariants } from "./omissions.mjs";
+import { boxControls, omissions, transferVariants } from "./omissions.mjs";
 import { cases, painted, checkControls, viewport } from "../inventory/pseudos.mjs";
 
 // A fresh document per sheet keeps @property registrations out of other runs.
@@ -68,14 +68,19 @@ function probe(css) {
 }
 
 const css = await readFile(new URL("../reset.css", import.meta.url), "utf8");
-const sheets = { ...omissions(css, "transfer"), ...omissions(css, "origin") };
+const sheets = {
+  ...omissions(css, "transfer"), ...omissions(css, "origin"),
+  directBox: process.env.BASELINE ? await readFile(process.env.BASELINE, "utf8") : boxControls(css).directBox,
+  fallback: css.replaceAll("(box-sizing: revert-rule)", "(box-sizing: unsupported-test-value)"),
+};
+assert.notEqual(sheets.fallback, css);
 const out = {};
 for (const engine of [chromium, firefox, webkit]) {
   const name = engine.name();
   const browser = await engine.launch({ executablePath: process.env[name.toUpperCase() + "_PATH"] });
   try {
     const result = out[name] = { version: browser.version(), differences: {} };
-    for (const id of ["current", ...transferVariants, "noPseudos"]) {
+    for (const id of ["current", "directBox", "fallback", ...transferVariants, "noPseudos"]) {
       const page = await browser.newPage({ offline: true });
       await page.setContent("<!doctype html><body></body>");
       if (id === "current") result.revertRule = await page.evaluate(() => CSS.supports("box-sizing", "revert-rule"));
@@ -107,7 +112,7 @@ for (const engine of [chromium, firefox, webkit]) {
       const reference = await painted(page, css);
       checkControls(reference);
       result.paint = {};
-      for (const id of ["pseudoMarker", "pseudoRule", "pseudoRegistered"]) {
+      for (const id of ["directBox", "fallback", "pseudoRule"]) {
         const candidate = await painted(page, sheets[id]);
         const changed = [];
         for (const key of cases) {
@@ -128,10 +133,11 @@ for (const engine of [chromium, firefox, webkit]) {
 await writeFile(process.env.OUTPUT ?? "transfer.json", JSON.stringify(out, null, 2) + "\n");
 if (process.argv.includes("--verify")) {
   for (const [engine, result] of Object.entries(out)) {
-    assert.ok(result.revertRule, engine + " does not support revert-rule");
-    for (const [tree, changes] of Object.entries(result.differences.pseudoRule)) {
-      assert.deepEqual(changes, {}, engine + " " + tree);
+    for (const id of ["directBox", "fallback", ...(result.revertRule ? ["pseudoRule"] : [])]) {
+      for (const [tree, changes] of Object.entries(result.differences[id])) {
+        assert.deepEqual(changes, {}, engine + " " + id + " " + tree);
+      }
+      if (result.paint) assert.deepEqual(result.paint[id], [], engine + " " + id + " marker differences");
     }
-    if (result.paint) assert.deepEqual(result.paint.pseudoRule, [], engine + " marker differences");
   }
 }

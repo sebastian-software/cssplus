@@ -104,7 +104,7 @@ async function measure(browser) {
   assert.equal(shape.padding, "8px 12px");
   assert.ok(shape.value);
   for (const round of rounds) {
-    for (const id of ["current", "identical", "baseline", "nestedBox", ...pseudoVariants, ...transferVariants]) {
+    for (const id of ["current", "identical", "baseline", "directBox", "nestedBox", ...pseudoVariants, ...transferVariants]) {
       if (round[id]) assert.deepEqual(round[id].shape, shape, id + " changed the reference field or geometry");
     }
   }

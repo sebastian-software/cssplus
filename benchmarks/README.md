@@ -54,7 +54,7 @@ npm run benchmark:report -- playground.json benchmark.json
 
 ## Reusing the element decision
 
-The [transfer experiment](results/transfer.md) uses the same alpha.16 CSS and html+ checkout. Instead of cutting names from the list, these controls remove the element list and both opt-outs from the selectors for generated boxes. The element itself retains both checks.
+The [transfer experiment](results/transfer.md) used the alpha.16 CSS and html+ checkout. Use commit `a3c9327` for the historical panels. In [alpha.17](results/alpha17.md) the default reset already uses the variable on supporting browsers. The controls derive earlier approaches from the same source.
 
 ```sh
 mkdir -p .fixtures/transfer
@@ -69,7 +69,7 @@ OMIT=origin OUTPUT="$out/rule-trace.json" npm run benchmark:playground -- --trac
 npm run benchmark:report -- "$out/origin.json" "$out/pair.json" "$out/playground.json" "$out/trees.json"
 ```
 
-`npm run benchmark:transfer` compares the computed box model of the originating element and each pseudo-element against alpha.16. It records the baseline and only the differences for each variant. The three counts per row cover a standalone shadow root, the document and a shadow root with the document also opted in. Use `--paint` to compare the three custom property variants with the [pixel probes](#generated-boxes). Add `--verify` to require `revert-rule` support and fail on any difference for that candidate. Run the elapsed-time comparisons separately. Each panel has its own control and shuffled order.
+`npm run benchmark:transfer` compares the computed box model of the originating element and each pseudo-element against the current reset. It records the reference values and only the differences for each variant. The three counts per row cover a standalone shadow root, the document and a shadow root with the document also opted in. Pass `BASELINE` to use an earlier stylesheet for `directBox`. Otherwise the runner reconstructs the direct selectors. Use `--paint` to repeat the comparison with the [pixel probes](#generated-boxes). Add `--verify` to fail on differences from the direct selectors, the forced fallback and, on supporting engines, the unguarded variable strategy. Run elapsed-time comparisons separately. Each panel has its own control and shuffled order.
 
 ## Comparing two versions
 
@@ -89,7 +89,7 @@ npm run benchmark:playground -- --boxes --trace
 
 `BASELINE` is an optional path to a stylesheet with the same intended behavior. The inventory compares the computed values of every sample against that file. The DOM benchmark checks the same boundaries and heights for both versions. It uses the baseline filename and package version in the report. The separate `--diagnose` mode always uses its own controls.
 
-The [playground runner](playground.mjs) loads local assets from `HTMLPLUS_DIR/site` and switches the application theme. It writes the shuffled samples and field geometry to `playground.json`. Set `RUNS`, `ENGINES` or `OUTPUT` to change the defaults. Without `BASELINE` or `REFERENCES`, it compares the app with and without the current reset. With `REFERENCES`, it also includes Preflight in its own layer. The optional `--boxes` flag adds four controls. [Alpha.16](results/native-list.md) uses `nestedBox` to restore one declaration for all three boxes. The other three [controls](results/selector-order.md#box-sizing) intentionally break the contract.
+The [playground runner](playground.mjs) loads local assets from `HTMLPLUS_DIR/site` and switches the application theme. It writes the shuffled samples and field geometry to `playground.json`. Set `RUNS`, `ENGINES` or `OUTPUT` to change the defaults. Without `BASELINE` or `REFERENCES`, it compares the app with and without the current reset. With `REFERENCES`, it also includes Preflight in its own layer. The optional `--boxes` flag adds five controls. `directBox` restores the alpha.16 strategy. [Alpha.16](results/native-list.md) uses `nestedBox` to restore one declaration for all three boxes. The other three [controls](results/selector-order.md#box-sizing) intentionally break the contract.
 
 `--trace` runs separately in Chromium and writes per-selector statistics for a single change per sheet to `selectors.json`. It relies on Chromium's DevTools tracing events, which may change between builds. Keep instrumentation out of the elapsed-time run.
 

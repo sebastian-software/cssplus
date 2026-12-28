@@ -5,7 +5,18 @@
     line-height: 1;
   }
 
-  /* ADR-0002. Apply both opt-outs to every rule in this tree. */
+  /* ADR-0018. Stop the private value at each element, including exempt hosts. */
+  * {
+    --_plus-pseudo-box: initial;
+  }
+
+  @supports (box-sizing: revert-rule) {
+    ::before, ::after {
+      box-sizing: var(--_plus-pseudo-box, revert-rule);
+    }
+  }
+
+  /* ADR-0002. Apply both opt-outs to the originating element. */
   /* ADR-0018. Keep each local filter immediately before &. */
   :not(:where(
     [is], [data-reset-skip],
@@ -49,9 +60,12 @@
     )& {
       /* ADR-0003. Include padding and borders in the declared size, even on images. */
       box-sizing: border-box;
+      --_plus-pseudo-box: border-box;
 
-      &::before, &::after {
-        box-sizing: border-box;
+      @supports not (box-sizing: revert-rule) {
+        &::before, &::after {
+          box-sizing: border-box;
+        }
       }
 
       /* ADR-0010. Keep hidden content out of ordinary layouts, but allow native reveal. */
