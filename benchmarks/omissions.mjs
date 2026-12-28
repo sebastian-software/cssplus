@@ -35,11 +35,38 @@ export function boxControls(css) {
   };
 }
 
+// No painted marker in the three-engine inventory. This is a measurement
+// hypothesis, not a normative list of replaced elements.
+export const unpainted = ["audio", "br", "iframe", "svg", "textarea", "video", "wbr"];
+export const pseudoVariants = ["pseudoExclude", "pseudoNested", "pseudoAll", "pseudoAllow"];
+
+function pseudoControls(css, list) {
+  const { withoutPseudos } = boxControls(css);
+  const tags = css.match(list)[0].trim().slice(":where(".length, -1).trim().split(/,\s*/);
+  const reduced = tags.filter(tag => !unpainted.includes(tag));
+  assert.equal(tags.length - reduced.length, unpainted.length);
+  const both = target => target + "::before, " + target + "::after";
+  // Keep the component exclusions in the outer block. Control for the
+  // different nesting of the second list by also testing all native names.
+  const separate = names => withoutPseudos.replace(list, match =>
+    "    " + both(":where(" + names.join(", ") + ")&") + " { box-sizing: border-box; }\n\n" + match);
+  return {
+    identical: css,
+    pseudoExclude: css.replace(both("&"), both(":not(:where(" + unpainted.join(", ") + "))&")),
+    pseudoNested: withoutPseudos.replace(list, match =>
+      "    :where(" + reduced.join(", ") + ")& { " + both("&") + " { box-sizing: border-box; } }\n\n" + match),
+    pseudoAll: separate(tags),
+    pseudoAllow: separate(reduced),
+    noPseudos: withoutPseudos,
+  };
+}
+
 // This intentionally targets the indentation of reset.css. Fail if rules are
 // added or cease to match their selector and first declaration.
 export function omissions(css, selection) {
   const list = /^    :where\(\s*a, abbr,[^{}]*?\)(?=& \{)/m;
   assert.match(css, list, "Update the native element list control");
+  if (selection === "pseudos") return pseudoControls(css, list);
   const leaves = css.replace(list, "");
   const blocks = [...leaves.matchAll(/^(    |      )(?:&|:where\()[^{}]*\{[^]*?^\1\}/gm)].map(match => match[0]);
   assert.equal(blocks.length, Object.keys(targets).length, "Update the reset rule inventory");

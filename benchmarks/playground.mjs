@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join, resolve, sep } from "node:path";
 import { chromium, firefox, webkit } from "@playwright/test";
-import { boxControls, omissions } from "./omissions.mjs";
+import { boxControls, omissions, pseudoVariants } from "./omissions.mjs";
 
 // Keep selector tracing separate from wall-clock measurements. See ADR-0018.
 const trace = process.argv.includes("--trace");
@@ -104,7 +104,7 @@ async function measure(browser) {
   assert.equal(shape.padding, "8px 12px");
   assert.ok(shape.value);
   for (const round of rounds) {
-    for (const id of ["current", "identical", "baseline", "nestedBox"]) {
+    for (const id of ["current", "identical", "baseline", "nestedBox", ...pseudoVariants]) {
       if (round[id]) assert.deepEqual(round[id].shape, shape, id + " changed the reference field or geometry");
     }
   }

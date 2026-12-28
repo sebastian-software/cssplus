@@ -36,6 +36,22 @@ npm run benchmark:report -- playground.json benchmark.json
 
 The last command writes the combined HTML and CSV beside the first input. Give each run a distinct filename using `OUTPUT`. Compare each variant to its own full reset. The report flags a difference in tree height or in the playground's dimensions and reference field. Equal probes cannot guarantee the same visual or component behavior. See the [alpha.15 study](results/omissions.md) for results, exact selections and the interaction between multiple rules.
 
+## Generated boxes
+
+Run the [paint inventory](../inventory/pseudos.mjs) with and without CSS Plus. The default command writes `pseudos.json` and a searchable `pseudos.html` beside it. Use `OUTPUT` to choose another JSON path. Pass `--verify` to replay the four selector variants and check the candidate exclusions against the current engines. This slower check is separate from the timing runs. Review any change in the observed set before changing the experiment.
+
+Use the same html+ build and optional Preflight fixture as in the version comparison below. Run the following sequentially on an idle machine.
+
+```sh
+npm run inventory:pseudos -- --verify
+OMIT=pseudos RUNS=21 REFERENCES=.fixtures/resets npm run benchmark:playground
+OMIT=pseudos RUNS=11 CASES=wide,deep,icons npm run benchmark
+OMIT=pseudos npm run benchmark:playground -- --trace
+npm run benchmark:report -- playground.json benchmark.json
+```
+
+`OMIT=pseudos` is a standalone panel. It includes a nested exclusion, a second nested positive list, two direct lists and a control without pseudo-element sizing. See [the results](results/pseudos.md) for the exact comparison and limits of the pixel probes.
+
 ## Comparing two versions
 
 Use a checkout containing the baseline commit. For the alpha.16 comparison, fetch the references as above and build the [html+ playground](https://github.com/sebastian-software/htmlplus/tree/abbd1c4435ef66a448845e472d6a4ef403dd360b) in a separate checkout at that revision. Run these commands from cssplus.
@@ -68,6 +84,7 @@ The [playground runner](playground.mjs) loads local assets from `HTMLPLUS_DIR/si
 | deep | 8,192 | 32 branches of 128 levels | All |
 | mixed | 8,192 | 128 branches of 32 levels, every fourth branch starts with a shadow host | Built-ins |
 | catalog | 16,384 | 1,024 articles with headings, links, lists and footers | All |
+| icons | 8,192 | 2,048 articles each containing one inline SVG, br and paragraph | `OMIT=pseudos` |
 
 Element counts exclude the common main wrapper, text nodes and the 32 shadow slots in the mixed case. Each chain level contributes a div and a paragraph. The next level is a sibling of the paragraph inside the div. The mixed case substitutes an x-item host with a default slot at the top of selected branches. This holds light DOM element counts fixed while introducing slot assignments. The mixed tree and catalog are synthetic layouts.
 

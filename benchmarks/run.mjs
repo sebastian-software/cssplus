@@ -3,7 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { cpus } from "node:os";
 import { basename } from "node:path";
 import { prepare } from "./fixture.mjs";
-import { omissions } from "./omissions.mjs";
+import { omissions, pseudoVariants } from "./omissions.mjs";
 import { styles } from "./variants.mjs";
 
 const engines = { chromium, firefox, webkit };
@@ -17,6 +17,7 @@ const shapes = [
 ];
 const diagnose = process.argv.includes("--diagnose");
 const omit = process.env.OMIT;
+if (omit === "pseudos") shapes.push({ id: "icons", count: 8192, levels: 3 });
 if (omit && diagnose) throw Error("Run OMIT and --diagnose separately");
 const controls = await styles(omit ? undefined : process.env.REFERENCES, diagnose);
 const css = omit ? { current: controls.current, ...omissions(controls.current, omit) } : controls;
@@ -66,7 +67,7 @@ for (const name of browsers) {
         for (const id of shuffle(panel)) {
           round[id] = await page.evaluate(key => window.runSample(key), id);
         }
-        if (round.current && ["identical", "baseline", "simple", "scoped", "legacy", "tags"].some(key =>
+        if (round.current && ["identical", "baseline", "simple", "scoped", "legacy", "tags", ...pseudoVariants].some(key =>
           !(shape.mixed && key === "legacy") &&
           round[key] && round.current.height !== round[key].height)) {
           throw Error("Control geometry diverged");

@@ -1,12 +1,16 @@
 # Browser test notes
 
-The 0.1.0-alpha.16 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field, atom and switch source modules at revision [c6d601d](https://github.com/sebastian-software/htmlplus/tree/c6d601d8cac2d96cfa47a7d4d01617e185312c1b). All pages ran headless at 1280 × 900 except the mobile text cases at 390 × 844. Each project ran 73 cases, including a CSS asset consistency check.
+The 0.1.0-alpha.16 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field, atom and switch source modules at revision [c6d601d](https://github.com/sebastian-software/htmlplus/tree/c6d601d8cac2d96cfa47a7d4d01617e185312c1b). Pages ran headless at 1280 × 900 except the mobile text cases at 390 × 844 and the generated box test at 1344 × 672. Each project ran 74 cases, including a CSS asset consistency check.
 
 | Engine | Passed | Skipped | Failed |
 | --- | ---: | ---: | ---: |
-| Chromium 156.0.8078.79 | 73 | 0 | 0 |
-| Firefox 153.0 | 73 | 0 | 0 |
-| Playwright WebKit 26.5 | 73 | 0 | 0 |
+| Chromium 156.0.8078.79 | 74 | 0 | 0 |
+| Firefox 153.0 | 74 | 0 | 0 |
+| Playwright WebKit 26.5 | 74 | 0 | 0 |
+
+## Generated boxes
+
+The [inventory tests](../tests/inventory.spec.mjs) measure colored pixels on both sides of a styled checkbox, a slot in an adopting root and fallback content. They also check loaded images, a custom host, both explicit opt-outs and an unmarked control. The [full paint inventory](../benchmarks/results/pseudos.md) runs separately across 159 cases and five style configurations, with and without CSS Plus.
 
 ## Native element list
 

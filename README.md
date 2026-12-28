@@ -133,6 +133,8 @@ npm run inventory
 
 `npm run build` creates the JS text export from `reset.css`. Tests and packing run this step automatically. The CSS file is the only source of reset rules.
 
+Run `npm run inventory:pseudos` to see which elements paint `::before` and `::after` with and without the reset. Open `pseudos.html` to inspect individual cases. The [generated box study](benchmarks/results/pseudos.md) compares narrower sizing selectors in three engines.
+
 When a decision changes, revise its [existing record](docs/adr/README.md#updating-a-decision) together with the affected CSS comments, examples and browser tests. For form work, [compare native controls with six pinned resets](docs/form-controls.md#reproduce) using `npm run inventory:forms` after fetching the references.
 
 The html+ tests run when `HTMLPLUS_DIR` points to a source checkout. CI checks out a pinned revision. For a local full run, follow [the integration guide](docs/integrations.md#html). The compiled Naos tests always run.

@@ -37,6 +37,7 @@
     "benchmark:fetch": "node benchmarks/fetch.mjs",
     "benchmark:report": "node benchmarks/report.mjs",
     "inventory": "node inventory/run.mjs",
+    "inventory:pseudos": "node inventory/run-pseudos.mjs",
     "inventory:forms": "node inventory/forms.mjs"
   },
   "devDependencies": {

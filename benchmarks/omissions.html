@@ -38,7 +38,7 @@ summary{cursor:pointer;font-weight:600}
 <main>
 <small>CSS Plus &nbsp; / &nbsp; Browser-Benchmark</small>
 <h1>Welche Regeln kosten Zeit?</h1>
-<p>Pro Variante entfällt ein Teil des Resets. Eine unveränderte Kopie zeigt, wie stark die Laufzeit bei identischem CSS schwankt. Alle Zeiten in Millisekunden.</p>
+<p id="intro">Pro Variante entfällt ein Teil des Resets. Eine unveränderte Kopie zeigt, wie stark die Laufzeit bei identischem CSS schwankt. Alle Zeiten in Millisekunden.</p>
 <div class="controls">
 <label>Messreihe<select id="series"></select></label>
 <label>Vorgang<select id="phase"></select></label>
@@ -61,6 +61,8 @@ summary{cursor:pointer;font-weight:600}
 const {entries} = /*DATA*/;
 const labels = {
   current:"Vollständiger Reset",identical:"Identische Kopie",app:"Anwendung allein",preflight:"Tailwind Preflight",
+  pseudoExclude:"7 Namen ausschließen",pseudoNested:"108 Namen · verschachtelt",
+  pseudoAll:"115 Namen · direkt",pseudoAllow:"108 Namen · direkt",
   baseline:"Vergleichsdatei",Boxes:"Box-Regel",Pseudos:"Box-Regel für Pseudoelemente",NativeList:"Positivliste der Elemente",
   Ancestors:"Vorfahrenprüfung",IsAncestor:"[is] an Vorfahren",SkipAncestor:"[data-reset-skip] an Vorfahren",BoxesOrAncestors:"Box-Regel und Vorfahrenprüfung",
   Controls:"Formulargruppe",Spacing:"Abstände und Rahmen",Text:"Textgruppe",Media:"Mediengruppe",Overlays:"Overlay-Gruppe",
@@ -73,9 +75,13 @@ const labels = {
   Dialog:"Dialogränder",Modal:"Modale Dialogränder",Popover:"Popover-Abstände und Rahmen",PopoverOpen:"Popover-Zentrierung"
 };
 const cases = {playground:"HTML Plus",small:"1.024 · 8 Ebenen",wide:"8.192 · 8 Ebenen",medium:"8.192 · 32 Ebenen",
-  deep:"8.192 · 128 Ebenen",mixed:"8.192 · mit Komponenten",catalog:"16.384 · Artikel"};
+  deep:"8.192 · 128 Ebenen",mixed:"8.192 · mit Komponenten",catalog:"16.384 · Artikel",icons:"8.192 · 50 % svg und br"};
 const phases = {ms:"Theme wechseln",mount:"Teilbaum einfügen",restyle:"Stile neu berechnen",patch:"512 Absätze ersetzen"};
 const $ = id => document.getElementById(id);
+if (entries.some(row => row.variant === "pseudoAllow")) {
+  document.title = document.querySelector("h1").textContent = "Lohnt sich eine kürzere Liste für ::before und ::after?";
+  $("intro").textContent = "CSS Plus Alpha 16 verwendet 115 Namen. Die Varianten sparen audio, br, iframe, svg, textarea, video und wbr aus. Vergleiche die beiden direkten Listen, um die Wirkung der sieben Namen bei gleichem Aufbau zu sehen. Die identische Kopie zeigt die Messschwankung.";
+}
 const fmt = n => n.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2});
 const key = row => [row.series, row.engine, cases[row.id] ?? row.id].join(" · ");
 const selected = () => entries.filter(row => key(row) === $("series").value);

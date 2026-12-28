@@ -1,9 +1,27 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { omissions } from "./omissions.mjs";
+import { omissions, unpainted } from "./omissions.mjs";
+import { names } from "../inventory/pseudos.mjs";
 
 const css = await readFile(new URL("../reset.css", import.meta.url), "utf8");
+
+test("the pseudo experiment changes only the two generated box selectors", () => {
+  const { identical, pseudoExclude, pseudoNested, pseudoAll, pseudoAllow, noPseudos } = omissions(css, "pseudos");
+  assert.equal(identical, css);
+  const filter = ":not(:where(" + unpainted.join(", ") + "))";
+  assert.equal(pseudoExclude.replaceAll(filter, ""), css);
+  const reduced = names.filter(name => !unpainted.includes(name));
+  const fullList = css.match(/:where\(\s*(a, abbr,[^()]+)\)&/)[1].trim().split(/,\s*/);
+  assert.deepEqual(fullList, names);
+  for (const [variant, tags] of [[pseudoAll, names], [pseudoAllow, reduced], [pseudoNested, reduced]]) {
+    const target = ":where(" + tags.join(", ") + ")&";
+    const selector = variant === pseudoNested
+      ? target + " { &::before, &::after { box-sizing: border-box; } }"
+      : target + "::before, " + target + "::after { box-sizing: border-box; }";
+    assert.equal(variant.replace("    " + selector + "\n\n", ""), noPseudos);
+  }
+});
 
 test("the native list is limited to boxes, hidden, focus and popover states", () => {
   const { noNativeList } = omissions(css, "NativeList");

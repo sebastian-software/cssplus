@@ -18,7 +18,14 @@ export function prepare({ styles, shape }) {
       <footer><p>Available now</p><nav><a href="#detail"><span>Details</span></a></nav><small>Updated</small></footer>`;
     for (let i = 0; i < count / 16; ++i) template.append(card.cloneNode(true));
   }
-  const branches = shape.id === "catalog" ? 0 : count / (levels * 2);
+  if (shape.id === "icons") {
+    // Half the nodes exercise the proposed exclusion. Keep patched p elements
+    // childless apart from text, like the other trees.
+    const card = document.createElement("article");
+    card.innerHTML = '<svg width="12" height="12"></svg>Sample<br><p>Detail</p>';
+    for (let i = 0; i < count / 4; ++i) template.append(card.cloneNode(true));
+  }
+  const branches = template.childElementCount ? 0 : count / (levels * 2);
   for (let b = 0; b < branches; ++b) {
     let parent = template;
     for (let d = 0; d < levels; ++d) {
@@ -42,7 +49,7 @@ export function prepare({ styles, shape }) {
     target.textContent = css;
     const values = [...probe.querySelectorAll("p")].map(el => getComputedStyle(el).marginTop);
     if (!target.sheet.cssRules.length && css) throw Error("No rules for " + id);
-    if (["current", "identical", "baseline", "scoped", "simple", "tags", "legacy"].includes(id)) {
+    if (id.startsWith("pseudo") || ["current", "identical", "baseline", "scoped", "simple", "tags", "legacy"].includes(id)) {
       const light = ["tags", "legacy"].includes(id) ? "16px" : "0px";
       const skipped = ["tags", "simple"].includes(id) ? "0px" : "16px";
       const expected = ["0px", light, light, skipped, skipped];

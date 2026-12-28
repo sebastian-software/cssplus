@@ -11,7 +11,7 @@ export const tags = `a abbr address area article aside audio b base bdi bdo bloc
   slot small source span strong style sub summary sup table tbody td template textarea tfoot th thead
   time title tr track u ul var video wbr`.split(/\s+/);
 
-const types = `hidden text search tel url email password date month week time datetime-local number
+export const types = `hidden text search tel url email password date month week time datetime-local number
   range color checkbox radio file submit image reset button`.split(/\s+/);
 
 export async function measure(page, css) {

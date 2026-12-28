@@ -25,6 +25,7 @@ In the [html+ playground measurements](../../benchmarks/results/selector-order.m
 - Expanding the parent into every rule retained the expensive checks. Splitting each list into individual selectors reduced attempts but greatly increased the size of the tested Vite output.
 - Keeping the former `&, &::before, &::after` inside the new native block introduced a redundant match for the element. In the [alpha.16 comparison](../../benchmarks/results/native-list.md) declaring `box-sizing` on that block and repeating it for `&::before, &::after` avoided 547 attempts in a Chromium trace. The extra declaration keeps the computed values independent of inheritance.
 - A universal box rule would also apply to custom hosts and explicit opt-outs. Removing generated boxes would change the size of styled decorations. Keep those variants as diagnostics only.
+- [Restricting generated boxes](../../benchmarks/results/pseudos.md) to the 108 names with visible markers yielded no consistent benefit in html+. An extra exclusion helped some trees dominated by the excluded names but added work on ordinary deep branches. Retain the shared native list.
 
 The [rule omission study](../../benchmarks/results/omissions.md) found that box sizing and ancestor matching share work. Removing either also avoids some of the cost attributed to the other. Keep `:is([is], [data-reset-skip]) *` in the exclusion. Writing `[is] *, [data-reset-skip] *` separately preserved the tested boundaries and helped deep trees in Chromium and Firefox, but slowed the same workload in WebKit. There was no consistent benefit in the html+ playground.
 
@@ -39,3 +40,4 @@ The [document tests](../../tests/document.spec.mjs) guard the source order and c
 - 2026-12-28 — Adopted local filters first in alpha.15 after comparing matching costs, layout, computed styles and bundled output. Retained the existing box rule.
 - 2026-12-28 — Retained the grouped ancestor check after measuring isolated rules, their interaction and a separate-selector alternative in all three engines.
 - 2026-12-28 — Limited the shared element list to general selectors in alpha.16 and changed the box rule to account for the additional nesting level.
+- 2026-12-28 — Compared nested and direct alternatives for pseudo-elements. Kept the shared rule and added a repeatable paint inventory.

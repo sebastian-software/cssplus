@@ -15,6 +15,9 @@ reset.js
 /benchmarks/results/*.html
 /benchmarks/results/*.csv
 !/benchmarks/results/omissions.csv
+!/benchmarks/results/pseudos.csv
 /inventory.html
 /inventory.json
 /forms.json
+/pseudos.json
+/pseudos.html

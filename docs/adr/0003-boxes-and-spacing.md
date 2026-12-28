@@ -16,6 +16,8 @@ Including padding and borders in the declared size makes adjoining boxes predict
 
 Set the property directly on the native element list and repeat it for nested `&::before, &::after`. The two declarations share the same exclusions. [ADR-0018](0018-selector-order.md) explains why repeating the declaration avoids another element match in the revised structure.
 
+Keep the same element names for generated boxes. The [generated content specification](https://www.w3.org/TR/css-pseudo-4/#generated-content) suppresses these boxes on replaced elements. An element's name alone cannot tell us whether the browser is showing replaced content. In the [paint inventory](../../benchmarks/results/pseudos.md), a loaded image had no markers, a broken image could paint both and a canvas could paint both with scripting disabled. A shorter list would need to track fallback states, author styling and browser changes.
+
 Browsers give fieldsets a minimum inline size of `min-content`. In a 180px form, an input with `size="40"` and `max-inline-size: 100%` caused the fieldset to reach 392px in Chromium, 436px in Firefox and 406px in WebKit. Clearing that minimum let both boxes fit the column. A fixed-size child can still overflow. The [layout tests](../../tests/layout.spec.mjs) exercise inputs and selects under this constraint and check the logical axis in vertical writing.
 
 ## Consequences
@@ -33,3 +35,4 @@ Applications must supply visible boundaries and separators. Setting only a borde
 - 2026-12-28 — Linked the forced color exception to the general border reset.
 - 2026-12-28 — Retained the shared rule after measuring the alternatives and checking both pseudo-elements on excluded subtrees.
 - 2026-12-28 — Moved element sizing onto the new native block in alpha.16. Generated boxes still receive their own declaration.
+- 2026-12-28 — Retained the same 115 targets after measuring visible generated boxes and narrower selectors.
