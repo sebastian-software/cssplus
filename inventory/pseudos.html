@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS Plus · Gezeichnete Pseudoelemente</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:32px 18px 64px;max-width:1060px;background:#f7f8f6;color:#122e37;font:16px/1.5 system-ui,sans-serif}
+h1{font-size:clamp(28px,4vw,48px);line-height:1.13;letter-spacing:-.04em;margin:12px 0 16px}
+p{max-width:82ch;margin:12px 0}small,summary{font-weight:650;color:#275c64}
+summary{cursor:pointer}details{margin:18px 0}
+fieldset{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 14px;padding:0;border:0}
+label{flex:1 1 190px;font-size:14px;font-weight:650}
+input,select{margin-top:5px;width:100%;background:white;color:inherit;font:inherit;padding:10px;border:1px solid #aebfc0;border-radius:6px}
+#counts{font-weight:600;max-width:none}
+table{width:100%;background:white;border-spacing:0;border-bottom:1px solid #d5e0dc;font-variant-numeric:tabular-nums}
+thead{position:sticky;top:0;background:#123341;color:white}
+th,td{font-size:14px;text-align:center;padding:8px 6px}
+tbody th,tbody td{border-top:1px solid #d5e0dc}
+tbody th,thead tr:first-child th:first-child{text-align:left;padding-left:14px}
+tbody th{font-family:ui-monospace,monospace;font-weight:500;overflow-wrap:anywhere;max-width:23vw}
+tbody td{color:#7a888b;width:12%}
+tbody tr:hover{background:#e8f5f4}
+.painted{background:#e0f1eb;color:#005947;font-weight:650}
+.before{color:#ffa4da}.after{color:#79e4ff}
+@media(max-width:600px){body{padding:18px 8px}th,td{font-size:11px;padding:7px 1px}
+tbody th,thead tr:first-child th:first-child{padding-left:4px}label{flex-basis:140px}}
+</style>
+<main>
+<small>CSS Plus &nbsp; / &nbsp; Browser-Inventar</small>
+<h1>Wo erscheinen ::before und ::after?</h1>
+<p>Jede Zahl gibt die längste sichtbare Farbspur in Pixeln an. Ein Strich bedeutet, dass in der Auswahl kein Marker sichtbar war. Die beiden Höchstwerte für ein Element können aus verschiedenen Tests stammen.</p>
+<details>
+<summary>Messmethode und Grenzen</summary>
+<p>Die Marker sind leere Inline-Blöcke mit 12 px Breite und je 2 px Innenabstand links und rechts. Mit <code>border-box</code> bleibt die Breite bei 12 px. Ohne Reset und bei den ausgenommenen Kontrollfällen beträgt sie normalerweise 16 px. Abschnitte können verdeckt oder abgeschnitten sein.</p>
+<p>Die Grundfälle verwenden den Reset und die Marker. Die weiteren Tests positionieren die Marker fest oder ändern am Element <code>display</code>, <code>appearance</code>, die Größe und den Überlauf. Bei <code>display: contents</code> sind die Marker fest positioniert. Die Auswahl „Einzelfälle“ trennt unter anderem geladene und defekte Bilder, Eingabetypen und Fallbacks ohne Skripte.</p>
+<p>Einige Fälle prüfen bewusst Grenzsituationen. <code>track:standalone</code> sitzt direkt im Body, <code>col:exposed</code> hat als Blöcke dargestellte Vorfahren. Das Ausbleiben eines Markers ist keine Garantie für alle Inhalte, Zustände oder Browser.</p>
+<p id="versions"></p>
+</details>
+<fieldset aria-label="Messwerte eingrenzen">
+<label>Element suchen<input type="search" id="search" placeholder="z. B. input"></label>
+<label>Stylesheet<select id="sheet"><option value="results">CSS Plus</option><option value="native">Ohne Reset</option></select></label>
+<label>Darstellung<select id="group">
+<option value="aggregate">Je Elementname</option><option value="basic">Nur Grundfälle</option>
+<option value="detail">Einzelfälle</option></select></label>
+<label>Versuchsaufbau<select id="mode">
+<option value="all">Alle Aufbauten</option><option value="flow">Normaler Fluss</option>
+<option value="fixed">Feste Marker</option><option value="styled">Element umgestaltet</option>
+<option value="styledFixed">Block + fest</option><option value="contents">display: contents</option></select></label>
+<label>Sichtbarkeit<select id="filter">
+<option value="all">Alle Ergebnisse</option><option value="none">Nirgends sichtbar</option>
+<option value="some">In 1–2 Engines</option><option value="each">In allen drei Engines</option>
+<option value="asym">Nur eine Seite</option></select></label>
+</fieldset>
+<p id="counts" aria-live="polite"></p>
+<p id="missing"></p>
+<table>
+<thead><tr><th rowspan="2" scope="col">Element</th><th colspan="2">Chromium</th><th colspan="2">Firefox</th><th colspan="2">WebKit</th></tr>
+<tr><th class="before">::before</th><th class="after">::after</th><th class="before">::before</th><th class="after">::after</th><th class="before">::before</th><th class="after">::after</th></tr></thead>
+<tbody></tbody>
+</table>
+</main>
+<script>
+const {out,names} = /*DATA*/;
+const $ = id => document.getElementById(id);
+const engines = Object.values(out);
+$("versions").textContent = Object.entries(out).map(([name,d]) => name+" "+d.version).join(" · ");
+const ids = Object.keys(engines[0].results);
+function render() {
+  const body = document.querySelector("tbody");
+  body.replaceChildren();
+  const group = $("group").value, mode = $("mode").value, filter = $("filter").value;
+  const keys = group === "detail" ? [...ids].sort() : names;
+  const search = $("search").value.trim().toLowerCase();
+  const missing = [];
+  let total = 0;
+  for (const key of keys) {
+    if (!key.includes(search)) continue;
+    const cases = group === "aggregate" ? ids.filter(id => id === key ||
+      (key !== "div" && id.startsWith(key+":"))) : [key];
+    const cells = engines.map(engine => {
+      const results = engine[$("sheet").value];
+      const pairs = cases.flatMap(id => mode === "all" ? Object.values(results[id]) : [results[id][mode]]);
+      return [0,1].map(side => Math.max(...pairs.map(pair => pair[side])));
+    });
+    const count = cells.filter(pair => pair.some(Boolean)).length;
+    if (filter === "none" && count || filter === "some" && (!count || count === 3) ||
+        filter === "each" && count !== 3 || filter === "asym" && !cells.some(([a,b]) => Boolean(a) !== Boolean(b))) continue;
+    total++;
+    if (!count) missing.push(key);
+    const tr = body.insertRow();
+    const label = tr.appendChild(document.createElement("th"));
+    label.scope = "row";
+    label.textContent = key;
+    for (const n of cells.flat()) {
+      const cell = tr.insertCell();
+      cell.textContent = n || "–";
+      if (n) cell.className = "painted";
+    }
+  }
+  $("counts").textContent = total+" Zeilen · "+(total-missing.length)+" mit Marker · "+missing.length+" ohne sichtbaren Marker";
+  $("missing").textContent = missing.length && missing.length <= 12 ? "Ohne Marker blieben " + missing.join(", ") + "." : "";
+}
+document.querySelector("fieldset").addEventListener("input", render);
+render();
+</script>
+</html>

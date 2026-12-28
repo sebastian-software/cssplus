@@ -1,12 +1,36 @@
 # Browser test notes
 
-The 0.1.0-alpha.14 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field, atom and switch source modules at revision [c6d601d](https://github.com/sebastian-software/htmlplus/tree/c6d601d8cac2d96cfa47a7d4d01617e185312c1b). All pages ran headless at 1280 × 900 except the mobile text cases at 390 × 844. Each project ran 70 cases, including a CSS asset consistency check.
+The 0.1.0-alpha.17 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field, atom and switch source modules at revision [c6d601d](https://github.com/sebastian-software/htmlplus/tree/c6d601d8cac2d96cfa47a7d4d01617e185312c1b). Pages ran headless at 1280 × 900 except the mobile text cases at 390 × 844 and the generated box test at 1344 × 672. Each project ran 75 cases, including a CSS asset consistency check.
 
 | Engine | Passed | Skipped | Failed |
 | --- | ---: | ---: | ---: |
-| Chromium 156.0.8078.79 | 70 | 0 | 0 |
-| Firefox 153.0 | 70 | 0 | 0 |
-| Playwright WebKit 26.5 | 70 | 0 | 0 |
+| Chromium 156.0.8078.79 | 75 | 0 | 0 |
+| Firefox 153.0 | 75 | 0 | 0 |
+| Playwright WebKit 26.5 | 75 | 0 | 0 |
+
+## Generated boxes
+
+Alpha.17 matched alpha.16 in all 152 element inventory cases per engine. The [transfer runner](../benchmarks/transfer.mjs) checked 22 states in each of three adoption contexts in all three engines. All 198 comparisons and 4,770 individual marker measurements agreed with the previous stylesheet, the forced fallback and the ungated variable approach. The fallback test substitutes an unsupported value in both feature queries.
+
+Chrome Headless Shell 145.0.7632.6 returned false for `CSS.supports("box-sizing", "revert-rule")`. It passed seven targeted checks covering light and shadow DOM, opt-outs, generated boxes, an html+ integration and Naos. Only the direct nested rule was active. A Vite 8.4.6 build of the package retained that behavior in Chromium 145 and matched all 152 inventory cases per current engine. Playwright WebKit is a test build, independent of the Safari release version. See the [performance comparison](../benchmarks/results/alpha17.md).
+
+The [inventory tests](../tests/inventory.spec.mjs) measure colored pixels on both sides of a styled checkbox, a slot in an adopting root and fallback content. They also check loaded images, a custom host, both explicit opt-outs and an unmarked control. The [full paint inventory](../benchmarks/results/pseudos.md) runs separately across 159 cases and five style configurations, with and without CSS Plus.
+
+The [document tests](../tests/document.spec.mjs) exercise separate overrides on the element and its decorations, and exempt elements with declarations in earlier layers and in the same layer. The [originating element comparison](../benchmarks/results/transfer.md) repeats these checks with live opt-outs, moves between subtrees and shadow roots that adopt the sheet independently.
+
+## Native element list
+
+Alpha.16 matched alpha.15 for all 152 inventory samples across 113 HTML element names in each engine. A separate Vite 8.4.6 build also matched the source for every recorded property and passed the four focused cases below in each engine. All six html+ integration tests per engine also passed with [abbd1c4](https://github.com/sebastian-software/htmlplus/tree/abbd1c4435ef66a448845e472d6a4ef403dd360b). These comparisons cover the [inventory](../inventory/measure.mjs) and complement the [performance measurements](../benchmarks/results/native-list.md).
+
+- The [component tests](../tests/components.spec.mjs) toggle both exclusions in the document and an adopting shadow root. They check a table, an input, a paragraph, hidden content and a custom child. Another case opens native, custom and excluded popovers. A lower layer makes accidental resets observable even when browser defaults would also center a popover.
+- The [keyboard tests](../tests/focus.spec.mjs) verify that a focusable custom host keeps its own ring while the native child gets the document ring. The [forced color tests](../tests/forced-colors.spec.mjs) cover an editor carrying the popover attribute.
+- The [benchmark tests](../benchmarks/omissions.test.mjs) check which selectors depend on the shared list. Run them with `node --test benchmarks/omissions.test.mjs`.
+
+## Selector order
+
+Alpha.15 applies [ADR-0018](adr/0018-selector-order.md) to all 30 nested local filters. The [inventory comparison](../benchmarks/README.md#comparing-two-versions) found identical native and reset values to alpha.14 for 152 samples covering 113 HTML element names in each engine. This checks the properties in [measure.mjs](../inventory/measure.mjs). It cannot establish equivalence for every possible page.
+
+The [document tests](../tests/document.spec.mjs) check both generated boxes on an ordinary element, a custom host, its native child, and the roots and descendants of both opt-outs. In alpha.15, all six [html+ tests](../tests/htmlplus.spec.mjs) per browser passed against [abbd1c4](https://github.com/sebastian-software/htmlplus/tree/abbd1c4435ef66a448845e472d6a4ef403dd360b). The [timing study](../benchmarks/results/selector-order.md) runs separately.
 
 ## Forced colors
 

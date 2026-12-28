@@ -15,6 +15,10 @@ Each document or shadow root independently adopts the reset. Apply the same elem
 
 A plain `div` hosting a shadow root follows the ordinary `div` rules. An unknown tag remains outside the target list. Its name has no effect on the rules for children. There is no registry lookup or list of permitted ancestor names. The two attribute exclusions still require an ancestor check.
 
+As of alpha.16, explicit element names provide this boundary for typed selectors. General selectors, including popovers and visible focus, share the [native element list](0018-selector-order.md). Adding a new attribute or state selector at the outer level could unintentionally style a host.
+
+Alpha.17 initializes one private custom property on every element, including excluded hosts. This prevents a parent from passing its reset decision to an excluded child. The [generated box rules](0018-selector-order.md#generated-boxes) leave that child's own sizing and the sizing of its decorations intact. Reserve `--_plus-pseudo-box` for this mechanism.
+
 ## Why
 
 Slot assignment changes where a node is displayed. The node stays in its original tree. With the former automatic exclusion, an unstyled paragraph could gain browser margins just by moving inside a custom tag. Headings, lists, controls and even the [hidden attribute](0010-hidden.md) could change behavior. A shared baseline makes ordinary page content predictable before and after upgrade. Inheritance through a slot, application styles and available space can still change its appearance.
@@ -32,3 +36,5 @@ The [component tests](../../tests/components.spec.mjs) cover upgrades, moving no
 - 2026-12-27 — Recorded the automatic boundary and the limits of the scope and performance experiments.
 - 2026-12-27 — Clarified line-height inheritance and local overrides in ADR-0011.
 - 2026-12-28 — Replaced implicit tag and slot boundaries with a shared native baseline and explicit subtree exceptions. Documented migration for component-owned controls.
+- 2026-12-28 — Documented how the smaller set of rules using the native element list preserves the same boundary.
+- 2026-12-28 — Reserved the internal generated-box property and documented initialization on excluded elements.

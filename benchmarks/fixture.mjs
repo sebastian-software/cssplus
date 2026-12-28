@@ -8,6 +8,14 @@ export function prepare({ styles, shape }) {
     x-item { display: block }
     .tone * { outline-color: rgb(10 20 30) }
   `;
+  if (shape.id === "decorated") {
+    app.textContent += `
+      main p::before, main p::after {
+        content: ""; display: inline-block; width: 12px; height: 8px; padding-inline: 2px;
+        background: currentColor;
+      }
+    `;
+  }
   const template = document.createElement("main");
   if (shape.id === "catalog") {
     // Two plain paragraphs per card keep the patch cost comparable.
@@ -18,12 +26,23 @@ export function prepare({ styles, shape }) {
       <footer><p>Available now</p><nav><a href="#detail"><span>Details</span></a></nav><small>Updated</small></footer>`;
     for (let i = 0; i < count / 16; ++i) template.append(card.cloneNode(true));
   }
-  const branches = shape.id === "catalog" ? 0 : count / (levels * 2);
+  if (shape.id === "icons") {
+    // Half the nodes exercise the proposed exclusion. Keep patched p elements
+    // childless apart from text, like the other trees.
+    const card = document.createElement("article");
+    card.innerHTML = '<svg width="12" height="12"></svg>Sample<br><p>Detail</p>';
+    for (let i = 0; i < count / 4; ++i) template.append(card.cloneNode(true));
+  }
+  const branches = template.childElementCount ? 0 : count / (levels * 2);
   for (let b = 0; b < branches; ++b) {
     let parent = template;
     for (let d = 0; d < levels; ++d) {
       const tag = mixed && !d && b % 4 === 0 ? "x-item" : "div";
       const container = document.createElement(tag);
+      if (shape.exclusions && !d) {
+        if (b % 4 === 1) container.setAttribute("data-reset-skip", "");
+        if (b % 4 === 2) container.setAttribute("is", "x-panel");
+      }
       const p = document.createElement("p");
       p.textContent = "Sample";
       container.append(p);
@@ -42,10 +61,18 @@ export function prepare({ styles, shape }) {
     target.textContent = css;
     const values = [...probe.querySelectorAll("p")].map(el => getComputedStyle(el).marginTop);
     if (!target.sheet.cssRules.length && css) throw Error("No rules for " + id);
-    if (["current", "scoped", "simple", "tags", "legacy"].includes(id)) {
+    if (id.startsWith("pseudo") || ["current", "identical", "baseline", "scoped", "simple", "tags", "legacy"].includes(id)) {
       const light = ["tags", "legacy"].includes(id) ? "16px" : "0px";
       const skipped = ["tags", "simple"].includes(id) ? "0px" : "16px";
       const expected = ["0px", light, light, skipped, skipped];
+      if (String(values) !== String(expected)) throw Error(id + " failed its boundary check: " + values);
+    }
+    if (Object.hasOwn(styles, "identical") && id.startsWith("no")) {
+      const plain = ["noSpacing", "noMargins"].includes(id) ? "16px" : "0px";
+      const both = ["noAncestors", "noBoxesOrAncestors"].includes(id);
+      const skip = both || id === "noSkipAncestor" ? "0px" : "16px";
+      const builtIn = both || id === "noIsAncestor" ? "0px" : "16px";
+      const expected = [plain, plain, plain, skip, builtIn];
       if (String(values) !== String(expected)) throw Error(id + " failed its boundary check: " + values);
     }
     checks[id] = values;

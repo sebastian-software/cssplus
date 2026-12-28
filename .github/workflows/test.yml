@@ -22,8 +22,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: node --test benchmarks/omissions.test.mjs
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run inventory
+      - run: npm run benchmark:transfer -- --verify
       - run: npm test -- --reporter=list,html
         env:
           HTMLPLUS_DIR: .fixtures/htmlplus
@@ -37,3 +39,4 @@ jobs:
             playwright-report/
             inventory.html
             inventory.json
+            transfer.json

@@ -5,93 +5,130 @@
     line-height: 1;
   }
 
-  /* ADR-0002. Reset native light DOM, including assigned nodes. Skip custom tags and explicit opt-outs. */
-  :where(
-    a, abbr, address, area, article, aside, audio, b, base, bdi, bdo, blockquote, body, br, button,
-    canvas, caption, cite, code, col, colgroup, data, datalist, dd, del, details, dfn, dialog, div,
-    dl, dt, em, embed, fieldset, figcaption, figure, footer, form, h1, h2, h3, h4, h5, h6, head,
-    header, hgroup, hr, html, i, iframe, img, input, ins, kbd, label, legend, li, link, main, map,
-    mark, menu, meta, meter, nav, noscript, object, ol, optgroup, option, output, p, picture, pre,
-    progress, q, rp, rt, ruby, s, samp, script, search, section, select, selectedcontent, slot,
-    small, source, span, strong, style, sub, summary, sup, table, tbody, td, template, textarea,
-    tfoot, th, thead, time, title, tr, track, u, ul, var, video, wbr, svg, math
-  ):not(:where(
+  /* ADR-0018. Stop the private value at each element, including exempt hosts. */
+  * {
+    --_plus-pseudo-box: initial;
+  }
+
+  @supports (box-sizing: revert-rule) {
+    ::before, ::after {
+      box-sizing: var(--_plus-pseudo-box, revert-rule);
+    }
+  }
+
+  /* ADR-0002. Apply both opt-outs to the originating element. */
+  /* ADR-0018. Keep each local filter immediately before &. */
+  :not(:where(
     [is], [data-reset-skip],
     :is([is], [data-reset-skip]) *
   )) {
-    /* ADR-0003. Include padding and borders in the declared size, even on images. */
-    &, &::before, &::after {
-      box-sizing: border-box;
-    }
-
-    /* ADR-0010. Keep hidden content out of ordinary layouts, but allow native reveal. */
-    &:where([hidden]:not([hidden="until-found" i])) {
-      display: none !important;
-    }
-
     /* ADR-0003. Let a fieldset shrink below the intrinsic width of its controls. */
-    &:where(fieldset) {
+    :where(fieldset)& {
       min-inline-size: 0;
     }
 
     /* ADR-0003. Remove outer spacing on both axes, including native control margins. */
-    &:where(
+    :where(
       body, h1, h2, h3, h4, h5, h6, p, blockquote, figure, pre, hr,
-      dl, dd, ul, ol, menu, fieldset, input, button, textarea, select,
-      dialog, [popover]
-    ) {
+      dl, dd, ul, ol, menu, fieldset, input, button, textarea, select, dialog
+    )& {
       margin: unset;
     }
 
     /* ADR-0008. Action controls share the padding reset with layout boxes. */
-    &:where(
-      html, body, fieldset, legend, ul, ol, menu, th, td, dialog, [popover],
+    :where(
+      html, body, fieldset, legend, ul, ol, menu, th, td, dialog,
       button, input:is([type=button i], [type=submit i], [type=reset i])
-    ) {
+    )& {
       padding: unset;
     }
 
-    &:where(hr, iframe, fieldset, input, button, textarea, select, progress, dialog, [popover]) {
+    :where(hr, iframe, fieldset, input, button, textarea, select, progress, dialog)& {
       border: unset;
     }
 
+    /* ADR-0018. Keep the native list for boxes and state selectors that can also match custom tags. */
+    :where(
+      a, abbr, address, area, article, aside, audio, b, base, bdi, bdo, blockquote, body, br, button,
+      canvas, caption, cite, code, col, colgroup, data, datalist, dd, del, details, dfn, dialog, div,
+      dl, dt, em, embed, fieldset, figcaption, figure, footer, form, h1, h2, h3, h4, h5, h6, head,
+      header, hgroup, hr, html, i, iframe, img, input, ins, kbd, label, legend, li, link, main, map,
+      mark, menu, meta, meter, nav, noscript, object, ol, optgroup, option, output, p, picture, pre,
+      progress, q, rp, rt, ruby, s, samp, script, search, section, select, selectedcontent, slot,
+      small, source, span, strong, style, sub, summary, sup, table, tbody, td, template, textarea,
+      tfoot, th, thead, time, title, tr, track, u, ul, var, video, wbr, svg, math
+    )& {
+      /* ADR-0003. Include padding and borders in the declared size, even on images. */
+      box-sizing: border-box;
+      --_plus-pseudo-box: border-box;
+
+      @supports not (box-sizing: revert-rule) {
+        &::before, &::after {
+          box-sizing: border-box;
+        }
+      }
+
+      /* ADR-0010. Keep hidden content out of ordinary layouts, but allow native reveal. */
+      :where([hidden]:not([hidden="until-found" i]))& {
+        display: none !important;
+      }
+
+      /* ADR-0013 and ADR-0014. Resolve the optional shared color at the focused element. */
+      :where(:focus-visible)& {
+        outline: 2px solid;
+        outline-color: var(--plus-ring, AccentColor);
+        outline-offset: 2px;
+      }
+
+      /* ADR-0003. Reset native popovers and restore centering when open. */
+      :where([popover])& {
+        margin: unset;
+        padding: unset;
+        border: unset;
+      }
+
+      :where(:popover-open)& {
+        margin: auto;
+      }
+    }
+
     /* ADR-0008. Keep native picker parts and option indentation. */
-    &:where(
+    :where(
       textarea, select,
       input:is(
         :not([type]), [type=""], [type=text i], [type=search i], [type=tel i], [type=url i],
         [type=email i], [type=password i], [type=number i], [type=date i], [type=time i],
         [type=datetime-local i], [type=month i], [type=week i]
       )
-    ) {
+    )& {
       padding: unset;
 
       /* ADR-0017. Keep empty fields visible before focus when the browser forces colors. */
       @media (forced-colors: active) {
         border: 1px solid FieldText;
 
-        &:where(:disabled) {
+        :where(:disabled)& {
           border-color: GrayText;
         }
       }
     }
 
     /* ADR-0005. Preserve native hiding and leave inline SVG icons inline. */
-    &:where(img, video, canvas):not(:where([hidden], [popover]:not(:popover-open))) {
+    :where(img, video, canvas)&:not(:where([hidden], [popover]:not(:popover-open))) {
       display: block;
     }
 
     /* Embedded documents and audio players keep their own block size. */
-    &:where(img, video, iframe, audio, embed, object) {
+    :where(img, video, iframe, audio, embed, object)& {
       max-inline-size: 100%;
     }
 
-    &:where(img, video) {
+    :where(img, video)& {
       block-size: auto;
     }
 
     /* ADR-0006. Keep cell borders attached to sticky headers. */
-    &:where(table) {
+    :where(table)& {
       border-collapse: separate;
       border-spacing: 0;
       text-indent: 0;
@@ -99,73 +136,66 @@
     }
 
     /* ADR-0007. Allow emergency breaks without changing language-specific hyphenation. */
-    &:where(p, h1, h2, h3, h4, h5, h6) {
+    :where(p, h1, h2, h3, h4, h5, h6)& {
       overflow-wrap: anywhere;
     }
 
     /* ADR-0009. Keep long lines intact and scroll inside the preformatted block. */
-    &:where(pre) {
+    :where(pre)& {
       overflow: auto;
       tab-size: 2;
     }
 
     /* ADR-0012. Normalize mobile text inflation at the document root. Keep zoom available. */
-    &:where(html:root) {
+    :where(html:root)& {
       -webkit-text-size-adjust: 100%;
       text-size-adjust: 100%;
     }
 
     /* ADR-0011. Set the multiplier once so local text styles can change it. */
-    &:where(body) {
+    :where(body)& {
       line-height: 1;
     }
 
     /* ADR-0004. Follow the author's type scale, including semantic headings. */
-    &:where(
+    :where(
       h1, h2, h3, h4, h5, h6, address, b, strong, cite, dfn, em, i, var,
       code, kbd, pre, samp, small, sub, sup, rt, table, th
-    ) {
+    )& {
       font: inherit;
     }
 
-    /* ADR-0013 and ADR-0014. Resolve the optional shared color at the focused element. */
-    &:where(:focus-visible) {
-      outline: 2px solid;
-      outline-color: var(--plus-ring, AccentColor);
-      outline-offset: 2px;
-    }
-
     /* ADR-0008. Keep native foreground, background and appearance together. */
-    &:where(button, input, select, optgroup, option, textarea),
-    &:where(input[type=file i])::file-selector-button {
+    :where(button, input, select, optgroup, option, textarea)&,
+    :where(input[type=file i])&::file-selector-button {
       font: inherit;
       letter-spacing: inherit;
     }
 
     /* ADR-0008. Cap wide controls without stretching small ones. Keep picker segments intact. */
-    &:where(
+    :where(
       textarea, select,
       input:is(
         :not([type]), [type=""], [type=text i], [type=search i], [type=tel i],
         [type=url i], [type=email i], [type=password i], [type=number i],
         [type=file i], [type=range i]
       )
-    ) {
+    )& {
       max-inline-size: 100%;
     }
 
     /* A fixed block size clips native select labels in WebKit. Leave listbox rows alone. */
-    &:where(select:not([multiple]):is(:not([size]), [size="1"])) {
+    :where(select:not([multiple]):is(:not([size]), [size="1"]))& {
       min-block-size: 1lh;
     }
 
     /* Chromium adds padding around the date and time segments inside the input. */
-    &:where(input)::-webkit-datetime-edit-fields-wrapper {
+    :where(input)&::-webkit-datetime-edit-fields-wrapper {
       padding: unset;
     }
 
     /* Match ordinary buttons and separate the filename in either direction. */
-    &:where(input[type=file i])::file-selector-button {
+    :where(input[type=file i])&::file-selector-button {
       padding: unset;
       border: unset;
       margin-inline: 0 0.25em;
@@ -175,33 +205,33 @@
       text-overflow: ellipsis;
     }
 
-    &:where(textarea) {
+    :where(textarea)& {
       resize: block;
     }
 
-    &:where(sub, sup) {
+    :where(sub, sup)& {
       vertical-align: baseline;
     }
 
-    &:where(s, del, ins, u, abbr) {
+    :where(s, del, ins, u, abbr)& {
       text-decoration: none;
     }
 
-    &:where(caption, th) {
+    :where(caption, th)& {
       text-align: inherit;
     }
 
     /* ADR-0004. Let list items inherit the marker chosen by the author on the list. */
-    &:where(ul, ol, menu) {
+    :where(ul, ol, menu)& {
       list-style: none;
     }
 
     /* ADR-0003. Restore centering without opening closed overlays. */
-    &:where(dialog) {
+    :where(dialog)& {
       margin-inline: auto;
     }
 
-    &:where(dialog:modal, :popover-open) {
+    :where(dialog:modal)& {
       margin: auto;
     }
   }

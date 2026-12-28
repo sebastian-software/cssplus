@@ -1,5 +1,73 @@
 import { test, expect, css, render } from "./helpers.mjs";
 
+test("typed and general rules respond to the same live exclusions in both trees", async ({ page }) => {
+  const content = `<section><table></table><input><p>Text</p>
+    <div hidden style="display:grid"></div><x-child hidden style="display:flex"></x-child></section>`;
+  await render(page, `<x-panel>${content}</x-panel>`, false);
+  const observations = await page.evaluate(({ css, content }) => {
+    const root = document.querySelector("x-panel").attachShadow({ mode: "open" });
+    root.innerHTML = "<slot></slot>" + content;
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(css);
+    const read = () => [document, root].map(tree => {
+      const style = tag => getComputedStyle(tree.querySelector(tag));
+      return [style("table").borderSpacing, style("input").borderWidth, style("p").marginTop,
+        style("p").boxSizing, style("div").display, style("x-child").display];
+    });
+    const native = read();
+    document.adoptedStyleSheets = [sheet];
+    root.adoptedStyleSheets = [sheet];
+    const reset = read();
+    const changes = [];
+    for (const attr of ["is", "data-reset-skip"]) {
+      for (const tree of [document, root]) tree.querySelector("section").setAttribute(attr, "x-panel");
+      changes.push(read());
+      for (const tree of [document, root]) tree.querySelector("section").removeAttribute(attr);
+      changes.push(read());
+    }
+    return { native, reset, changes };
+  }, { css, content });
+  const { native, reset, changes } = observations;
+  for (const [spacing, ...rest] of reset) {
+    expect(["0px", "0px 0px"]).toContain(spacing);
+    expect(rest).toEqual(["0px", "0px", "border-box", "none", "flex"]);
+  }
+  expect(changes).toEqual([native, reset, native, reset]);
+});
+
+test("native popovers reset and center while custom hosts and excluded popovers retain their styles", async ({ page }) => {
+  await render(page, `<x-card><p popover="manual">Native</p></x-card>
+  <x-popup popover="manual">Custom</x-popup>
+  <section data-reset-skip><p popover="manual">Skipped</p></section>
+  <div is="x-panel" popover="manual">Customized</div>`, false);
+  await page.addStyleTag({ content: `
+    @layer probe { :where([popover]) { margin: 13px; padding: 7px; border: 3px solid } }
+    ${css}` });
+  const panels = page.locator("[popover]");
+  const boxes = await panels.evaluateAll(nodes => {
+    customElements.define("x-popup", class extends HTMLElement {});
+    return nodes.map(el => {
+      const style = getComputedStyle(el);
+      const read = () => [style.paddingTop, style.borderTopWidth, style.marginTop];
+      const closed = read();
+      el.showPopover();
+      const open = read();
+      const rect = el.getBoundingClientRect();
+      const centered = Math.abs(rect.left + rect.width / 2 - innerWidth / 2) < 1 &&
+        Math.abs(rect.top + rect.height / 2 - innerHeight / 2) < 1;
+      el.hidePopover();
+      return { closed, open, centered };
+    });
+  });
+  expect(boxes[0].closed).toEqual(["0px", "0px", "0px"]);
+  expect(boxes[0].open.slice(0, 2)).toEqual(["0px", "0px"]);
+  expect(boxes[0].centered).toBe(true);
+  for (const box of boxes.slice(1)) {
+    expect(box.closed).toEqual(["7px", "3px", "13px"]);
+    expect(box.open).toEqual(box.closed);
+  }
+});
+
 test("hidden, fieldset and pre rules stay within the adopting tree", async ({ page }) => {
   const content = `<div hidden style="display:grid">Grid</div><fieldset></fieldset><pre>Code</pre>`;
   await render(page, `<x-box hidden style="display:block">${content}</x-box>

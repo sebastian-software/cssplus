@@ -37,7 +37,7 @@ details{padding:6px 0}summary{cursor:pointer;font-weight:600}
 <main>
 <header>
 <div class="tag">cssplus &nbsp; / &nbsp; Browser-Benchmark</div>
-<h1>Was kostet die Vorfahrenprüfung?</h1>
+<h1 id="title">Was kostet die Vorfahrenprüfung?</h1>
 <p>Wie verändern Baumtiefe und Elementzahl die Laufzeit? Verglichen werden die aktuelle CSS-Datei, Kontrollvarianten und die ausgewählten Referenzdateien.</p>
 </header>
 <div class="controls">
@@ -70,7 +70,7 @@ details{padding:6px 0}summary{cursor:pointer;font-weight:600}
 <script>
 const data = /*DATA*/;
 const $ = id => document.getElementById(id);
-const labels = {current:"Projekt-Reset", legacy:"Schutz wie α13", simple:"Ohne Prüfung", tags:"Nur Elementnamen", attrs:"Nur Attribute", scoped:"@scope", native:"Browserstandard",
+const labels = {current:"Projekt-Reset", baseline:"Vergleichsversion", legacy:"Schutz wie α13", simple:"Ohne Prüfung", tags:"Nur Elementnamen", attrs:"Nur Attribute", scoped:"@scope", native:"Browserstandard",
   effective:"@effective/css", previous:"@effective/css-reset", modern:"modern-normalize",
   normalize:"Normalize.css", new:"The New CSS Reset", preflight:"Tailwind Preflight"};
 const browsers = {chromium:"Chromium",firefox:"Firefox",webkit:"WebKit"};
@@ -78,6 +78,10 @@ const names = {catalog:"16.384 · 1.024 Artikelkarten", small:"1.024 · 8 Ebenen
   deep:"8.192 · 128 Ebenen",mixed:"8.192 · 32 Ebenen mit Komponenten"};
 const fmt = n => n.toLocaleString("de-DE",{minimumFractionDigits:1,maximumFractionDigits:1});
 const available = key => [...new Set(data.entries.map(row => row[key]))];
+if (data.comparison) {
+  Object.assign(labels, data.comparison);
+  $("title").textContent = "Wie schnell ist der Reset im Versionsvergleich?";
+}
 for (const id of available("engine")) $("browser").add(new Option(browsers[id],id));
 for (const id of available("id")) $("shape").add(new Option(names[id],id));
 if (available("id").includes("deep")) $("shape").value = "deep";
@@ -99,8 +103,9 @@ function draw() {
   const phase = $("phase").value, id = $("shape").value, engine = $("browser").value;
   const times = data.entries.filter(row => row.phase === phase);
   const selected = times.filter(row => row.id === id);
-  const control = selected.some(row => row.variant === "legacy") ? "legacy" : "simple";
-  $("comparisonTitle").textContent = control === "legacy" ?
+  const control = ["baseline", "legacy", "simple"].find(key => selected.some(row => row.variant === key));
+  $("comparisonTitle").textContent = control === "baseline" ?
+    labels.current + " im Verhältnis zu " + labels.baseline : control === "legacy" ?
     "Aktueller Reset im Verhältnis zum Light-DOM-Schutz aus Alpha 13" :
     "Aktueller Reset im Verhältnis zur Variante ohne Vorfahrenprüfung";
   $("overview").replaceChildren();
@@ -117,7 +122,7 @@ function draw() {
     node.children[2].textContent = fmt(a.median) + " / " + fmt(b.median) + " ms";
     $("overview").append(node);
   }
-  $("legend").textContent = id === "mixed" ? "Durch die geänderten Abstände unterscheiden sich hier auch die Layouts." :
+  $("legend").textContent = id === "mixed" && control === "legacy" ? "Durch die geänderten Abstände unterscheiden sich hier auch die Layouts." :
     "Median des aktuellen Resets geteilt durch den Median der Vergleichsvariante bei gleicher Höhe. 0,5× bedeutet die halbe Laufzeit.";
   const view = selected.filter(row => row.engine === engine);
   $("heading").textContent = browsers[engine] + " " + (view[0]?.version ?? "");
@@ -127,7 +132,7 @@ function draw() {
   rows("comparison",view.sort((a,b) => a.median-b.median));
   const depth = [];
   for (const shape of ["wide","medium","deep"]) {
-    for (const key of ["current","legacy","simple","scoped"]) {
+    for (const key of ["current","baseline","legacy","simple","scoped"]) {
       const row = times.find(r => r.engine === engine && r.id === shape && r.variant === key);
       if (row) depth.push({...row,name:row.levels+" · "+labels[key]});
     }

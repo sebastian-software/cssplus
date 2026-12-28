@@ -13,7 +13,7 @@ The source is public. This alpha of `@plus/css` is available as a local tarball 
 To build the tarball from source, run `npm ci` and `npm pack` in the cssplus checkout with Node.js 24. Install the resulting file in your application, adjusting the path as needed.
 
 ```sh
-npm install ../cssplus/plus-css-0.1.0-alpha.14.tgz
+npm install ../cssplus/plus-css-0.1.0-alpha.17.tgz
 ```
 
 ## Document
@@ -37,6 +37,7 @@ If you manage cascade layers, declare their order before loading the reset. In a
 ```
 
 - Native HTML elements and their generated boxes use `border-box`. A 100px image with an 8px border on each side stays 100px wide. Set `box-sizing: content-box` on an image to keep all 100px of content.
+- Override `box-sizing` on an element and its decorations independently. Browsers supporting [`revert-rule`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/revert-rule) reuse the element's reset decision for `::before` and `::after`. Other supported browsers use the direct selectors automatically. The internal `--_plus-pseudo-box` property is reserved for the reset. See [ADR-0018](docs/adr/0018-selector-order.md#generated-boxes).
 - Images and videos shrink to fit their container along the inline axis, with automatic block size. Both are blocks, as is `canvas`. Inline SVG icons keep their native display. Use `display: inline` for an inline image.
 - `iframe`, `audio`, `embed` and `object` also shrink along the inline axis. They keep their native display and existing block sizing. See [how to give a video frame an aspect ratio](docs/element-defaults.md#media).
 - Tables keep separate borders with zero spacing, reset text indentation and inherit the parent's border color. Use `border-collapse: collapse` for a shared grid.
@@ -133,6 +134,8 @@ npm run inventory
 
 `npm run build` creates the JS text export from `reset.css`. Tests and packing run this step automatically. The CSS file is the only source of reset rules.
 
+Run `npm run inventory:pseudos` to see which elements paint `::before` and `::after` with and without the reset. Open `pseudos.html` to inspect individual cases. The [generated box study](benchmarks/results/pseudos.md) compares narrower sizing selectors in three engines.
+
 When a decision changes, revise its [existing record](docs/adr/README.md#updating-a-decision) together with the affected CSS comments, examples and browser tests. For form work, [compare native controls with six pinned resets](docs/form-controls.md#reproduce) using `npm run inventory:forms` after fetching the references.
 
 The html+ tests run when `HTMLPLUS_DIR` points to a source checkout. CI checks out a pinned revision. For a local full run, follow [the integration guide](docs/integrations.md#html). The compiled Naos tests always run.
@@ -145,6 +148,10 @@ npm test -- --reporter=list,html
 To select an existing compatible executable, set `CHROMIUM_PATH`, `FIREFOX_PATH` or `WEBKIT_PATH`. The test pages run offline.
 
 ## Performance
+
+Alpha.16 limits the shared native element list to box sizing, hidden content, visible focus and popovers. Rules such as `:where(table)&` check the local element name and the two opt-outs. The [three-engine comparison](benchmarks/results/native-list.md) covers the playground, deep trees and the effect on generated CSS.
+
+Alpha.15 puts local filters before the shared nesting selector, for example `:where(table)&`. The [html+ playground comparison](benchmarks/results/selector-order.md) measured a drop from 22.97 to 12.48 ms per theme change in Chromium. This includes application code and synchronous layout. [ADR-0018](docs/adr/0018-selector-order.md) explains why the change preserves specificity and component boundaries.
 
 The [DOM benchmark](benchmarks/README.md) compares the CSS with the previous automatic boundary, a control without ancestor checks and six pinned reset files. Historical measurements cover the earlier layout-only alpha. The benchmark runs separately from functional tests. It does not change the distributed CSS.
 

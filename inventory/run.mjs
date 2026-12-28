@@ -1,8 +1,10 @@
 import { chromium, firefox, webkit } from "@playwright/test";
+import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { measure, tags } from "./measure.mjs";
 
 const css = await readFile(new URL("../reset.css", import.meta.url), "utf8");
+const baseline = process.env.BASELINE && await readFile(process.env.BASELINE, "utf8");
 const out = {};
 for (const engine of [chromium, firefox, webkit]) {
   const name = engine.name();
@@ -10,6 +12,14 @@ for (const engine of [chromium, firefox, webkit]) {
   try {
     const page = await browser.newPage({offline: true, viewport: {width: 1280, height: 900}});
     const samples = await measure(page, css);
+    if (baseline) {
+      const previous = await measure(page, baseline);
+      assert.equal(samples.length, previous.length);
+      for (const [index, sample] of samples.entries()) {
+        assert.deepEqual(sample, previous[index], name + " inventory changed for " + sample.label);
+      }
+      console.log(name, "matches", process.env.BASELINE);
+    }
     const missing = tags.filter(tag => !samples.some(row => row.tag === tag));
     if (missing.length) throw Error("Missing cases " + missing.join(", "));
     out[name] = { version: browser.version(), samples };

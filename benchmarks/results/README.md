@@ -1,5 +1,9 @@
 # Ancestor matching in the first alpha
 
+For alpha.17, see [generated boxes and the feature query](alpha17.md).
+
+For alpha.16, see [limiting the native element list](native-list.md), [testing shorter lists for generated boxes](pseudos.md) and [reusing the originating element's decision](transfer.md). For alpha.15, see [selector order](selector-order.md) and [omitting individual rules and groups](omissions.md).
+
 **Historical results.** [ADR-0002](../../docs/adr/0002-component-boundaries.md) replaced the automatic boundary in alpha.14. These measurements and recommendations describe the first alpha only.
 
 **Original recommendation.** Keep the automatic boundary behavior as a compatibility target. Rework its implementation before making this stylesheet the default for large applications. Both the initial insertion and full-tree restyle were expensive in deeply nested Chromium and Firefox fixtures. Changing exclusively to a document-level scope improved some measurements but introduced a large WebKit regression and would leave component-internal adoption unresolved.

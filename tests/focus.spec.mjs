@@ -30,6 +30,20 @@ test("Tab moves the ring between native controls, links and focusable containers
   await expect(button).toHaveCSS("outline-style", visible ? "solid" : "none");
 });
 
+test("a keyboard-focusable custom host keeps its own ring while native children reset", async ({ page }) => {
+  await render(page, '<x-card tabindex="0"><div tabindex="0">Child</div></x-card>', false);
+  await page.addStyleTag({ content: `
+    @layer probe { :where(:focus-visible) { outline: 4px dotted; outline-offset: 5px } }
+    ${css}` });
+  await page.evaluate(() => customElements.define("x-card", class extends HTMLElement {}));
+  await page.keyboard.press("Tab");
+  await expect(page.locator("x-card")).toBeFocused();
+  expect(await outline(page.locator("x-card"))).toEqual(["dotted", "4px", "5px"]);
+  await page.keyboard.press("Tab");
+  await expect(page.locator("div")).toBeFocused();
+  expect(await outline(page.locator("div"))).toEqual(ring);
+});
+
 test("the painted ring has two rows of accent and a two-pixel gap in both schemes", async ({ page }) => {
   // Compare to an independent color swatch in this browser, without assuming a fixed palette.
   await render(page, `<style>

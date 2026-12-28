@@ -4,6 +4,10 @@ import { test, expect, css, render } from "./helpers.mjs";
 test("the text export contains the complete CSS asset", () => {
   expect(css).toBe(readFileSync(new URL("../reset.css", import.meta.url), "utf8"));
   expect(css).not.toMatch(/@import/i);
+  // ADR-0018. Keep the local filter first without introducing a descendant combinator.
+  const rules = css.replace(/\/\*[^]*?\*\//g, "");
+  expect(rules).not.toMatch(/&\s*:where\(|\)\s+&/);
+  expect(rules).toContain(":where(table)&");
   // ADR-0010 reserves the only important declaration for the hidden attribute.
   expect(css.match(/!\s*important\b/gi)).toHaveLength(1);
   expect(css).toMatch(/display:\s*none\s*!important/);
@@ -199,11 +203,35 @@ test("type follows the parent independently of HTML rank and application overrid
   await expect(p).toHaveCSS("box-sizing", "content-box");
 });
 
-test("generated boxes opt into border-box without changing custom host pseudo-elements", async ({ page }) => {
-  await render(page, `<style>div::before, div::after, x-badge::before { content: "x" }</style>
-    <div></div><x-badge></x-badge>`);
-  const sizes = await page.evaluate(() => ["div", "x-badge"].map(selector =>
-    ["::before", "::after"].map(pseudo => getComputedStyle(document.querySelector(selector), pseudo).boxSizing)));
-  expect(sizes[0]).toEqual(["border-box", "border-box"]);
-  expect(sizes[1][0]).toBe("content-box");
-});
+for (const fallback of [false, true]) {
+  const mode = fallback ? "forced fallback" : "native feature detection";
+  test("elements and generated boxes share the same reset boundary with " + mode, async ({ page }) => {
+    const sheet = fallback ? css.replaceAll("(box-sizing: revert-rule)", "(box-sizing: unsupported-test-value)") : css;
+    if (fallback) expect(sheet).not.toBe(css);
+    await render(page, `<style>
+      @layer widget { .widget::before { box-sizing: border-box } }
+      @layer cssplus.reset { :where(.shared)::after { box-sizing: border-box } }
+      *::before, *::after { content: "x" }
+      .override::after { box-sizing: content-box }
+    </style>
+      <div></div><x-badge><span></span></x-badge>
+      <div is="x-panel"><span></span></div><div data-reset-skip><span></span></div>
+      <div style="box-sizing:content-box"></div><div class="override"></div>
+      <div data-reset-skip style="box-sizing:border-box">
+        <span class="widget"></span><span class="shared"></span>
+      </div>`, false);
+    await page.addStyleTag({ content: sheet });
+    const sizes = await page.locator("div, x-badge, span").evaluateAll(nodes =>
+      nodes.map(el => [null, "::before", "::after"].map(pseudo => getComputedStyle(el, pseudo).boxSizing)));
+    const reset = Array(3).fill("border-box");
+    const native = Array(3).fill("content-box");
+    // Sizing the originating element and either decoration are independent.
+    // Excluded boxes must retain earlier declarations even in the same layer.
+    expect(sizes).toEqual([
+      reset, native, reset, native, native, native, native,
+      ["content-box", "border-box", "border-box"], ["border-box", "border-box", "content-box"],
+      ["border-box", "content-box", "content-box"], ["content-box", "border-box", "content-box"],
+      ["content-box", "content-box", "border-box"],
+    ]);
+  });
+}

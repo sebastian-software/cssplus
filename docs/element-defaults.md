@@ -1,4 +1,4 @@
-# Element defaults in 0.1.0-alpha.14
+# Element defaults in 0.1.0-alpha.17
 
 Use this guide to inspect or override defaults. The [living decision records](adr/README.md) explain the choices, including the [cascade](adr/0001-package-and-cascade.md) and [component boundaries](adr/0002-component-boundaries.md).
 
@@ -9,6 +9,7 @@ Use this guide to inspect or override defaults. The [living decision records](ad
 | `margin: unset` | Margin does not inherit. Its initial value is zero. `margin: initial` and `margin: 0` give the same result here. All three are author declarations. |
 | `margin: revert` | Rolls back the author origin. An ordinary paragraph can regain its user or browser margins. |
 | `margin: revert-layer` | Rolls back the current cascade layer, potentially exposing another author layer. |
+| `box-sizing: revert-rule` | Discards the current rule for this property. A previous declaration in the same layer can still win. The [generated box fallback](adr/0018-selector-order.md#generated-boxes) uses this on excluded origins. |
 | `font: inherit` | Uses the parent font, including weight, style, size and line height. The heading level in the DOM stays the same. |
 | `border: unset` | Resets the border shorthand. The initial border style is none, so the computed width is zero. A later border style alone can expose the initial medium width. |
 | `box-sizing: border-box` | Declared width includes padding and borders. With content-box, both add to the specified content width. |

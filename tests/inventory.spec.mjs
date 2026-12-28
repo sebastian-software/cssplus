@@ -1,5 +1,24 @@
 import { test, expect, css } from "./helpers.mjs";
 import { measure, tags } from "../inventory/measure.mjs";
+import { painted, viewport, checkControls } from "../inventory/pseudos.mjs";
+
+test("generated boxes include padding in controls, fallback content and an opted-in shadow root", async ({ page }) => {
+  await page.setViewportSize(viewport);
+  const results = await painted(page, css, [
+    "div", "div:negative", "div:skip", "div:is", "x-host", "slot:shadow",
+    "input:checkbox", "img", "img:broken", "canvas", "canvas:no-script",
+  ]);
+  checkControls(results);
+  expect(results["slot:shadow"].flow).toEqual([12, 12]);
+  expect(results["input:checkbox"].styled).toEqual([12, 12]);
+  expect(results["canvas:no-script"].flow).toEqual([12, 12]);
+  expect(results.canvas.flow).toEqual([0, 0]);
+  expect(results.img.flow).toEqual([0, 0]);
+  // The broken-image fallback can paint generated boxes in some engines.
+  for (const pair of Object.values(results["img:broken"])) {
+    for (const width of pair) expect([0, 12]).toContain(width);
+  }
+});
 
 test("the element inventory catches new UA defaults and residual styles", async ({ page, browserName }, testInfo) => {
   const rows = await measure(page, css);
