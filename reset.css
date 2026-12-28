@@ -5,7 +5,7 @@
     line-height: 1;
   }
 
-  /* ADR-0002. Document selectors skip custom hosts and the light DOM they own. */
+  /* ADR-0002. Reset native light DOM, including assigned nodes. Skip custom tags and explicit opt-outs. */
   :where(
     a, abbr, address, area, article, aside, audio, b, base, bdi, bdo, blockquote, body, br, button,
     canvas, caption, cite, code, col, colgroup, data, datalist, dd, del, details, dfn, dialog, div,
@@ -16,18 +16,8 @@
     small, source, span, strong, style, sub, summary, sup, table, tbody, td, template, textarea,
     tfoot, th, thead, time, title, tr, track, u, ul, var, video, wbr, svg, math
   ):not(:where(
-    :not(
-      html, body, main, header, footer, nav, aside, section, article, search, dialog,
-      div, address, form, hgroup, h1, h2, h3, h4, h5, h6, p, pre, blockquote,
-      figure, figcaption, dl, dt, dd, li, ul, ol, menu, details, summary, head,
-      table, caption, colgroup, thead, tbody, tfoot, tr, td, th, fieldset, legend, picture,
-      a, span, button, label, slot, ins, del, map, object, canvas, noscript,
-      abbr, b, bdi, bdo, cite, code, data, dfn, em, i, kbd, mark, q, ruby,
-      rp, rt, s, samp, small, strong, sub, sup, time, u, var, output, video, audio,
-      datalist, select, optgroup, option, selectedcontent
-    ) *,
-    [is], [slot], [data-reset-skip],
-    :is([is], [slot], [data-reset-skip]) *
+    [is], [data-reset-skip],
+    :is([is], [data-reset-skip]) *
   )) {
     /* ADR-0003. Include padding and borders in the declared size, even on images. */
     &, &::before, &::after {

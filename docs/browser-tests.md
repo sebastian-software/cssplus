@@ -1,18 +1,18 @@
 # Browser test notes
 
-The 0.1.0-alpha.13 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field, atom and switch source modules at revision [c6d601d](https://github.com/sebastian-software/htmlplus/tree/c6d601d8cac2d96cfa47a7d4d01617e185312c1b). All pages ran headless at 1280 × 900 except the mobile text cases at 390 × 844. Each project ran 69 cases, including a CSS asset consistency check.
+The 0.1.0-alpha.14 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field, atom and switch source modules at revision [c6d601d](https://github.com/sebastian-software/htmlplus/tree/c6d601d8cac2d96cfa47a7d4d01617e185312c1b). All pages ran headless at 1280 × 900 except the mobile text cases at 390 × 844. Each project ran 70 cases, including a CSS asset consistency check.
 
 | Engine | Passed | Skipped | Failed |
 | --- | ---: | ---: | ---: |
-| Chromium 156.0.8078.79 | 69 | 0 | 0 |
-| Firefox 153.0 | 69 | 0 | 0 |
-| Playwright WebKit 26.5 | 69 | 0 | 0 |
+| Chromium 156.0.8078.79 | 70 | 0 | 0 |
+| Firefox 153.0 | 70 | 0 | 0 |
+| Playwright WebKit 26.5 | 70 | 0 | 0 |
 
 ## Forced colors
 
 The [forced color tests](../tests/forced-colors.spec.mjs) switch between a higher contrast preference, forced colors and ordinary rendering. They cover the input type list, buttons, file selection including its pseudo-element, select lists, disabled fieldsets and application overrides. Independent swatches resolve the engine's own `FieldText` and `GrayText` colors. At the top center of an empty input, a screenshot checks the 1px border before focus and the separate 2px ring and 2px gap after Tab.
 
-An opted-in shadow root gets the same border. The document rule skips custom hosts, their children and opt-outs. A [real html+ field](../tests/htmlplus.spec.mjs) retains its disabled styles. See [ADR-0017](adr/0017-forced-colors.md).
+An opted-in shadow root gets the same border. The document rule applies to assigned inputs in both kinds of slot. It skips custom tags and explicit opt-outs. A [real html+ field](../tests/htmlplus.spec.mjs) retains its disabled styles with the native stylesheet after the reset. See [ADR-0017](adr/0017-forced-colors.md).
 
 Emulation verifies the media query and rendering in these builds. WebKit left a separate color and shadow probe unchanged. Before release, check light and dark Windows contrast themes with empty, disabled, read-only and focused fields. Include compact buttons and file selection, which have no new border rule.
 
@@ -28,7 +28,7 @@ The [motion tests](../tests/reduced-motion.spec.mjs) compare the browser default
 
 The [focus tests](../tests/focus.spec.mjs) use Tab to visit a button, link, text input, checkbox, select, textarea and focusable div. A vertical pixel strip above a button verifies a two-pixel line matching an independent accent swatch and a two-pixel gap in both color schemes. The tests also check pointer behavior, application overrides, native restoration, opt-outs, shadow roots and slots. Forced-color emulation checks geometry and preserves the engine's original `forced-color-adjust` value. WebKit exposed no value for that property.
 
-The [shared token tests](../tests/htmlplus.spec.mjs) tab between a plain input and an html+ field. Setting `--plus-ring` on the form gives both the same green ring. A host override turns just the field purple. Removing the host and form declarations restores the inherited color first, then the field’s neutral gray and the plain input’s system accent. The standalone tests also cover an explicitly reset token, an opted-in shadow button and a projected button with a component-owned outline.
+The [shared token tests](../tests/htmlplus.spec.mjs) tab between a plain input and an html+ field with `native.css` loaded after the reset. Setting `--plus-ring` on the form gives both the same green ring. A host override turns just the field purple. Removing the host and form declarations restores the inherited color first, then the field’s neutral gray and the plain input’s system accent. The standalone tests also cover an explicitly reset token, an opted-in shadow button and a projected button that recovers its component outline when the host opts out.
 
 In a separate experiment, we sampled the rendered ring and adjacent solid surface after Tab at device scale 1. We calculated the WCAG contrast ratio from the resulting sRGB pixels. The values describe these environments. The test suite avoids hard-coding platform colors.
 
@@ -50,17 +50,22 @@ Playwright enables mobile emulation for Chromium and WebKit. Firefox uses a narr
 
 ## Which margins change?
 
-The test component sets a 13px host padding and a 17px margin for both kinds of slotted paragraph. Its internal paragraph has its own 19px margin. The first three rows below are measured by the same test. The negative control is a deliberately universal rule in a layer.
+The test component sets a 13px host padding and a 17px margin for both kinds of slotted paragraph. Its internal paragraph has its own 19px margin. The [same test](../tests/components.spec.mjs) measures all four cases. The negative control is a deliberately universal rule in a layer.
 
 | Styles | Host padding | Named slot | Default slot | Internal paragraph |
 | --- | ---: | ---: | ---: | ---: |
 | Component alone | 13px | 17px | 17px | 19px |
-| Document reset | 13px | 17px | 17px | 19px |
+| Document reset | 13px | 0px | 0px | 19px |
+| Reset with `data-reset-skip` on host | 13px | 17px | 17px | 19px |
 | Universal control added | 0px | 0px | 0px | 19px |
 
-The [cascade context rule](https://www.w3.org/TR/css-cascade-5/#cascade-context) gives normal outer author declarations priority over competing inner declarations. A low layer and zero specificity still allow accidental changes to a host or its assigned children. The document reset avoids matching these custom hosts and assigned children. Inherited values can still reach them.
+The [cascade context rule](https://www.w3.org/TR/css-cascade-5/#cascade-context) gives normal outer author declarations priority over competing inner declarations. The document reset skips custom tags and matches their native children. Inheritance through a slot can still change the result.
 
-An early experiment used `@scope (:root, :host)` with a lower limit on unknown elements. On this Firefox build, native paragraphs in the shadow root retained their default margin. The same probe reset them in Chromium and WebKit. The current CSS checks ancestors via selectors in each tree and works with inline styles and constructed sheets in the tested builds.
+An early experiment used `@scope (:root, :host)` with a lower limit on unknown elements. On this Firefox build, native paragraphs in the shadow root retained their default margin. The same probe reset them in Chromium and WebKit. The current CSS checks only `[is]` and `[data-reset-skip]` on ancestors. Inline stylesheets and constructed sheets both work in the tested builds.
+
+### What happens to html+ fields?
+
+In the [html+ tests](../tests/htmlplus.spec.mjs) a registered field's native input, textarea and select have a 0px border and 0px padding with the document reset alone. Adding `@plus/html/native.css` in the same tree after the reset restores a 1px border and 8px vertical and 12px horizontal padding at a 16px root size. The unwrapped input keeps its zero padding. Edits survive the stylesheet change and submission. A host opt-out preserves the slotted input's original padding even without the native stylesheet.
 
 ## Which line height reaches the component?
 
@@ -81,7 +86,7 @@ The [html+ test](../tests/htmlplus.spec.mjs) also checks host box sizing. A sepa
 
 The [decision index](adr/README.md) links the rationale to these checks. The [separate form comparison](form-controls.md) measures six other resets and exercises textarea handles in two writing modes. It runs independently of the regression suite.
 
-- [Component tests](../tests/components.spec.mjs) cover an unregistered tag, upgrades, light DOM, slot reassignment, moving a paragraph, an explicit boundary, an unmarked native host, open and closed roots, fallback content, nested components and an opt-in slot rule. Hidden content, fieldsets, embedded media and preformatted blocks are checked before and after shadow-root adoption. A bare div keeps its host padding, while a paragraph projected into it is still reset.
+- [Component tests](../tests/components.spec.mjs) cover an unregistered tag, upgrades, light DOM, slot reassignment, moving a paragraph, an explicit boundary, an unmarked native host, open and closed roots, fallback content, nested components and an opt-in slot rule. Hidden content, fieldsets, embedded media and preformatted blocks are checked before and after shadow-root adoption. A bare div and its projected paragraph receive the reset unless an explicit exception applies.
 - [Document tests](../tests/document.spec.mjs) check declared layer order, RTL, vertical text, native form controls, keyboard focus, overlay geometry, image widths, generated boxes, marker removal on nested lists, restored numbering, cascade keywords and application overrides. Tests exercise `hidden` with competing grid and inline styles, attribute removal and fragment navigation into `hidden="UNTIL-FOUND"`.
 - [Form tests](../tests/forms.spec.mjs) cover padding and type changes, inherited tracking, light and dark control palettes, disabled and read-only states, number stepping, form data, single and multiple selects, file selection and RTL spacing, narrow block and grid columns, doubled font sizes, range keys, textarea rows, writing modes and component isolation.
 - [Layout tests](../tests/layout.spec.mjs) check fieldsets in narrow columns, tab positions and scrolling inside preformatted blocks, image and video sizing, iframe and audio dimensions, PNG embeds and objects, vertical writing, hidden media, table gaps, and a painted sticky header border after scrolling. Flex cases cover a German compound, raw and linked URLs, Arabic and Japanese. The tests verify discretionary breaks and author control over hyphenation without assuming an installed dictionary.
@@ -90,4 +95,4 @@ The [decision index](adr/README.md) links the rationale to these checks. The [se
 
 ## Before a stable release
 
-Test Safari on macOS and iOS, Android devices, forced colors, zoom, find-in-page with hidden-until-found and screen reader behavior. In particular, check how VoiceOver announces lists without markers, with and without an explicit list role. Measure selector matching on large and deeply nested applications. Check minimum supported browser versions and revisit the HTML ancestor list when adding elements. No upstream repository changes or registry publication are required for these checks.
+Test Safari on macOS and iOS, Android devices, forced colors, zoom, find-in-page with hidden-until-found and screen reader behavior. In particular, check how VoiceOver announces lists without markers, with and without an explicit list role. Measure selector matching on large and deeply nested applications. Check minimum supported browser versions and review the native target list when adding elements. No upstream repository changes or registry publication are required for these checks.

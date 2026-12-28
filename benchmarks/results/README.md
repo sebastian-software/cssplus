@@ -1,6 +1,8 @@
 # Ancestor matching in the first alpha
 
-**Recommendation.** Keep the automatic boundary behavior as a compatibility target. Rework its implementation before making this stylesheet the default for large applications. Both the initial insertion and full-tree restyle were expensive in deeply nested Chromium and Firefox fixtures. Changing exclusively to a document-level scope improved some measurements but introduced a large WebKit regression and would leave component-internal adoption unresolved.
+**Historical results.** [ADR-0002](../../docs/adr/0002-component-boundaries.md) replaced the automatic boundary in alpha.14. These measurements and recommendations describe the first alpha only.
+
+**Original recommendation.** Keep the automatic boundary behavior as a compatibility target. Rework its implementation before making this stylesheet the default for large applications. Both the initial insertion and full-tree restyle were expensive in deeply nested Chromium and Firefox fixtures. Changing exclusively to a document-level scope improved some measurements but introduced a large WebKit regression and would leave component-internal adoption unresolved.
 
 The tests used the CSS from commit `68c0f74` on Linux with Chromium 156.0.8078.79, Playwright Firefox 153.0 and Playwright WebKit 26.5. Each time below is a median in milliseconds from seven rounds after warm-up. The [method](../README.md) explains the fixtures and limits. [Raw measurements](benchmark.json) include the shuffled order and computed heights.
 

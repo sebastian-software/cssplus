@@ -1,6 +1,6 @@
 # ADR-0010 · Honor the hidden attribute
 
-**accepted** · Created 2026-12-27 · Updated 2026-12-27 · [Living decisions](README.md)
+**accepted** · Created 2026-12-27 · Updated 2026-12-28 · [Living decisions](README.md)
 
 ## Decision
 
@@ -14,10 +14,11 @@ The [HTML hidden state](https://html.spec.whatwg.org/multipage/interaction.html#
 
 ## Consequences
 
-To reveal an element, remove the attribute or assign `element.hidden = false`. The string `hidden="false"` still hides it. The rule takes precedence over normal inline styles. Competing important declarations still follow the cascade. Custom hosts, projected children and opted-out subtrees retain their existing behavior.
+To reveal an element, remove the attribute or assign `element.hidden = false`. The string `hidden="false"` still hides it. The rule takes precedence over normal inline styles. Competing important declarations still follow the cascade. Supported native children follow this rule even when assigned to a slot. Custom hosts and opted-out subtrees retain their existing behavior.
 
 The [document tests](../../tests/document.spec.mjs) exercise competing styles, toggles, mixed-case keywords and a real fragment link. The [component tests](../../tests/components.spec.mjs) verify isolation and shadow-root adoption. Browser search interfaces still need separate checks.
 
 ## Changes
 
 - 2026-12-27 — Accepted the narrow cascade exception while preserving native reveal and component boundaries.
+- 2026-12-28 — Applied hidden semantics to native light DOM under ADR-0002.

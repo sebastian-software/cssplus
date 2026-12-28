@@ -5,10 +5,10 @@ import { test, expect, css, render } from "./helpers.mjs";
 const checkout = process.env.HTMLPLUS_DIR;
 test.skip(!checkout, "Set HTMLPLUS_DIR to the htmlplus checkout. See docs/integrations.md.");
 
-function bundle() {
+function bundle(contents = 'import "./elements/field.ts"; import "./elements/atom.ts"; import "./elements/switch.ts";') {
   return buildSync({
     stdin: {
-      contents: 'import "./elements/field.ts"; import "./elements/atom.ts"; import "./elements/switch.ts";',
+      contents,
       resolveDir: resolve(checkout, "src"),
     },
     bundle: true,
@@ -17,11 +17,47 @@ function bundle() {
   }).outputFiles[0].text;
 }
 
+// Use the same CSS export as the html+ package build, even in a source-only CI checkout.
+async function addNativeStyles(page) {
+  await page.addScriptTag({ content: bundle(`
+    import { nativeStyles } from "./native-styles.ts";
+    const style = document.createElement("style");
+    style.textContent = nativeStyles;
+    document.head.append(style);
+  `) });
+}
+
+test("html+ editors follow the document reset unless opted out or styled in the document", async ({ page }) => {
+  await render(page, `<form>
+    <input id="plain">
+    <hplus-field><input name="name" value="Ada"></hplus-field>
+    <hplus-field><textarea></textarea></hplus-field>
+    <hplus-field><select><option>One</option></select></hplus-field>
+    <hplus-field data-reset-skip><input></hplus-field>
+  </form>`);
+  await page.addScriptTag({ content: bundle() });
+  const editors = page.locator("hplus-field:not([data-reset-skip]) > :is(input, textarea, select)");
+  const boxes = () => editors.evaluateAll(nodes => nodes.map(node => {
+    const s = getComputedStyle(node);
+    return [s.borderWidth, s.padding];
+  }));
+  expect(await boxes()).toEqual(Array(3).fill(["0px", "0px"]));
+  await expect(page.locator("[data-reset-skip] input")).toHaveCSS("padding", "8px 12px");
+  await editors.first().fill("Grace");
+  await addNativeStyles(page);
+  expect(await boxes()).toEqual(Array(3).fill(["1px", "8px 12px"]));
+  await expect(page.locator("#plain")).toHaveCSS("padding", "0px");
+  expect(await page.locator("form").evaluate(form => new FormData(form).get("name"))).toBe("Grace");
+  await page.addStyleTag({ content: ":where(hplus-field > input) { padding: 3px }" });
+  await expect(editors.first()).toHaveCSS("padding", "3px");
+});
+
 test("a native input and an html+ field share a ring and retain independent defaults", async ({ page }) => {
   await render(page, `<form>
     <input id="plain"><hplus-field><input id="projected"></hplus-field>
   </form>`);
   await page.addScriptTag({ content: bundle() });
+  await addNativeStyles(page);
   const form = page.locator("form");
   const plain = page.locator("#plain");
   const projected = page.locator("#projected");
@@ -70,7 +106,10 @@ test("html+ field and atom keep native form behavior, tokens and projected conte
   });
   const baseline = await read();
   await page.addStyleTag({ content: css });
-  expect(await read()).toEqual(baseline);
+  await addNativeStyles(page);
+  const [fieldHost, editor, atomHost, svg, internalSpan] = baseline;
+  const icon = { ...svg, boxSizing: "border-box" };
+  expect(await read()).toEqual([fieldHost, editor, atomHost, icon, internalSpan]);
   await page.evaluate(css => {
     const sheet = new CSSStyleSheet();
     sheet.replaceSync(css);
@@ -94,7 +133,6 @@ test("html+ field and atom keep native form behavior, tokens and projected conte
     host.shadowRoot.append(style);
   });
   await expect(atom).toHaveCSS("line-height", "32px");
-  const [fieldHost, editor, atomHost, icon, internalSpan] = baseline;
   expect(await read()).toEqual([fieldHost, editor, atomHost, icon,
     { ...internalSpan, boxSizing: "border-box" }]);
   await field.evaluate(el => el.focus());
@@ -134,6 +172,7 @@ test("an opted-in form coordinates native colors and slotted html+ tokens", asyn
     <hplus-field><input name="city" aria-label="City"></hplus-field>
   </form>`);
   await page.addScriptTag({ content: bundle() });
+  await addNativeStyles(page);
   await page.addStyleTag({ content: `form {
     color-scheme: light dark;
     --plus-background: light-dark(#fff, #171717);
@@ -153,7 +192,7 @@ test("an opted-in form coordinates native colors and slotted html+ tokens", asyn
   expect(await page.locator("form").evaluate(el => new FormData(el).get("city"))).toBe("Berlin");
 });
 
-test("forced colors keep a projected html+ field under component control", async ({ page }) => {
+test("html+ native.css preserves disabled editor styles in forced colors", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await render(page, `<input id="plain"><hplus-field><input disabled></hplus-field>`, false);
   await page.addScriptTag({ content: bundle() });
@@ -165,6 +204,7 @@ test("forced colors keep a projected html+ field under component control", async
   });
   const baseline = await styles();
   await page.addStyleTag({ content: css });
+  await addNativeStyles(page);
   expect(await styles()).toEqual(baseline);
   await expect(page.locator("#plain")).toHaveCSS("border-width", "1px");
 });

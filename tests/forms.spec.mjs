@@ -190,7 +190,7 @@ test("narrow fields still accept edits, selections, slider keys and file uploads
   })).toEqual({ name: "Alexandria", note: "A note", city: "San Francisco", level: "51", upload: filename, width: 120 });
 });
 
-test("form rules respect projected content, skipped subtrees and shadow-root adoption", async ({ page }) => {
+test("form rules apply to projected controls and respect opt-outs and shadow adoption", async ({ page }) => {
   const fields = '<input type="search"><textarea></textarea><input type="file"><select></select>';
   await render(page, `<x-edit>${fields}</x-edit><section data-reset-skip>${fields}</section>`, false);
   await page.locator("x-edit").evaluate((host, fields) => {
@@ -208,12 +208,12 @@ test("form rules respect projected content, skipped subtrees and shadow-root ado
   });
   const before = await read();
   await page.addStyleTag({ content: css });
-  expect(await read()).toEqual(before);
+  const reset = ["0px", expect.stringMatching(/^(block|vertical)$/), "0px", Array(4).fill("100%")];
+  expect(await read()).toEqual([reset, before[1], before[2]]);
   await page.locator("x-edit").evaluate((host, css) => {
     const sheet = new CSSStyleSheet();
     sheet.replaceSync(css);
     host.shadowRoot.adoptedStyleSheets = [sheet];
   }, css);
-  expect(await read()).toEqual([before[0], before[1],
-    ["0px", expect.stringMatching(/^(block|vertical)$/), "0px", Array(4).fill("100%")]]);
+  expect(await read()).toEqual([reset, before[1], reset]);
 });

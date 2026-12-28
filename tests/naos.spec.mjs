@@ -38,7 +38,10 @@ test("Naos imports the text entry and shares one sheet across mounted instances"
     };
   }, tag);
   expect(values).toEqual({ sheet: 1, shared: true, padding: "8px",
-    margin: "0px 0px 6px", body: "0px", slot: "15px" });
+    margin: "0px 0px 6px", body: "0px", slot: "0px" });
+  await page.locator(tag).first().evaluate(el => el.setAttribute("data-reset-skip", ""));
+  await expect(page.getByText("Given")).toHaveCSS("margin", "15px");
+  await expect(page.locator(tag).first().locator("h2")).toHaveCSS("margin", "0px 0px 6px");
 });
 
 test("Naos prerenders inline CSS and reuses the same styled nodes on hydration", async ({ page }) => {

@@ -93,7 +93,7 @@ test("clears list markers and indentation and lets authors restore numbering", a
     return [list.margin, list.padding, item.display, item.listStyleType, item.listStyleImage, item.listStylePosition];
   }));
   expect(lists).toEqual(Array(5).fill(["0px", "0px", "list-item", "none", "none", "outside"]));
-  await expect(page.locator("x-card li")).toHaveCSS("list-style-type", "decimal");
+  await expect(page.locator("x-card li")).toHaveCSS("list-style-type", "none");
   await page.addStyleTag({ content: ":where(main ol) { list-style: decimal; padding-inline-start: 2em }" });
   await expect(page.locator("main ol > li")).toHaveCSS("list-style-type", "decimal");
   await expect(page.locator("main ol")).toHaveCSS("padding-inline-start", "32px");

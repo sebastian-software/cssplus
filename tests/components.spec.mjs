@@ -23,16 +23,17 @@ test("hidden, fieldset and pre rules stay within the adopting tree", async ({ pa
   expect(before.host).toBe("block");
   expect(before.light[0]).toBe("grid");
   await page.addStyleTag({ content: css });
-  expect(await read()).toEqual(before);
+  const reset = ["none", "0px", "2", "auto"];
+  expect(await read()).toEqual({ ...before, assigned: "none", light: reset });
   await host.evaluate((node, css) => {
     const sheet = new CSSStyleSheet();
     sheet.replaceSync(css);
     node.shadowRoot.adoptedStyleSheets = [sheet];
   }, css);
-  expect(await read()).toEqual({ ...before, inside: ["none", "0px", "2", "auto"] });
+  expect(await read()).toEqual({ ...before, assigned: "none", light: reset, inside: reset });
 });
 
-test("document styles preserve host, named slots, default slots and their subtrees", async ({ page }) => {
+test("document resets named and default slots and descendants while preserving the host and internals", async ({ page }) => {
   await render(page, `<x-card><p slot="caption">Name</p><p>Body</p>
     <section><p>Nested</p></section></x-card><p>Outside</p>`, false);
   await page.evaluate(() => {
@@ -60,13 +61,22 @@ test("document styles preserve host, named slots, default slots and their subtre
   const before = await read();
   expect(before).toEqual(["13px", "content-box", "17px", "17px", "16px", "19px"]);
   await page.addStyleTag({ content: css });
+  expect(await read()).toEqual(["13px", "content-box", "0px", "0px", "0px", "19px"]);
+  const host = page.locator("x-card");
+  const caption = host.locator('[slot="caption"]');
+  await caption.evaluate(el => el.setAttribute("data-reset-skip", ""));
+  expect(await read()).toEqual(["13px", "content-box", "17px", "0px", "0px", "19px"]);
+  await caption.evaluate(el => el.removeAttribute("data-reset-skip"));
+  await host.evaluate(el => el.setAttribute("data-reset-skip", ""));
   expect(await read()).toEqual(before);
+  await host.evaluate(el => el.removeAttribute("data-reset-skip"));
+  await expect(caption).toHaveCSS("margin", "0px");
   await expect(page.locator("body > p")).toHaveCSS("margin", "0px");
   await page.addStyleTag({ content: "@layer control { :where(*) { margin:0; padding:0; box-sizing:border-box } }" });
   expect(await read()).toEqual(["0px", "border-box", "0px", "0px", "0px", "19px"]);
 });
 
-test("protects light DOM before registration, during upgrade and after reparenting", async ({ page }) => {
+test("light DOM keeps the document reset before upgrade, on slot changes and after reparenting", async ({ page }) => {
   await render(page, `<main><p>Moving</p></main><x-late><section><p>Late</p></section></x-late>
     <x-light><figure>Light</figure></x-light>`);
   const result = await page.evaluate(() => {
@@ -94,19 +104,21 @@ test("protects light DOM before registration, during upgrade and after reparenti
     values.push(margin(p));
     return values;
   });
-  expect(result).toEqual(["16px", "0px", "16px", "16px", "21px", "21px", "other", "0px"]);
+  expect(result).toEqual([...Array(6).fill("0px"), "other", "0px"]);
 });
 
-test("recognizes explicit boundaries and documents the native host limit", async ({ page }) => {
+test("only is and data-reset-skip protect native hosts and their descendants", async ({ page }) => {
   await render(page, `<div id="bare"><p>Body</p></div><div data-reset-skip><p>Body</p></div>
     <section is="custom-section"><p>Body</p></section><div slot="named"><p>Body</p></div>`);
   const values = await page.evaluate(() => [...document.querySelectorAll("body > div, section")].map(el => {
     el.attachShadow({ mode: "open" }).innerHTML =
       "<style>:host {padding: 11px} ::slotted(p) {margin: 17px}</style><slot></slot>";
-    return [getComputedStyle(el).paddingTop, getComputedStyle(el.querySelector("p")).marginTop];
+    return [getComputedStyle(el).paddingTop, getComputedStyle(el).boxSizing, getComputedStyle(el.querySelector("p")).marginTop];
   }));
-  // Plain divs have no UA padding to remove. A projected paragraph is still matched.
-  expect(values).toEqual([["11px", "0px"], ["11px", "17px"], ["11px", "17px"], ["11px", "17px"]]);
+  expect(values).toEqual([
+    ["11px", "border-box", "0px"], ["11px", "content-box", "17px"],
+    ["11px", "content-box", "17px"], ["11px", "border-box", "0px"],
+  ]);
 });
 
 for (const mode of ["open", "closed"]) {
@@ -136,7 +148,7 @@ for (const mode of ["open", "closed"]) {
     }, { css, mode });
     expect(values.shared).toBe(true);
     expect(values.outside).toBe("16px");
-    expect(values.values[0]).toEqual(["0px", "7px", "rgb(10, 20, 30)", "0px", "16px", "16px"]);
+    expect(values.values[0]).toEqual(["0px", "7px", "rgb(10, 20, 30)", "0px", "0px", "16px"]);
     expect(values.values[1]).toEqual(values.values[0]);
     expect(values.values[2][0]).not.toBe("0px");
     expect(values.values[2][3]).toBe("16px");
@@ -192,15 +204,15 @@ test("document and nested shadow roots opt in independently", async ({ page }) =
     return [before, read()];
   }, css);
   expect(result).toEqual([
-    ["0px", "16px", "0px", "12px", "16px"],
-    ["0px", "16px", "0px", "12px", "0px"],
+    ["0px", "0px", "0px", "0px", "16px"],
+    ["0px", "0px", "0px", "0px", "0px"],
   ]);
 });
 
-test("a component can normalize only the direct content of its selected slot", async ({ page }) => {
+test("without a document reset a shadow rule can normalize only direct slot assignments", async ({ page }) => {
   await render(page, `<x-post>
     <p slot="body">Intro</p><section slot="body"><p>Nested</p></section>
-    <p>Footer</p></x-post>`);
+    <p>Footer</p></x-post>`, false);
   const result = await page.evaluate(css => {
     const host = document.querySelector("x-post");
     host.attachShadow({ mode: "open" }).innerHTML = `
@@ -221,7 +233,7 @@ test("a component can normalize only the direct content of its selected slot", a
   expect(result).toEqual([["0px", "16px", "16px"], ["9px", "16px", "16px"]]);
 });
 
-test("media, tables and wrapping respect component and slot boundaries", async ({ page }) => {
+test("media, tables and wrapping apply to supplied content before shadow adoption", async ({ page }) => {
   const content = `<img alt=""><iframe title="Example"></iframe><audio controls></audio><embed><object></object>
     <table><tr><td>Cell</td></tr></table><p>Text</p>`;
   await render(page, `<x-card>${content}</x-card>`, false);
@@ -242,7 +254,7 @@ test("media, tables and wrapping respect component and slot boundaries", async (
     root.adoptedStyleSheets = [sheet];
     return { native, before, projected: read(host), internal: read(root) };
   }, { content, css });
-  expect(values.projected).toEqual(values.native);
+  expect(values.projected).toEqual(values.internal);
   expect(values.before).toEqual(values.native);
   expect(values.internal).toEqual(["block", Array(5).fill("100%"), "0px", "anywhere"]);
 });

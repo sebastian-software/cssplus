@@ -86,10 +86,10 @@ test("an empty field paints a one-pixel edge before Tab and keeps a separate foc
 test("forced colors respect reset boundaries and shadow adoption", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await render(page, `<section data-reset-skip><input></section><input is="x-field">
-    <input slot="name"><x-panel><input></x-panel>`, false);
+    <x-panel><input slot="name"><input></x-panel><input id="plain">`, false);
   const host = page.locator("x-panel");
   await host.evaluate(el => {
-    el.attachShadow({ mode: "open" }).innerHTML = "<slot></slot><input id=inside>";
+    el.attachShadow({ mode: "open" }).innerHTML = "<slot name=name></slot><slot></slot><input id=inside>";
   });
   const borders = () => page.evaluate(() =>
     [...document.querySelectorAll("input")].map(el => getComputedStyle(el).borderTop));
@@ -97,7 +97,10 @@ test("forced colors respect reset boundaries and shadow adoption", async ({ page
   const native = await borders();
   const baseline = await inside.evaluate(el => getComputedStyle(el).borderTop);
   await page.addStyleTag({ content: css });
-  expect(await borders()).toEqual(native);
+  const reset = await page.locator("#plain").evaluate(el => getComputedStyle(el).borderTop);
+  expect(reset).toMatch(/^1px solid /);
+  const expected = [native[0], native[1], reset, reset, reset];
+  expect(await borders()).toEqual(expected);
   await expect(inside).toHaveCSS("border-top", baseline);
   await host.evaluate((el, source) => {
     const sheet = new CSSStyleSheet();
@@ -105,5 +108,5 @@ test("forced colors respect reset boundaries and shadow adoption", async ({ page
     el.shadowRoot.adoptedStyleSheets = [sheet];
   }, css);
   await expect(inside).toHaveCSS("border-width", "1px");
-  expect(await borders()).toEqual(native);
+  expect(await borders()).toEqual(expected);
 });

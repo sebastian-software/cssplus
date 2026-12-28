@@ -5,7 +5,7 @@ Each record explains one choice in cssplus. Start with the current decision. The
 | Record | Status | Subject |
 | --- | --- | --- |
 | [ADR-0001](0001-package-and-cascade.md) | accepted | One low-specificity reset for design systems |
-| [ADR-0002](0002-component-boundaries.md) | accepted | Custom elements, light DOM and shadow roots |
+| [ADR-0002](0002-component-boundaries.md) | accepted | Native light DOM, subtree opt-outs and independent shadow roots |
 | [ADR-0003](0003-boxes-and-spacing.md) | accepted | Box sizing, spacing, borders and overlay positioning |
 | [ADR-0004](0004-type-and-lists.md) | accepted | Typography, decoration and list markers |
 | [ADR-0005](0005-media.md) | accepted | Media sizing, embedded content and native hiding |
