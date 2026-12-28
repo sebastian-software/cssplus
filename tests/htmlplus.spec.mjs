@@ -152,3 +152,19 @@ test("an opted-in form coordinates native colors and slotted html+ tokens", asyn
   await expect(field).toBeFocused();
   expect(await page.locator("form").evaluate(el => new FormData(el).get("city"))).toBe("Berlin");
 });
+
+test("forced colors keep a projected html+ field under component control", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await render(page, `<input id="plain"><hplus-field><input disabled></hplus-field>`, false);
+  await page.addScriptTag({ content: bundle() });
+  const field = page.locator("hplus-field input");
+  await expect(field).toHaveCSS("padding-inline-start", "12px");
+  const styles = () => field.evaluate(el => {
+    const s = getComputedStyle(el);
+    return [s.border, s.borderRadius, s.padding, s.height, s.color, s.opacity];
+  });
+  const baseline = await styles();
+  await page.addStyleTag({ content: css });
+  expect(await styles()).toEqual(baseline);
+  await expect(page.locator("#plain")).toHaveCSS("border-width", "1px");
+});

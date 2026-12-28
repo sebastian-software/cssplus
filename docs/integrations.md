@@ -100,7 +100,7 @@ When upgrading an older html+ theme, replace `--hp-` with `--plus-` in custom pr
 
 ### Component styles
 
-The [shared styles](https://github.com/sebastian-software/htmlplus/blob/c6d601d8cac2d96cfa47a7d4d01617e185312c1b/src/styles.ts) already handle host typography, universal box sizing and forced colors. Keep these declarations. This experimental reset changes typography and removes borders from native controls. It also sets border-box on generated boxes. Keep existing component-specific dimensions and boundaries in unlayered CSS.
+The [shared styles](https://github.com/sebastian-software/htmlplus/blob/c6d601d8cac2d96cfa47a7d4d01617e185312c1b/src/styles.ts) already handle host typography, universal box sizing and forced colors. Keep these declarations. This experimental reset changes typography and clears native borders by default. In [forced colors](adr/0017-forced-colors.md), it gives selected editors a system border inside roots that adopt it. The document reset skips editors projected into html+ fields. It also sets border-box on generated boxes. Keep existing component-specific dimensions and boundaries in unlayered CSS.
 
 For a new component with internal layout, add the reset ahead of its own CSS in the source component.
 

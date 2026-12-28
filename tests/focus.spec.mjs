@@ -1,4 +1,4 @@
-import { test, expect, css, render } from "./helpers.mjs";
+import { test, expect, css, render, verticalPixels } from "./helpers.mjs";
 
 const ring = ["solid", "2px", "2px"];
 const outline = locator => locator.evaluate(el => {
@@ -41,15 +41,7 @@ test("the painted ring has two rows of accent and a two-pixel gap in both scheme
   await page.keyboard.press("Tab");
   for (const scheme of ["light", "dark"]) {
     await page.evaluate(value => document.documentElement.style.colorScheme = value, scheme);
-    const strip = await page.screenshot({ clip: { x: 60, y: 0, width: 1, height: 20 }, scale: "css" });
-    const pixels = await page.evaluate(async data => {
-      const image = new Image();
-      image.src = "data:image/png;base64," + data;
-      await image.decode();
-      const ctx = document.createElement("canvas").getContext("2d");
-      ctx.drawImage(image, 0, 0);
-      return Array.from({ length: 20 }, (_, y) => [...ctx.getImageData(0, y, 1, 1).data]);
-    }, strip.toString("base64"));
+    const pixels = await verticalPixels(page, 60, 20);
     const accent = pixels[2], surface = pixels[10];
     expect(accent).not.toEqual(surface);
     expect(pixels.slice(15)).toEqual([surface, accent, accent, surface, surface]);

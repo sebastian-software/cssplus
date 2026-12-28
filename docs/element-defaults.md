@@ -1,4 +1,4 @@
-# Element defaults in 0.1.0-alpha.12
+# Element defaults in 0.1.0-alpha.13
 
 Use this guide to inspect or override defaults. The [living decision records](adr/README.md) explain the choices, including the [cascade](adr/0001-package-and-cascade.md) and [component boundaries](adr/0002-component-boundaries.md).
 
@@ -76,6 +76,22 @@ The [form decision](adr/0008-forms.md) specifies which fields lose padding. Supp
 ```
 
 Single selects with omitted `size` or `size="1"` have a minimum block size of one line. Set `min-block-size` explicitly to override it. The native widget can need additional space. Multiple selects, larger listboxes and option indentation stay under browser control. The file button keeps a quarter-em gap before the filename. A theme changing the text color should also choose the background and check disabled, placeholder and focus states.
+
+## Forced colors
+
+When the browser forces a color palette, a shadow or background fill can disappear. CSS Plus draws a 1px solid border in `FieldText` around native editors and selects. Disabled fields use `GrayText`. Read-only fields keep the regular border. The [focus ring](#visible-focus) remains separate. A higher contrast preference alone leaves the reset unchanged.
+
+This default stays in the reset layer. An application rule such as `border: none` still wins. If your field relies on a shadow, provide a visible edge when forced colors are active. For example, an application that removes borders can restore them locally.
+
+```css
+.search input { border: none; }
+
+@media (forced-colors: active) {
+  .search input { border: revert-layer; }
+}
+```
+
+With the application rules in the same layer and the reset underneath, `revert-layer` exposes the reset's system border again. Check available space in fixed-height controls. Buttons and file selectors still need their own visible boundaries. See [ADR-0017](adr/0017-forced-colors.md) for the full selection.
 
 ## Color scheme opt-in
 

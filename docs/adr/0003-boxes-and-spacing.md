@@ -1,10 +1,10 @@
 # ADR-0003 · Let layout containers own spacing
 
-**accepted** · Created 2026-12-27 · Updated 2026-12-27 · [Living decisions](README.md)
+**accepted** · Created 2026-12-27 · Updated 2026-12-28 · [Living decisions](README.md)
 
 ## Decision
 
-Use `border-box` directly on every matched element and its `::before` and `::after` boxes. Clear browser margins on both axes with `margin: unset`. Clear padding on roots, lists, table cells, fieldsets, legends, overlays and [selected form controls](0008-forms.md). Remove borders from horizontal rules, frames, fieldsets, inputs, buttons, file selector buttons, selects, textareas, progress bars and overlays.
+Use `border-box` directly on every matched element and its `::before` and `::after` boxes. Clear browser margins on both axes with `margin: unset`. Clear padding on roots, lists, table cells, fieldsets, legends, overlays and [selected form controls](0008-forms.md). Remove borders from horizontal rules, frames, fieldsets, inputs, buttons, file selector buttons, selects, textareas, progress bars and overlays. In forced colors, [ADR-0017](0017-forced-colors.md) restores a system border on selected fields.
 
 Set `min-inline-size: 0` on fieldsets. [ADR-0008](0008-forms.md) limits the inline size of selected controls within them.
 
@@ -28,3 +28,4 @@ Applications must supply visible boundaries and separators. Setting only a borde
 - 2026-12-27 — Extended the spacing lists to cover the editors and picker rules accepted in ADR-0008.
 - 2026-12-27 — Removed the fieldset's intrinsic minimum after the narrow form comparison.
 - 2026-12-27 — Linked the separate decision on controls that can shrink within a fieldset.
+- 2026-12-28 — Linked the forced color exception to the general border reset.

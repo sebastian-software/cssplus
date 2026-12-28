@@ -53,22 +53,37 @@
       margin: unset;
     }
 
-    /* ADR-0008. Reset editor boxes without removing native picker parts or option indentation. */
+    /* ADR-0008. Action controls share the padding reset with layout boxes. */
     &:where(
       html, body, fieldset, legend, ul, ol, menu, th, td, dialog, [popover],
-      button, textarea, select,
-      input:is(
-        :not([type]), [type=""], [type=text i], [type=search i], [type=tel i], [type=url i],
-        [type=email i], [type=password i], [type=number i], [type=date i], [type=time i],
-        [type=datetime-local i], [type=month i], [type=week i],
-        [type=button i], [type=submit i], [type=reset i]
-      )
+      button, input:is([type=button i], [type=submit i], [type=reset i])
     ) {
       padding: unset;
     }
 
     &:where(hr, iframe, fieldset, input, button, textarea, select, progress, dialog, [popover]) {
       border: unset;
+    }
+
+    /* ADR-0008. Keep native picker parts and option indentation. */
+    &:where(
+      textarea, select,
+      input:is(
+        :not([type]), [type=""], [type=text i], [type=search i], [type=tel i], [type=url i],
+        [type=email i], [type=password i], [type=number i], [type=date i], [type=time i],
+        [type=datetime-local i], [type=month i], [type=week i]
+      )
+    ) {
+      padding: unset;
+
+      /* ADR-0017. Keep empty fields visible before focus when the browser forces colors. */
+      @media (forced-colors: active) {
+        border: 1px solid FieldText;
+
+        &:where(:disabled) {
+          border-color: GrayText;
+        }
+      }
     }
 
     /* ADR-0005. Preserve native hiding and leave inline SVG icons inline. */
