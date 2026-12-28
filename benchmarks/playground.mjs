@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join, resolve, sep } from "node:path";
 import { chromium, firefox, webkit } from "@playwright/test";
-import { omissions } from "./omissions.mjs";
+import { boxControls, omissions } from "./omissions.mjs";
 
 // Keep selector tracing separate from wall-clock measurements. See ADR-0018.
 const trace = process.argv.includes("--trace");
@@ -22,12 +22,8 @@ if (process.env.BASELINE) sheets.baseline = await readFile(process.env.BASELINE,
 sheets.current = current;
 if (process.env.OMIT) Object.assign(sheets, omissions(current, process.env.OMIT));
 if (process.argv.includes("--boxes")) {
-  const block = /&, &::before, &::after \{\s*box-sizing: border-box;\s*\}/;
-  assert.match(current, block, "Update the box controls for reset.css");
-  sheets.directBox = current.replace(block, "box-sizing: border-box; &::before, &::after { box-sizing: border-box; }");
-  // These three controls deliberately break the box contract. Never distribute them.
-  sheets.withoutPseudos = current.replace(block, "& { box-sizing: border-box; }");
-  sheets.withoutBoxes = current.replace(block, "");
+  Object.assign(sheets, boxControls(current));
+  // The universal and omission controls intentionally change which boxes reset.
   sheets.universal = sheets.withoutBoxes + "\n@layer cssplus.reset { *, *::before, *::after { box-sizing: border-box; } }";
 }
 if (process.env.REFERENCES) {
@@ -108,7 +104,7 @@ async function measure(browser) {
   assert.equal(shape.padding, "8px 12px");
   assert.ok(shape.value);
   for (const round of rounds) {
-    for (const id of ["current", "identical", "baseline", "directBox"]) {
+    for (const id of ["current", "identical", "baseline", "nestedBox"]) {
       if (round[id]) assert.deepEqual(round[id].shape, shape, id + " changed the reference field or geometry");
     }
   }

@@ -1,0 +1,183 @@
+{
+  "platform": "linux",
+  "node": "v24.22.3",
+  "playwright": "1.62.0",
+  "versions": {
+    "chromium": "156.0.8078.79",
+    "firefox": "153.0",
+    "webkit": "26.5"
+  },
+  "baseline": "a76eb7f31d0bb8f66bcd138b868b355d20d249da",
+  "current": "0.1.0-alpha.16",
+  "htmlplus": "abbd1c4435ef66a448845e472d6a4ef403dd360b",
+  "preflight": "4a74dde2ee972de7f58548ac6f8b626ffc19f002",
+  "unit": "ms per theme change, six changes per sample",
+  "playground": {
+    "chromium": {
+      "shape": {
+        "height": 6392,
+        "width": 1280,
+        "borderWidth": "1px",
+        "padding": "8px 12px",
+        "value": "ORDER-1042"
+      },
+      "roundsInTestOrder": [
+        {"universal": 11.1667, "app": 9.3667, "withoutBoxes": 9.4333, "preflight": 10.75, "withoutPseudos": 9.1833, "baseline": 13.8167, "nestedBox": 26.25, "current": 11.9833},
+        {"withoutPseudos": 11.4, "baseline": 12.8333, "universal": 11.1667, "preflight": 8.4333, "app": 7.0833, "current": 11.1333, "nestedBox": 16.1333, "withoutBoxes": 12},
+        {"app": 6.8667, "withoutPseudos": 9.15, "withoutBoxes": 10, "preflight": 7.45, "universal": 9.2833, "nestedBox": 14.2667, "current": 12.15, "baseline": 12},
+        {"preflight": 7.8167, "app": 6.3667, "withoutBoxes": 9.8667, "current": 19.0667, "withoutPseudos": 12.9333, "baseline": 12.6667, "nestedBox": 12.1167, "universal": 9.7333},
+        {"withoutBoxes": 10.4333, "nestedBox": 11.75, "preflight": 8.2667, "baseline": 10.6833, "universal": 9.3167, "app": 6.8167, "current": 13.4333, "withoutPseudos": 9.7833},
+        {"app": 7.6, "universal": 10.35, "nestedBox": 12.4, "withoutBoxes": 10.2, "preflight": 6.9167, "baseline": 12.2667, "withoutPseudos": 8.7, "current": 11},
+        {"withoutBoxes": 18.8833, "baseline": 12.15, "preflight": 6.9, "withoutPseudos": 10.1333, "universal": 10.0833, "app": 7.2667, "nestedBox": 15.2333, "current": 11.7333},
+        {"universal": 10.4833, "nestedBox": 11.6167, "preflight": 8.0167, "baseline": 10.4167, "current": 11.2333, "app": 5.95, "withoutPseudos": 8.8167, "withoutBoxes": 11.0167},
+        {"withoutBoxes": 9.2167, "preflight": 7.7667, "nestedBox": 11.6333, "universal": 9.65, "withoutPseudos": 10.1, "current": 21.7833, "app": 7.0667, "baseline": 9.6333},
+        {"nestedBox": 9.7333, "baseline": 11.8167, "withoutPseudos": 8.45, "universal": 8.2333, "current": 9.2333, "withoutBoxes": 7.7167, "app": 5.45, "preflight": 5.9},
+        {"universal": 8.2833, "current": 9.7333, "nestedBox": 10.4, "baseline": 11.1833, "withoutBoxes": 7.9833, "preflight": 5.75, "app": 8.6167, "withoutPseudos": 7.3667},
+        {"nestedBox": 9.4, "withoutBoxes": 8.1167, "preflight": 5.95, "withoutPseudos": 8.2, "app": 4.9667, "current": 8.9833, "baseline": 10.1167, "universal": 21.65},
+        {"preflight": 6.5, "app": 8.85, "baseline": 13.5, "current": 13.7167, "withoutBoxes": 9.4167, "nestedBox": 12.5833, "universal": 9.4333, "withoutPseudos": 9.2833},
+        {"nestedBox": 12.0667, "baseline": 11.5833, "withoutBoxes": 10.5833, "universal": 10.7833, "app": 6.45, "current": 10.0667, "withoutPseudos": 9.4667, "preflight": 9.0333},
+        {"withoutBoxes": 9.1833, "nestedBox": 12, "current": 10.1167, "app": 23.3667, "universal": 9.7, "baseline": 12.95, "withoutPseudos": 8.2333, "preflight": 6.8333}
+      ]
+    },
+    "firefox": {
+      "shape": {
+        "height": 6384,
+        "width": 1280,
+        "borderWidth": "1px",
+        "padding": "8px 12px",
+        "value": "ORDER-1042"
+      },
+      "roundsInTestOrder": [
+        {"universal": 5, "app": 4.6667, "withoutBoxes": 5.3333, "preflight": 5.5, "withoutPseudos": 5.6667, "baseline": 5, "nestedBox": 4.8333, "current": 5.6667},
+        {"withoutPseudos": 4.5, "baseline": 5.1667, "universal": 5, "preflight": 6, "app": 5, "current": 5, "nestedBox": 4.8333, "withoutBoxes": 5.1667},
+        {"app": 5, "withoutPseudos": 5, "withoutBoxes": 5.1667, "preflight": 5.3333, "universal": 4.6667, "nestedBox": 4.8333, "current": 4.6667, "baseline": 7.8333},
+        {"preflight": 6.3333, "app": 8.8333, "withoutBoxes": 4.8333, "current": 4.5, "withoutPseudos": 5, "baseline": 4.5, "nestedBox": 7, "universal": 5},
+        {"withoutBoxes": 4.8333, "nestedBox": 4.6667, "preflight": 7, "baseline": 9.8333, "universal": 5.5, "app": 4.8333, "current": 5, "withoutPseudos": 5.6667},
+        {"app": 5.3333, "universal": 5.8333, "nestedBox": 5.1667, "withoutBoxes": 5.6667, "preflight": 5.1667, "baseline": 5.3333, "withoutPseudos": 4.8333, "current": 5.3333},
+        {"withoutBoxes": 4.6667, "baseline": 4.5, "preflight": 7.1667, "withoutPseudos": 4.6667, "universal": 5.6667, "app": 3.8333, "nestedBox": 4.5, "current": 4.5},
+        {"universal": 4.3333, "nestedBox": 4.5, "preflight": 4.6667, "baseline": 5, "current": 5.3333, "app": 4.5, "withoutPseudos": 4.6667, "withoutBoxes": 5.3333},
+        {"withoutBoxes": 4.5, "preflight": 4.6667, "nestedBox": 5.6667, "universal": 7.6667, "withoutPseudos": 6.3333, "current": 6.6667, "app": 7.3333, "baseline": 5},
+        {"nestedBox": 4.3333, "baseline": 5.3333, "withoutPseudos": 4, "universal": 4.1667, "current": 5.1667, "withoutBoxes": 5, "app": 4.5, "preflight": 4.8333},
+        {"universal": 4.6667, "current": 5.5, "nestedBox": 5.1667, "baseline": 4.6667, "withoutBoxes": 6.5, "preflight": 4.6667, "app": 4.6667, "withoutPseudos": 4.5},
+        {"nestedBox": 4.8333, "withoutBoxes": 5.3333, "preflight": 5, "withoutPseudos": 4.6667, "app": 4, "current": 4.5, "baseline": 4.3333, "universal": 4.6667},
+        {"preflight": 4.5, "app": 9.8333, "baseline": 4.8333, "current": 4.6667, "withoutBoxes": 4.8333, "nestedBox": 4.5, "universal": 5.3333, "withoutPseudos": 5.8333},
+        {"nestedBox": 4.8333, "baseline": 4.6667, "withoutBoxes": 5.6667, "universal": 5.3333, "app": 4.6667, "current": 5.6667, "withoutPseudos": 6, "preflight": 4.6667},
+        {"withoutBoxes": 4.3333, "nestedBox": 4.3333, "current": 4.3333, "app": 4.5, "universal": 4.5, "baseline": 4.6667, "withoutPseudos": 8.1667, "preflight": 4.8333}
+      ]
+    },
+    "webkit": {
+      "shape": {
+        "height": 6373,
+        "width": 1280,
+        "borderWidth": "1px",
+        "padding": "8px 12px",
+        "value": "ORDER-1042"
+      },
+      "roundsInTestOrder": [
+        {"universal": 22.6667, "app": 19.6667, "withoutBoxes": 20.6667, "preflight": 28.3333, "withoutPseudos": 20.5, "baseline": 25, "nestedBox": 24, "current": 24.8333},
+        {"withoutPseudos": 31, "baseline": 26.8333, "universal": 19.3333, "preflight": 20.3333, "app": 17, "current": 19.6667, "nestedBox": 20, "withoutBoxes": 17.3333},
+        {"app": 16.5, "withoutPseudos": 18.1667, "withoutBoxes": 16.8333, "preflight": 26.8333, "universal": 24.8333, "nestedBox": 28.8333, "current": 27, "baseline": 28.6667},
+        {"preflight": 27.3333, "app": 26.1667, "withoutBoxes": 39, "current": 25.1667, "withoutPseudos": 27.6667, "baseline": 29.3333, "nestedBox": 30.8333, "universal": 26.6667},
+        {"withoutBoxes": 23.6667, "nestedBox": 26.1667, "preflight": 27.1667, "baseline": 27.8333, "universal": 27.5, "app": 20.6667, "current": 26.3333, "withoutPseudos": 22},
+        {"app": 19.5, "universal": 27.5, "nestedBox": 26.8333, "withoutBoxes": 22, "preflight": 26.6667, "baseline": 27.3333, "withoutPseudos": 23.8333, "current": 25.8333},
+        {"withoutBoxes": 24.3333, "baseline": 26.5, "preflight": 26.1667, "withoutPseudos": 22.3333, "universal": 27.5, "app": 22.5, "nestedBox": 28.3333, "current": 27},
+        {"universal": 26.1667, "nestedBox": 25.5, "preflight": 25.3333, "baseline": 26.8333, "current": 29.5, "app": 21.3333, "withoutPseudos": 23.8333, "withoutBoxes": 22},
+        {"withoutBoxes": 27.5, "preflight": 33.1667, "nestedBox": 30.3333, "universal": 26.6667, "withoutPseudos": 24.5, "current": 21.1667, "app": 18, "baseline": 22.8333},
+        {"nestedBox": 21, "baseline": 21.1667, "withoutPseudos": 18.5, "universal": 26.6667, "current": 26, "withoutBoxes": 24.5, "app": 19.6667, "preflight": 24.1667},
+        {"universal": 24.1667, "current": 24.5, "nestedBox": 27.1667, "baseline": 27, "withoutBoxes": 28.6667, "preflight": 22.5, "app": 19.3333, "withoutPseudos": 25.5},
+        {"nestedBox": 22.1667, "withoutBoxes": 25.5, "preflight": 24.3333, "withoutPseudos": 38.6667, "app": 21.6667, "current": 35.6667, "baseline": 28.8333, "universal": 29.1667},
+        {"preflight": 37.5, "app": 35, "baseline": 31.5, "current": 59.6667, "withoutBoxes": 42.8333, "nestedBox": 27.5, "universal": 28, "withoutPseudos": 24.1667},
+        {"nestedBox": 29, "baseline": 36.8333, "withoutBoxes": 23.1667, "universal": 27.6667, "app": 21, "current": 26.1667, "withoutPseudos": 28.5, "preflight": 27},
+        {"withoutBoxes": 39.8333, "nestedBox": 26.5, "current": 26.8333, "app": 19.8333, "universal": 26.6667, "baseline": 31.1667, "withoutPseudos": 26.6667, "preflight": 27}
+      ]
+    }
+  },
+  "chromiumTrace": {
+    "baseline": {"attempts": 10961, "matches": 2329, "elapsedUs": 5137},
+    "current": {"attempts": 10961, "matches": 2382, "elapsedUs": 4263},
+    "nestedBox": {"attempts": 11508, "matches": 2869, "elapsedUs": 5716},
+    "withoutPseudos": {"attempts": 9867, "matches": 1408, "elapsedUs": 2453},
+    "withoutBoxes": {"attempts": 9867, "matches": 1408, "elapsedUs": 2600},
+    "universal": {"attempts": 11508, "matches": 3028, "elapsedUs": 2640},
+    "preflight": {"attempts": 2371, "matches": 2280, "elapsedUs": 206}
+  },
+  "chromiumRepeatMs": {
+    "small": {
+      "current": {
+        "mount": [13.5, 13.9, 14, 20.2, 15.9, 13.4, 18.3, 19.1, 10.7, 9.9, 9.9, 9.2, 9.4],
+        "restyle": [9.8, 10, 8.4, 10.2, 8.1, 8, 7.9, 9.5, 9.1, 8.6, 8.2, 7.3, 7.1],
+        "patch": [10.2, 10.6, 11.6, 10.3, 14.8, 14.2, 16.1, 14.4, 7.5, 8.3, 10, 13.2, 8.3]
+      },
+      "baseline": {
+        "mount": [12.9, 13.1, 13.9, 18.4, 18.8, 17.4, 17.9, 12.3, 10.4, 10.7, 9.9, 80.2, 11.4],
+        "restyle": [9.6, 11, 9.9, 9.4, 10.7, 9, 8.6, 9.5, 8.3, 9, 9.7, 10.3, 10.2],
+        "patch": [14.5, 10.8, 11, 19.2, 15.6, 15.4, 16.7, 8.3, 11.5, 8.2, 9.2, 14.8, 9.7]
+      }
+    },
+    "medium": {
+      "current": {
+        "mount": [128.8, 182.5, 110, 111.7, 107.7, 105.3, 96.4, 94, 133.8, 135.8, 97.6, 106.8, 121.2],
+        "restyle": [97.4, 124.1, 88.2, 93.4, 103.5, 162.4, 87.1, 78.4, 103.7, 100, 81.4, 83.1, 99.7],
+        "patch": [17.5, 28.6, 18.9, 24.2, 19.3, 41.6, 16, 16.2, 20.6, 133.2, 14.7, 18.1, 25]
+      },
+      "baseline": {
+        "mount": [160.9, 117.5, 115.6, 118, 116.8, 135, 118.5, 115.1, 164.1, 120.9, 106.2, 105.4, 124.2],
+        "restyle": [101.4, 106.4, 99, 100.1, 97.3, 103.3, 89.3, 101.5, 111.8, 101.1, 88.9, 88.7, 101],
+        "patch": [21.3, 20.3, 23.1, 20.5, 17.4, 22.1, 21.5, 21.9, 23.3, 19.8, 16.4, 16.8, 20.7]
+      }
+    },
+    "deep": {
+      "current": {
+        "mount": [214.9, 259.9, 200.3, 195.8, 168.5, 166.2, 165.5, 189, 216.4, 236.9, 274.8, 190.9, 208.1],
+        "restyle": [185.5, 175.3, 172.6, 168, 149.9, 156.1, 147.7, 164.7, 240, 178.8, 300, 159.4, 170.7],
+        "patch": [28.9, 27.3, 28.3, 72.8, 22.2, 22.4, 22.9, 28.4, 31, 32.5, 59.8, 26.1, 28]
+      },
+      "baseline": {
+        "mount": [203, 214.1, 201.5, 199.3, 176.3, 196.2, 282.2, 198.8, 215.9, 205.9, 232, 179.3, 194],
+        "restyle": [178, 182, 208.8, 183.4, 163.3, 167.9, 187.3, 174.9, 217.2, 278.1, 181.9, 169.9, 164.9],
+        "patch": [31.9, 28.9, 32.7, 30.2, 22.5, 27.4, 28, 25.2, 72.6, 31.4, 33.7, 38.8, 25.7]
+      }
+    }
+  },
+  "viteRepeatMs": {
+    "chromium": [
+      {"alpha16-vite": 11.0333, "app": 6.8, "original": 10.3833, "alpha16": 12.0333, "original-vite": 15.5333},
+      {"alpha16-vite": 14.3, "app": 9.4333, "original-vite": 13.25, "original": 16.35, "alpha16": 18.25},
+      {"alpha16-vite": 11.4333, "original": 19.4667, "alpha16": 25.7833, "original-vite": 17.4167, "app": 7.9167},
+      {"original": 11.3667, "app": 11.05, "original-vite": 11.45, "alpha16-vite": 16.7, "alpha16": 17.9},
+      {"app": 7.5833, "original-vite": 11.8167, "alpha16-vite": 11.4333, "original": 12.6833, "alpha16": 10.65},
+      {"original": 11.8, "alpha16-vite": 10.7167, "app": 5.9667, "alpha16": 10.6667, "original-vite": 11.65},
+      {"original-vite": 10.6167, "app": 7.4667, "original": 12.7833, "alpha16": 12.5, "alpha16-vite": 14.4333},
+      {"alpha16-vite": 11.8, "original-vite": 13.7333, "original": 17.5167, "app": 7.1167, "alpha16": 9.4333},
+      {"alpha16": 10.35, "app": 8.6833, "alpha16-vite": 9.7833, "original-vite": 10.1, "original": 11.1167},
+      {"alpha16": 12.0167, "app": 19.3, "original": 10.0667, "original-vite": 10.2, "alpha16-vite": 10.2667},
+      {"app": 6.1167, "alpha16": 9.7333, "alpha16-vite": 9.25, "original-vite": 10.35, "original": 15.95}
+    ],
+    "firefox": [
+      {"alpha16-vite": 5, "app": 5.1667, "original": 4.6667, "alpha16": 5.1667, "original-vite": 4.8333},
+      {"alpha16-vite": 4.8333, "app": 5, "original-vite": 5, "original": 5.1667, "alpha16": 5},
+      {"alpha16-vite": 4.8333, "original": 5.3333, "alpha16": 5.1667, "original-vite": 5, "app": 6.3333},
+      {"original": 5.1667, "app": 4.8333, "original-vite": 5, "alpha16-vite": 5, "alpha16": 5.5},
+      {"app": 4.5, "original-vite": 5, "alpha16-vite": 4.6667, "original": 5.8333, "alpha16": 7},
+      {"original": 6.1667, "alpha16-vite": 5.1667, "app": 5.3333, "alpha16": 4.6667, "original-vite": 4.8333},
+      {"original-vite": 5, "app": 5, "original": 8, "alpha16": 7.5, "alpha16-vite": 5.6667},
+      {"alpha16-vite": 4.8333, "original-vite": 4.8333, "original": 4.8333, "app": 4.3333, "alpha16": 6},
+      {"alpha16": 4.6667, "app": 4.5, "alpha16-vite": 5.1667, "original-vite": 5.3333, "original": 5.1667},
+      {"alpha16": 5.1667, "app": 4.8333, "original": 4.6667, "original-vite": 5, "alpha16-vite": 4.5},
+      {"app": 4.8333, "alpha16": 4.5, "alpha16-vite": 6.6667, "original-vite": 5.3333, "original": 4.5}
+    ],
+    "webkit": [
+      {"alpha16-vite": 33.6667, "app": 15.5, "original": 20, "alpha16": 22.6667, "original-vite": 30.6667},
+      {"alpha16-vite": 20.8333, "app": 14.5, "original-vite": 21.6667, "original": 26.1667, "alpha16": 24.1667},
+      {"alpha16-vite": 26.8333, "original": 24.6667, "alpha16": 22.8333, "original-vite": 24.8333, "app": 19.3333},
+      {"original": 20.8333, "app": 15.5, "original-vite": 21.1667, "alpha16-vite": 20.3333, "alpha16": 20.3333},
+      {"app": 16.3333, "original-vite": 21, "alpha16-vite": 25.5, "original": 20, "alpha16": 22},
+      {"original": 20, "alpha16-vite": 20.1667, "app": 16.1667, "alpha16": 20.8333, "original-vite": 19.8333},
+      {"original-vite": 20.8333, "app": 16, "original": 23.3333, "alpha16": 21, "alpha16-vite": 20.5},
+      {"alpha16-vite": 21.8333, "original-vite": 22, "original": 26.5, "app": 23.6667, "alpha16": 24.5},
+      {"alpha16": 22.3333, "app": 23, "alpha16-vite": 26.8333, "original-vite": 26.6667, "original": 25},
+      {"alpha16": 26.3333, "app": 18.6667, "original": 25.3333, "original-vite": 25.5, "alpha16-vite": 32.6667},
+      {"app": 18.1667, "alpha16": 25.5, "alpha16-vite": 24.6667, "original-vite": 27, "original": 24.8333}
+    ]
+  }
+}

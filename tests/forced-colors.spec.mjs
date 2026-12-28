@@ -7,7 +7,7 @@ test("only forced colors give selected editors a border, including after a type 
     "button", "submit", "reset", "future"];
   const inputs = types => types.map(type => `<input type="${type}">`).join("");
   await render(page, `<section><input>${inputs(editors)}<textarea></textarea>
-    <select></select><select multiple></select></section>
+    <select></select><select multiple></select><input popover="manual"></section>
     <aside>${inputs(others)}<button>Save</button><button disabled>Cancel</button></aside>`);
   const checkBorders = async (selector, width, style) => {
     const controls = await page.locator(selector).evaluateAll(nodes => nodes.map(el => {

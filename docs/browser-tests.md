@@ -1,18 +1,26 @@
 # Browser test notes
 
-The 0.1.0-alpha.15 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field, atom and switch source modules at revision [c6d601d](https://github.com/sebastian-software/htmlplus/tree/c6d601d8cac2d96cfa47a7d4d01617e185312c1b). All pages ran headless at 1280 × 900 except the mobile text cases at 390 × 844. Each project ran 70 cases, including a CSS asset consistency check.
+The 0.1.0-alpha.16 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field, atom and switch source modules at revision [c6d601d](https://github.com/sebastian-software/htmlplus/tree/c6d601d8cac2d96cfa47a7d4d01617e185312c1b). All pages ran headless at 1280 × 900 except the mobile text cases at 390 × 844. Each project ran 73 cases, including a CSS asset consistency check.
 
 | Engine | Passed | Skipped | Failed |
 | --- | ---: | ---: | ---: |
-| Chromium 156.0.8078.79 | 70 | 0 | 0 |
-| Firefox 153.0 | 70 | 0 | 0 |
-| Playwright WebKit 26.5 | 70 | 0 | 0 |
+| Chromium 156.0.8078.79 | 73 | 0 | 0 |
+| Firefox 153.0 | 73 | 0 | 0 |
+| Playwright WebKit 26.5 | 73 | 0 | 0 |
+
+## Native element list
+
+Alpha.16 matched alpha.15 for all 152 inventory samples across 113 HTML element names in each engine. A separate Vite 8.4.6 build also matched the source for every recorded property and passed the four focused cases below in each engine. All six html+ integration tests per engine also passed with [abbd1c4](https://github.com/sebastian-software/htmlplus/tree/abbd1c4435ef66a448845e472d6a4ef403dd360b). These comparisons cover the [inventory](../inventory/measure.mjs) and complement the [performance measurements](../benchmarks/results/native-list.md).
+
+- The [component tests](../tests/components.spec.mjs) toggle both exclusions in the document and an adopting shadow root. They check a table, an input, a paragraph, hidden content and a custom child. Another case opens native, custom and excluded popovers. A lower layer makes accidental resets observable even when browser defaults would also center a popover.
+- The [keyboard tests](../tests/focus.spec.mjs) verify that a focusable custom host keeps its own ring while the native child gets the document ring. The [forced color tests](../tests/forced-colors.spec.mjs) cover an editor carrying the popover attribute.
+- The [benchmark tests](../benchmarks/omissions.test.mjs) check which selectors depend on the shared list. Run them with `node --test benchmarks/omissions.test.mjs`.
 
 ## Selector order
 
 Alpha.15 applies [ADR-0018](adr/0018-selector-order.md) to all 30 nested local filters. The [inventory comparison](../benchmarks/README.md#comparing-two-versions) found identical native and reset values to alpha.14 for 152 samples covering 113 HTML element names in each engine. This checks the properties in [measure.mjs](../inventory/measure.mjs). It cannot establish equivalence for every possible page.
 
-The [document tests](../tests/document.spec.mjs) check both generated boxes on an ordinary element, a custom host, its native child, and the roots and descendants of both opt-outs. In addition to the pinned run above, all six [html+ tests](../tests/htmlplus.spec.mjs) per browser passed against [abbd1c4](https://github.com/sebastian-software/htmlplus/tree/abbd1c4435ef66a448845e472d6a4ef403dd360b). The [timing study](../benchmarks/results/selector-order.md) runs separately.
+The [document tests](../tests/document.spec.mjs) check both generated boxes on an ordinary element, a custom host, its native child, and the roots and descendants of both opt-outs. In alpha.15, all six [html+ tests](../tests/htmlplus.spec.mjs) per browser passed against [abbd1c4](https://github.com/sebastian-software/htmlplus/tree/abbd1c4435ef66a448845e472d6a4ef403dd360b). The [timing study](../benchmarks/results/selector-order.md) runs separately.
 
 ## Forced colors
 

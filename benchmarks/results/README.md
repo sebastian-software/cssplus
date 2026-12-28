@@ -1,6 +1,6 @@
 # Ancestor matching in the first alpha
 
-For alpha.15, see [selector order](selector-order.md) and [omitting individual rules and groups](omissions.md).
+For alpha.16, see [limiting the native element list](native-list.md). For alpha.15, see [selector order](selector-order.md) and [omitting individual rules and groups](omissions.md).
 
 **Historical results.** [ADR-0002](../../docs/adr/0002-component-boundaries.md) replaced the automatic boundary in alpha.14. These measurements and recommendations describe the first alpha only.
 

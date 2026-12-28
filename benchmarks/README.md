@@ -25,7 +25,7 @@ For a short local check, `ENGINES=chromium CASES=wide,deep RUNS=3 npm run benchm
 
 Set `OMIT` to remove one block at a time from the complete reset in memory. The runner includes the original (`current`) and a second identical copy (`identical`) to expose timing variation. The source and package stay unchanged. These controls can break component boundaries and native behavior.
 
-The [available targets](omissions.mjs) include `rules` (30 single blocks), `groups` (five groups) and `guards` (six selector controls). Pass comma-separated names to narrow a run. In this mode `OMIT` takes the place of `VARIANTS` for DOM runs. Use `--diagnose` separately. For the playground, build html+ as described below.
+The [available targets](omissions.mjs) include `rules` (32 individual omissions), `groups` (five groups) and `guards` (six selector controls). The two box declarations count as one omission. `Popover` and `PopoverOpen` can be removed separately. Pass comma-separated names to narrow a run. In this mode `OMIT` takes the place of `VARIANTS` for DOM runs. Use `--diagnose` separately. For the playground, build html+ as described below.
 
 ```sh
 node --test benchmarks/omissions.test.mjs
@@ -38,23 +38,23 @@ The last command writes the combined HTML and CSV beside the first input. Give e
 
 ## Comparing two versions
 
-Use a checkout containing the baseline commit. For the alpha.15 comparison, fetch the references as above and build the [html+ playground](https://github.com/sebastian-software/htmlplus/tree/abbd1c4435ef66a448845e472d6a4ef403dd360b) in a separate checkout at that revision. Run these commands from cssplus.
+Use a checkout containing the baseline commit. For the alpha.16 comparison, fetch the references as above and build the [html+ playground](https://github.com/sebastian-software/htmlplus/tree/abbd1c4435ef66a448845e472d6a4ef403dd360b) in a separate checkout at that revision. Run these commands from cssplus.
 
 ```sh
 export HTMLPLUS_DIR=../htmlplus
 (cd "$HTMLPLUS_DIR" && npm ci && npm run build:demo)
-git show 5d01b1f2795ff4a0712f3824d6b8b366a17148f9:reset.css > .fixtures/alpha.14.css
-export BASELINE=.fixtures/alpha.14.css REFERENCES=.fixtures/resets
+git show a76eb7f31d0bb8f66bcd138b868b355d20d249da:reset.css > .fixtures/alpha.15.css
+export BASELINE=.fixtures/alpha.15.css REFERENCES=.fixtures/resets
 npm run inventory
 VARIANTS=current,baseline,preflight npm run benchmark
 npm run benchmark:report
-npm run benchmark:playground -- --boxes
+RUNS=15 npm run benchmark:playground -- --boxes
 npm run benchmark:playground -- --boxes --trace
 ```
 
 `BASELINE` is an optional path to a stylesheet with the same intended behavior. The inventory compares the computed values of every sample against that file. The DOM benchmark checks the same boundaries and heights for both versions. It uses the baseline filename and package version in the report. The separate `--diagnose` mode always uses its own controls.
 
-The [playground runner](playground.mjs) loads local assets from `HTMLPLUS_DIR/site` and switches the application theme. It writes the shuffled samples and field geometry to `playground.json`. Set `RUNS`, `ENGINES` or `OUTPUT` to change the defaults. Without `BASELINE` or `REFERENCES`, it compares the app with and without the current reset. With `REFERENCES`, it also includes Preflight in its own layer. The optional `--boxes` flag adds four [box sizing controls](results/selector-order.md#box-sizing). Three intentionally break the contract.
+The [playground runner](playground.mjs) loads local assets from `HTMLPLUS_DIR/site` and switches the application theme. It writes the shuffled samples and field geometry to `playground.json`. Set `RUNS`, `ENGINES` or `OUTPUT` to change the defaults. Without `BASELINE` or `REFERENCES`, it compares the app with and without the current reset. With `REFERENCES`, it also includes Preflight in its own layer. The optional `--boxes` flag adds four controls. [Alpha.16](results/native-list.md) uses `nestedBox` to restore one declaration for all three boxes. The other three [controls](results/selector-order.md#box-sizing) intentionally break the contract.
 
 `--trace` runs separately in Chromium and writes per-selector statistics for a single change per sheet to `selectors.json`. It relies on Chromium's DevTools tracing events, which may change between builds. Keep instrumentation out of the elapsed-time run.
 
@@ -96,6 +96,10 @@ The six reference files have different typography, list and spacing behavior. Th
 Ratios in the report divide the median of the current CSS by the median of the baseline for the same operation, engine and tree. Without a baseline the report uses the legacy control, then the simple control if needed. Quartiles use linear interpolation over sorted samples. Seven measurements reveal large differences here but provide weak evidence for small differences. Check the spread and rerun before a release.
 
 ## Recorded measurements
+
+### Native element list in alpha.16
+
+The [study](results/native-list.md) compares alpha.15 and alpha.16. Use the instructions above to repeat it. For the historical selector order and rule omission studies, use the benchmark code and CSS at commit `a76eb7f` with `5d01b1f` as the alpha.14 baseline.
 
 ### Selector order in alpha.15
 

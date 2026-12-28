@@ -5,31 +5,12 @@
     line-height: 1;
   }
 
-  /* ADR-0002. Reset native light DOM, including assigned nodes. Skip custom tags and explicit opt-outs. */
-  /* ADR-0018. Keep each local :where() immediately before & to reduce matching work in Chromium. */
-  :where(
-    a, abbr, address, area, article, aside, audio, b, base, bdi, bdo, blockquote, body, br, button,
-    canvas, caption, cite, code, col, colgroup, data, datalist, dd, del, details, dfn, dialog, div,
-    dl, dt, em, embed, fieldset, figcaption, figure, footer, form, h1, h2, h3, h4, h5, h6, head,
-    header, hgroup, hr, html, i, iframe, img, input, ins, kbd, label, legend, li, link, main, map,
-    mark, menu, meta, meter, nav, noscript, object, ol, optgroup, option, output, p, picture, pre,
-    progress, q, rp, rt, ruby, s, samp, script, search, section, select, selectedcontent, slot,
-    small, source, span, strong, style, sub, summary, sup, table, tbody, td, template, textarea,
-    tfoot, th, thead, time, title, tr, track, u, ul, var, video, wbr, svg, math
-  ):not(:where(
+  /* ADR-0002. Apply both opt-outs to every rule in this tree. */
+  /* ADR-0018. Keep each local filter immediately before &. */
+  :not(:where(
     [is], [data-reset-skip],
     :is([is], [data-reset-skip]) *
   )) {
-    /* ADR-0003. Include padding and borders in the declared size, even on images. */
-    &, &::before, &::after {
-      box-sizing: border-box;
-    }
-
-    /* ADR-0010. Keep hidden content out of ordinary layouts, but allow native reveal. */
-    :where([hidden]:not([hidden="until-found" i]))& {
-      display: none !important;
-    }
-
     /* ADR-0003. Let a fieldset shrink below the intrinsic width of its controls. */
     :where(fieldset)& {
       min-inline-size: 0;
@@ -38,22 +19,63 @@
     /* ADR-0003. Remove outer spacing on both axes, including native control margins. */
     :where(
       body, h1, h2, h3, h4, h5, h6, p, blockquote, figure, pre, hr,
-      dl, dd, ul, ol, menu, fieldset, input, button, textarea, select,
-      dialog, [popover]
+      dl, dd, ul, ol, menu, fieldset, input, button, textarea, select, dialog
     )& {
       margin: unset;
     }
 
     /* ADR-0008. Action controls share the padding reset with layout boxes. */
     :where(
-      html, body, fieldset, legend, ul, ol, menu, th, td, dialog, [popover],
+      html, body, fieldset, legend, ul, ol, menu, th, td, dialog,
       button, input:is([type=button i], [type=submit i], [type=reset i])
     )& {
       padding: unset;
     }
 
-    :where(hr, iframe, fieldset, input, button, textarea, select, progress, dialog, [popover])& {
+    :where(hr, iframe, fieldset, input, button, textarea, select, progress, dialog)& {
       border: unset;
+    }
+
+    /* ADR-0018. Keep the native list for boxes and state selectors that can also match custom tags. */
+    :where(
+      a, abbr, address, area, article, aside, audio, b, base, bdi, bdo, blockquote, body, br, button,
+      canvas, caption, cite, code, col, colgroup, data, datalist, dd, del, details, dfn, dialog, div,
+      dl, dt, em, embed, fieldset, figcaption, figure, footer, form, h1, h2, h3, h4, h5, h6, head,
+      header, hgroup, hr, html, i, iframe, img, input, ins, kbd, label, legend, li, link, main, map,
+      mark, menu, meta, meter, nav, noscript, object, ol, optgroup, option, output, p, picture, pre,
+      progress, q, rp, rt, ruby, s, samp, script, search, section, select, selectedcontent, slot,
+      small, source, span, strong, style, sub, summary, sup, table, tbody, td, template, textarea,
+      tfoot, th, thead, time, title, tr, track, u, ul, var, video, wbr, svg, math
+    )& {
+      /* ADR-0003. Include padding and borders in the declared size, even on images. */
+      box-sizing: border-box;
+
+      &::before, &::after {
+        box-sizing: border-box;
+      }
+
+      /* ADR-0010. Keep hidden content out of ordinary layouts, but allow native reveal. */
+      :where([hidden]:not([hidden="until-found" i]))& {
+        display: none !important;
+      }
+
+      /* ADR-0013 and ADR-0014. Resolve the optional shared color at the focused element. */
+      :where(:focus-visible)& {
+        outline: 2px solid;
+        outline-color: var(--plus-ring, AccentColor);
+        outline-offset: 2px;
+      }
+
+      /* ADR-0003. Reset native popovers and restore centering when open. */
+      :where([popover])& {
+        margin: unset;
+        padding: unset;
+        border: unset;
+      }
+
+      :where(:popover-open)& {
+        margin: auto;
+      }
     }
 
     /* ADR-0008. Keep native picker parts and option indentation. */
@@ -129,13 +151,6 @@
       font: inherit;
     }
 
-    /* ADR-0013 and ADR-0014. Resolve the optional shared color at the focused element. */
-    :where(:focus-visible)& {
-      outline: 2px solid;
-      outline-color: var(--plus-ring, AccentColor);
-      outline-offset: 2px;
-    }
-
     /* ADR-0008. Keep native foreground, background and appearance together. */
     :where(button, input, select, optgroup, option, textarea)&,
     :where(input[type=file i])&::file-selector-button {
@@ -202,7 +217,7 @@
       margin-inline: auto;
     }
 
-    :where(dialog:modal, :popover-open)& {
+    :where(dialog:modal)& {
       margin: auto;
     }
   }

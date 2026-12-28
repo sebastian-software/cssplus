@@ -1,4 +1,4 @@
-# Element defaults in 0.1.0-alpha.15
+# Element defaults in 0.1.0-alpha.16
 
 Use this guide to inspect or override defaults. The [living decision records](adr/README.md) explain the choices, including the [cascade](adr/0001-package-and-cascade.md) and [component boundaries](adr/0002-component-boundaries.md).
 

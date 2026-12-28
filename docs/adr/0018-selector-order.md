@@ -4,20 +4,26 @@
 
 ## Decision
 
-Write nested element and state filters as `:where(table)&` or `:where(:focus-visible)&`. Keep the two selectors adjacent. Put pseudo-elements last, as in `:where(input[type=file i])&::file-selector-button`. The unfiltered [box rule](0003-boxes-and-spacing.md) remains `&, &::before, &::after`.
+Write nested element and state filters as `:where(table)&` or `:where(:focus-visible)&`. Keep the two selectors adjacent. Put pseudo-elements last, as in `:where(input[type=file i])&::file-selector-button`.
+
+Use the [two attribute exclusions](0002-component-boundaries.md) as the common parent. They cover each marked element and its descendants. When every branch of a selector names a supported element, attach the rule directly to that parent. This includes `dialog:modal`, editor pseudo-elements and the disabled state nested inside the editor rule. A rule for `table` already excludes autonomous custom tags.
+
+Keep the 115-name list in one nested block for targets that could otherwise include a custom host. It sets [box sizing](0003-boxes-and-spacing.md) on the element and both generated boxes, then covers `[hidden]`, `:focus-visible`, `[popover]` and `:popover-open`. Keep the separate `:host` line height outside both blocks.
+
+Split mixed lists when only one branch needs the native check. In particular, apply popover spacing after the ordinary margin reset, restore centering for open popovers, then allow the forced-color editor rule to restore its border. The element and state selectors retain zero specificity.
 
 The [nesting selector](https://www.w3.org/TR/css-nesting-1/#nest-selector) represents the enclosing rule. Within a compound selector both conditions apply to the same element. Moving `&` past this local filter preserves the matched set and [specificity](0001-package-and-cascade.md). A space would introduce a descendant combinator. Omitting `&` would also imply nesting under a descendant combinator, allowing excluded descendants to match.
 
 ## Why
 
-With the [light DOM policy](0002-component-boundaries.md) in place, Chromium still spent substantial time matching rules that rarely applied. A local filter such as `:where(sub, sup)` is short. The parent includes the supported element list and both direct and ancestor exclusions. In a Chromium trace the two orders produced the same attempts and hits, but time spent on unsuccessful matches fell sharply with the local filter first. This is consistent with earlier rejection of irrelevant elements. CSS specifies matching semantics and leaves evaluation strategy to the engine.
+With the [light DOM policy](0002-component-boundaries.md) in place, Chromium still spent substantial time matching rules that rarely applied. A local filter such as `:where(sub, sup)` is short. In alpha.14 and alpha.15 the parent included the supported element list and both direct and ancestor exclusions. In a Chromium trace the two orders produced the same attempts and hits, but time spent on unsuccessful matches fell sharply with the local filter first. This is consistent with earlier rejection of irrelevant elements. CSS specifies matching semantics and leaves evaluation strategy to the engine.
 
 In the [html+ playground measurements](../../benchmarks/results/selector-order.md), changing only the selector order roughly halved the median synchronous time per theme change in Chromium. Other engines showed smaller differences that varied between runs. Rule counts alone did not predict these costs. Tailwind Preflight has different matching and layout behavior.
 
 ## Alternatives and consequences
 
 - Expanding the parent into every rule retained the expensive checks. Splitting each list into individual selectors reduced attempts but greatly increased the size of the tested Vite output.
-- Putting the element's `box-sizing` directly on the parent saved one match attempt per candidate in Chromium. Its timing advantage was small and inconsistent across engines. Keep one declaration for all three boxes.
+- Keeping the former `&, &::before, &::after` inside the new native block introduced a redundant match for the element. In the [alpha.16 comparison](../../benchmarks/results/native-list.md) declaring `box-sizing` on that block and repeating it for `&::before, &::after` avoided 547 attempts in a Chromium trace. The extra declaration keeps the computed values independent of inheritance.
 - A universal box rule would also apply to custom hosts and explicit opt-outs. Removing generated boxes would change the size of styled decorations. Keep those variants as diagnostics only.
 
 The [rule omission study](../../benchmarks/results/omissions.md) found that box sizing and ancestor matching share work. Removing either also avoids some of the cost attributed to the other. Keep `:is([is], [data-reset-skip]) *` in the exclusion. Writing `[is] *, [data-reset-skip] *` separately preserved the tested boundaries and helped deep trees in Chromium and Firefox, but slowed the same workload in WebKit. There was no consistent benefit in the html+ playground.
@@ -32,3 +38,4 @@ The [document tests](../../tests/document.spec.mjs) guard the source order and c
 
 - 2026-12-28 — Adopted local filters first in alpha.15 after comparing matching costs, layout, computed styles and bundled output. Retained the existing box rule.
 - 2026-12-28 — Retained the grouped ancestor check after measuring isolated rules, their interaction and a separate-selector alternative in all three engines.
+- 2026-12-28 — Limited the shared element list to general selectors in alpha.16 and changed the box rule to account for the additional nesting level.

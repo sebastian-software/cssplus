@@ -1,0 +1,928 @@
+{
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "node": "v24.22.3",
+  "platform": "linux",
+  "viewport": {"width": 1280, "height": 900},
+  "runs": 7,
+  "warmup": 1,
+  "ids": [
+    "current",
+    "preflight",
+    "baseline"
+  ],
+  "shapes": [
+    {
+      "id": "small",
+      "count": 1024,
+      "levels": 8
+    },
+    {
+      "id": "wide",
+      "count": 8192,
+      "levels": 8
+    },
+    {
+      "id": "medium",
+      "count": 8192,
+      "levels": 32
+    },
+    {
+      "id": "deep",
+      "count": 8192,
+      "levels": 128
+    },
+    {
+      "id": "mixed",
+      "count": 8192,
+      "levels": 32,
+      "mixed": true
+    },
+    {
+      "id": "catalog",
+      "count": 16384,
+      "levels": 5
+    }
+  ],
+  "engines": {
+    "chromium": {
+      "version": "156.0.8078.79",
+      "samples": {
+        "small": [
+          {
+            "current": {"mount": 37.69999999552965, "restyle": 11.600000001490116, "patch": 19.600000001490116, "height": 8192},
+            "baseline": {"mount": 24.799999997019768, "restyle": 15.200000002980232, "patch": 12.699999995529652, "height": 8192}
+          },
+          {
+            "current": {"mount": 19.399999998509884, "restyle": 8.800000004470348, "patch": 11.699999995529652, "height": 8192},
+            "baseline": {"mount": 13.399999998509884, "restyle": 20, "patch": 14.800000004470348, "height": 8192}
+          },
+          {
+            "baseline": {"mount": 17.100000001490116, "restyle": 10.099999994039536, "patch": 10.800000004470348, "height": 8192},
+            "current": {"mount": 10.5, "restyle": 8.400000005960464, "patch": 14.5, "height": 8192}
+          },
+          {
+            "baseline": {"mount": 13.5, "restyle": 13.399999998509884, "patch": 21.69999999552965, "height": 8192},
+            "current": {"mount": 12.200000002980232, "restyle": 8.5, "patch": 11, "height": 8192}
+          },
+          {
+            "current": {"mount": 20.200000002980232, "restyle": 8.899999998509884, "patch": 8.800000004470348, "height": 8192},
+            "baseline": {"mount": 12.399999998509884, "restyle": 12, "patch": 10.200000002980232, "height": 8192}
+          },
+          {
+            "baseline": {"mount": 12.600000001490116, "restyle": 15.099999994039536, "patch": 14.5, "height": 8192},
+            "current": {"mount": 11.200000002980232, "restyle": 8.100000001490116, "patch": 11, "height": 8192}
+          },
+          {
+            "baseline": {"mount": 17.399999998509884, "restyle": 9.100000001490116, "patch": 117.70000000298023, "height": 8192},
+            "current": {"mount": 25.5, "restyle": 10.699999995529652, "patch": 18, "height": 8192}
+          }
+        ],
+        "wide": [
+          {
+            "current": {"mount": 99.39999999850988, "restyle": 74.89999999850988, "patch": 24.700000002980232, "height": 65536},
+            "baseline": {"mount": 95.20000000298023, "restyle": 86.10000000149012, "patch": 17.899999998509884, "height": 65536},
+            "preflight": {"mount": 44.19999999552965, "restyle": 27.100000001490116, "patch": 10.700000002980232, "height": 98304}
+          },
+          {
+            "current": {"mount": 92.29999999701977, "restyle": 68.89999999850988, "patch": 17, "height": 65536},
+            "preflight": {"mount": 54.79999999701977, "restyle": 31.600000001490116, "patch": 16.200000002980232, "height": 98304},
+            "baseline": {"mount": 105.10000000149012, "restyle": 84.29999999701977, "patch": 16.30000000447035, "height": 65536}
+          },
+          {
+            "baseline": {"mount": 100.59999999403954, "restyle": 91.60000000149012, "patch": 16.399999998509884, "height": 65536},
+            "preflight": {"mount": 38.5, "restyle": 23.600000001490116, "patch": 9.700000002980232, "height": 98304},
+            "current": {"mount": 93.10000000149012, "restyle": 66.59999999403954, "patch": 14, "height": 65536}
+          },
+          {
+            "preflight": {"mount": 63.80000000447035, "restyle": 31.599999994039536, "patch": 13.5, "height": 98304},
+            "baseline": {"mount": 96.29999999701977, "restyle": 91.70000000298023, "patch": 15.899999998509884, "height": 65536},
+            "current": {"mount": 99.39999999850988, "restyle": 84.30000000447035, "patch": 16.599999994039536, "height": 65536}
+          },
+          {
+            "baseline": {"mount": 98.89999999850988, "restyle": 93.79999999701977, "patch": 15, "height": 65536},
+            "preflight": {"mount": 38.600000001490116, "restyle": 24.399999998509884, "patch": 8.700000002980232, "height": 98304},
+            "current": {"mount": 113.30000000447035, "restyle": 85.19999999552965, "patch": 15.5, "height": 65536}
+          },
+          {
+            "baseline": {"mount": 103.39999999850988, "restyle": 83, "patch": 17.100000001490116, "height": 65536},
+            "preflight": {"mount": 42.100000001490116, "restyle": 22.899999998509884, "patch": 9.600000001490116, "height": 98304},
+            "current": {"mount": 98.39999999850988, "restyle": 80.10000000149012, "patch": 17.899999998509884, "height": 65536}
+          },
+          {
+            "current": {"mount": 92.80000000447035, "restyle": 75.39999999850988, "patch": 15.399999998509884, "height": 65536},
+            "preflight": {"mount": 35.5, "restyle": 23.899999998509884, "patch": 11.299999997019768, "height": 98304},
+            "baseline": {"mount": 114.60000000149012, "restyle": 93.89999999850988, "patch": 20.30000000447035, "height": 65536}
+          }
+        ],
+        "medium": [
+          {
+            "baseline": {"mount": 121.79999999701977, "restyle": 104, "patch": 20.799999997019768, "height": 65536},
+            "current": {"mount": 135.89999999850988, "restyle": 99.20000000298023, "patch": 29, "height": 65536}
+          },
+          {
+            "current": {"mount": 109.69999999552965, "restyle": 95.89999999850988, "patch": 25.80000000447035, "height": 65536},
+            "baseline": {"mount": 137.79999999701977, "restyle": 109.40000000596046, "patch": 23.799999997019768, "height": 65536}
+          },
+          {
+            "baseline": {"mount": 133.39999999850988, "restyle": 102.39999999850988, "patch": 22.400000005960464, "height": 65536},
+            "current": {"mount": 117.30000000447035, "restyle": 93, "patch": 22.899999998509884, "height": 65536}
+          },
+          {
+            "current": {"mount": 118.40000000596046, "restyle": 87, "patch": 25.5, "height": 65536},
+            "baseline": {"mount": 115.89999999850988, "restyle": 107.10000000149012, "patch": 19.19999999552965, "height": 65536}
+          },
+          {
+            "baseline": {"mount": 144.60000000149012, "restyle": 106.5, "patch": 23.700000002980232, "height": 65536},
+            "current": {"mount": 110, "restyle": 89.89999999850988, "patch": 16.700000002980232, "height": 65536}
+          },
+          {
+            "baseline": {"mount": 142.70000000298023, "restyle": 104.79999999701977, "patch": 18.30000000447035, "height": 65536},
+            "current": {"mount": 144.69999999552965, "restyle": 146, "patch": 24.899999998509884, "height": 65536}
+          },
+          {
+            "current": {"mount": 118.5, "restyle": 96.30000000447035, "patch": 22, "height": 65536},
+            "baseline": {"mount": 119.5, "restyle": 108.10000000149012, "patch": 19.099999994039536, "height": 65536}
+          }
+        ],
+        "deep": [
+          {
+            "current": {"mount": 293.69999999552965, "restyle": 197, "patch": 35.900000005960464, "height": 65536},
+            "baseline": {"mount": 234.80000000447035, "restyle": 191.09999999403954, "patch": 31, "height": 65536},
+            "preflight": {"mount": 60.399999998509884, "restyle": 27.700000002980232, "patch": 21.799999997019768, "height": 98304}
+          },
+          {
+            "current": {"mount": 232.70000000298023, "restyle": 172.29999999701977, "patch": 33, "height": 65536},
+            "baseline": {"mount": 229.60000000149012, "restyle": 220.29999999701977, "patch": 43.70000000298023, "height": 65536},
+            "preflight": {"mount": 37.899999998509884, "restyle": 29, "patch": 14.5, "height": 98304}
+          },
+          {
+            "baseline": {"mount": 212.60000000149012, "restyle": 208.60000000149012, "patch": 27.69999999552965, "height": 65536},
+            "current": {"mount": 202.79999999701977, "restyle": 182, "patch": 32.79999999701977, "height": 65536},
+            "preflight": {"mount": 38.19999999552965, "restyle": 25.700000002980232, "patch": 15.700000002980232, "height": 98304}
+          },
+          {
+            "current": {"mount": 194.90000000596046, "restyle": 171.29999999701977, "patch": 29.600000001490116, "height": 65536},
+            "preflight": {"mount": 50.100000001490116, "restyle": 25.299999997019768, "patch": 21.100000001490116, "height": 98304},
+            "baseline": {"mount": 204.70000000298023, "restyle": 188.60000000149012, "patch": 25.299999997019768, "height": 65536}
+          },
+          {
+            "preflight": {"mount": 34.400000005960464, "restyle": 31.399999998509884, "patch": 17.5, "height": 98304},
+            "baseline": {"mount": 183.39999999850988, "restyle": 187.10000000149012, "patch": 25.099999994039536, "height": 65536},
+            "current": {"mount": 175.89999999850988, "restyle": 182.79999999701977, "patch": 27.80000000447035, "height": 65536}
+          },
+          {
+            "current": {"mount": 178.5, "restyle": 156.09999999403954, "patch": 26.200000002980232, "height": 65536},
+            "preflight": {"mount": 34.5, "restyle": 20.899999998509884, "patch": 12.300000004470348, "height": 98304},
+            "baseline": {"mount": 188.19999999552965, "restyle": 173.60000000149012, "patch": 25.700000002980232, "height": 65536}
+          },
+          {
+            "preflight": {"mount": 50.5, "restyle": 26.600000001490116, "patch": 17.399999998509884, "height": 98304},
+            "baseline": {"mount": 214.10000000149012, "restyle": 190.19999999552965, "patch": 28.80000000447035, "height": 65536},
+            "current": {"mount": 208.39999999850988, "restyle": 181.30000000447035, "patch": 31.799999997019768, "height": 65536}
+          }
+        ],
+        "mixed": [
+          {
+            "baseline": {"mount": 119.59999999403954, "restyle": 89.60000000149012, "patch": 41.5, "height": 65536},
+            "current": {"mount": 133.79999999701977, "restyle": 104.40000000596046, "patch": 30.599999994039536, "height": 65536}
+          },
+          {
+            "current": {"mount": 121.40000000596046, "restyle": 101.5, "patch": 18.299999997019768, "height": 65536},
+            "baseline": {"mount": 142.60000000149012, "restyle": 111.89999999850988, "patch": 21.600000001490116, "height": 65536}
+          },
+          {
+            "current": {"mount": 119.79999999701977, "restyle": 96.60000000149012, "patch": 18, "height": 65536},
+            "baseline": {"mount": 141.20000000298023, "restyle": 111.19999999552965, "patch": 22.700000002980232, "height": 65536}
+          },
+          {
+            "baseline": {"mount": 124.5, "restyle": 106.40000000596046, "patch": 21, "height": 65536},
+            "current": {"mount": 114.80000000447035, "restyle": 93.19999999552965, "patch": 17.200000002980232, "height": 65536}
+          },
+          {
+            "current": {"mount": 172.30000000447035, "restyle": 80, "patch": 20.5, "height": 65536},
+            "baseline": {"mount": 109.19999999552965, "restyle": 88.80000000447035, "patch": 15.699999995529652, "height": 65536}
+          },
+          {
+            "baseline": {"mount": 110.79999999701977, "restyle": 91.89999999850988, "patch": 18, "height": 65536},
+            "current": {"mount": 110.29999999701977, "restyle": 84.39999999850988, "patch": 19.100000001490116, "height": 65536}
+          },
+          {
+            "current": {"mount": 101.29999999701977, "restyle": 81.70000000298023, "patch": 16, "height": 65536},
+            "baseline": {"mount": 104.10000000149012, "restyle": 96.79999999701977, "patch": 16.30000000447035, "height": 65536}
+          }
+        ],
+        "catalog": [
+          {
+            "preflight": {"mount": 188.59999999403954, "restyle": 61.30000000447035, "patch": 11.899999998509884, "height": 196608},
+            "baseline": {"mount": 196.29999999701977, "restyle": 179.40000000596046, "patch": 13.5, "height": 131072},
+            "current": {"mount": 196, "restyle": 153.20000000298023, "patch": 15.199999995529652, "height": 131072}
+          },
+          {
+            "baseline": {"mount": 214.39999999850988, "restyle": 172.70000000298023, "patch": 15.5, "height": 131072},
+            "current": {"mount": 221.80000000447035, "restyle": 165.39999999850988, "patch": 13.699999995529652, "height": 131072},
+            "preflight": {"mount": 97.79999999701977, "restyle": 58.399999998509884, "patch": 9.300000004470348, "height": 196608}
+          },
+          {
+            "preflight": {"mount": 104.59999999403954, "restyle": 63.100000001490116, "patch": 11.100000001490116, "height": 196608},
+            "baseline": {"mount": 199.5, "restyle": 175.70000000298023, "patch": 15.699999995529652, "height": 131072},
+            "current": {"mount": 193.89999999850988, "restyle": 153.70000000298023, "patch": 16.399999998509884, "height": 131072}
+          },
+          {
+            "preflight": {"mount": 88, "restyle": 50.20000000298023, "patch": 8, "height": 196608},
+            "current": {"mount": 178.60000000149012, "restyle": 160.39999999850988, "patch": 25.30000000447035, "height": 131072},
+            "baseline": {"mount": 312.8999999985099, "restyle": 183.80000000447035, "patch": 18.19999999552965, "height": 131072}
+          },
+          {
+            "baseline": {"mount": 216.10000000149012, "restyle": 176.5, "patch": 18.100000001490116, "height": 131072},
+            "preflight": {"mount": 105.40000000596046, "restyle": 56.5, "patch": 12.299999997019768, "height": 196608},
+            "current": {"mount": 220.19999999552965, "restyle": 158.5, "patch": 24.200000002980232, "height": 131072}
+          },
+          {
+            "current": {"mount": 203, "restyle": 147.5, "patch": 13.100000001490116, "height": 131072},
+            "preflight": {"mount": 88.89999999850988, "restyle": 60.20000000298023, "patch": 9.5, "height": 196608},
+            "baseline": {"mount": 193.89999999850988, "restyle": 166.89999999850988, "patch": 13.299999997019768, "height": 131072}
+          },
+          {
+            "baseline": {"mount": 222, "restyle": 172.59999999403954, "patch": 15.600000001490116, "height": 131072},
+            "current": {"mount": 188.60000000149012, "restyle": 149.09999999403954, "patch": 12.400000005960464, "height": 131072},
+            "preflight": {"mount": 88, "restyle": 49.79999999701977, "patch": 13.399999998509884, "height": 196608}
+          }
+        ]
+      },
+      "checks": {
+        "current": [
+          "0px",
+          "0px",
+          "0px",
+          "16px",
+          "16px"
+        ],
+        "simple": [
+          "0px",
+          "0px",
+          "0px",
+          "0px",
+          "0px"
+        ],
+        "legacy": [
+          "0px",
+          "16px",
+          "16px",
+          "16px",
+          "16px"
+        ],
+        "scoped": [
+          "0px",
+          "0px",
+          "0px",
+          "16px",
+          "16px"
+        ],
+        "native": [
+          "16px",
+          "16px",
+          "16px",
+          "16px",
+          "16px"
+        ],
+        "effective": [
+          "0px",
+          "0px",
+          "0px",
+          "0px",
+          "0px"
+        ],
+        "previous": [
+          "0px",
+          "0px",
+          "0px",
+          "0px",
+          "0px"
+        ],
+        "normalize": [
+          "16px",
+          "16px",
+          "16px",
+          "16px",
+          "16px"
+        ],
+        "modern": [
+          "16px",
+          "16px",
+          "16px",
+          "16px",
+          "16px"
+        ],
+        "preflight": [
+          "0px",
+          "0px",
+          "0px",
+          "0px",
+          "0px"
+        ],
+        "new": [
+          "0px",
+          "0px",
+          "0px",
+          "0px",
+          "0px"
+        ],
+        "baseline": [
+          "0px",
+          "0px",
+          "0px",
+          "16px",
+          "16px"
+        ]
+      }
+    },
+    "firefox": {
+      "version": "153.0",
+      "samples": {
+        "small": [
+          {
+            "baseline": {"mount": 7, "restyle": 6, "patch": 7, "height": 8192},
+            "current": {"mount": 7, "restyle": 3, "patch": 6, "height": 8192}
+          },
+          {
+            "current": {"mount": 8, "restyle": 3, "patch": 8, "height": 8192},
+            "baseline": {"mount": 9, "restyle": 6, "patch": 8, "height": 8192}
+          },
+          {
+            "baseline": {"mount": 8, "restyle": 5, "patch": 8, "height": 8192},
+            "current": {"mount": 10, "restyle": 3, "patch": 35, "height": 8192}
+          },
+          {
+            "current": {"mount": 7, "restyle": 4, "patch": 6, "height": 8192},
+            "baseline": {"mount": 7, "restyle": 6, "patch": 8, "height": 8192}
+          },
+          {
+            "current": {"mount": 6, "restyle": 3, "patch": 6, "height": 8192},
+            "baseline": {"mount": 8, "restyle": 5, "patch": 8, "height": 8192}
+          },
+          {
+            "current": {"mount": 6, "restyle": 2, "patch": 7, "height": 8192},
+            "baseline": {"mount": 7, "restyle": 5, "patch": 9, "height": 8192}
+          },
+          {
+            "baseline": {"mount": 8, "restyle": 5, "patch": 7, "height": 8192},
+            "current": {"mount": 5, "restyle": 3, "patch": 7, "height": 8192}
+          }
+        ],
+        "wide": [
+          {
+            "preflight": {"mount": 25, "restyle": 9, "patch": 10, "height": 98304},
+            "current": {"mount": 43, "restyle": 22, "patch": 11, "height": 65536},
+            "baseline": {"mount": 58, "restyle": 44, "patch": 14, "height": 65536}
+          },
+          {
+            "baseline": {"mount": 54, "restyle": 40, "patch": 12, "height": 65536},
+            "preflight": {"mount": 26, "restyle": 8, "patch": 11, "height": 98304},
+            "current": {"mount": 44, "restyle": 23, "patch": 12, "height": 65536}
+          },
+          {
+            "baseline": {"mount": 56, "restyle": 40, "patch": 12, "height": 65536},
+            "current": {"mount": 44, "restyle": 25, "patch": 12, "height": 65536},
+            "preflight": {"mount": 26, "restyle": 8, "patch": 9, "height": 98304}
+          },
+          {
+            "current": {"mount": 45, "restyle": 23, "patch": 11, "height": 65536},
+            "preflight": {"mount": 29, "restyle": 10, "patch": 10, "height": 98304},
+            "baseline": {"mount": 69, "restyle": 38, "patch": 15, "height": 65536}
+          },
+          {
+            "current": {"mount": 43, "restyle": 24, "patch": 11, "height": 65536},
+            "baseline": {"mount": 60, "restyle": 36, "patch": 12, "height": 65536},
+            "preflight": {"mount": 27, "restyle": 8, "patch": 9, "height": 98304}
+          },
+          {
+            "current": {"mount": 48, "restyle": 24, "patch": 11, "height": 65536},
+            "preflight": {"mount": 26, "restyle": 9, "patch": 10, "height": 98304},
+            "baseline": {"mount": 58, "restyle": 39, "patch": 13, "height": 65536}
+          },
+          {
+            "preflight": {"mount": 29, "restyle": 8, "patch": 8, "height": 98304},
+            "baseline": {"mount": 61, "restyle": 38, "patch": 15, "height": 65536},
+            "current": {"mount": 42, "restyle": 24, "patch": 12, "height": 65536}
+          }
+        ],
+        "medium": [
+          {
+            "current": {"mount": 57, "restyle": 33, "patch": 12, "height": 65536},
+            "baseline": {"mount": 73, "restyle": 55, "patch": 14, "height": 65536}
+          },
+          {
+            "current": {"mount": 53, "restyle": 34, "patch": 12, "height": 65536},
+            "baseline": {"mount": 70, "restyle": 51, "patch": 17, "height": 65536}
+          },
+          {
+            "current": {"mount": 56, "restyle": 38, "patch": 12, "height": 65536},
+            "baseline": {"mount": 80, "restyle": 54, "patch": 15, "height": 65536}
+          },
+          {
+            "current": {"mount": 60, "restyle": 31, "patch": 16, "height": 65536},
+            "baseline": {"mount": 76, "restyle": 58, "patch": 13, "height": 65536}
+          },
+          {
+            "current": {"mount": 53, "restyle": 33, "patch": 12, "height": 65536},
+            "baseline": {"mount": 71, "restyle": 51, "patch": 14, "height": 65536}
+          },
+          {
+            "current": {"mount": 53, "restyle": 41, "patch": 13, "height": 65536},
+            "baseline": {"mount": 70, "restyle": 48, "patch": 14, "height": 65536}
+          },
+          {
+            "current": {"mount": 53, "restyle": 33, "patch": 14, "height": 65536},
+            "baseline": {"mount": 74, "restyle": 48, "patch": 15, "height": 65536}
+          }
+        ],
+        "deep": [
+          {
+            "current": {"mount": 113, "restyle": 94, "patch": 18, "height": 65536},
+            "preflight": {"mount": 53, "restyle": 13, "patch": 14, "height": 98304},
+            "baseline": {"mount": 147, "restyle": 125, "patch": 22, "height": 65536}
+          },
+          {
+            "baseline": {"mount": 146, "restyle": 126, "patch": 24, "height": 65536},
+            "current": {"mount": 111, "restyle": 91, "patch": 21, "height": 65536},
+            "preflight": {"mount": 34, "restyle": 12, "patch": 13, "height": 98304}
+          },
+          {
+            "preflight": {"mount": 35, "restyle": 13, "patch": 14, "height": 98304},
+            "baseline": {"mount": 148, "restyle": 125, "patch": 24, "height": 65536},
+            "current": {"mount": 112, "restyle": 90, "patch": 21, "height": 65536}
+          },
+          {
+            "preflight": {"mount": 37, "restyle": 15, "patch": 13, "height": 98304},
+            "current": {"mount": 114, "restyle": 95, "patch": 20, "height": 65536},
+            "baseline": {"mount": 149, "restyle": 125, "patch": 26, "height": 65536}
+          },
+          {
+            "baseline": {"mount": 152, "restyle": 125, "patch": 24, "height": 65536},
+            "preflight": {"mount": 33, "restyle": 14, "patch": 17, "height": 98304},
+            "current": {"mount": 132, "restyle": 97, "patch": 21, "height": 65536}
+          },
+          {
+            "current": {"mount": 124, "restyle": 95, "patch": 19, "height": 65536},
+            "baseline": {"mount": 148, "restyle": 124, "patch": 23, "height": 65536},
+            "preflight": {"mount": 33, "restyle": 14, "patch": 13, "height": 98304}
+          },
+          {
+            "current": {"mount": 114, "restyle": 95, "patch": 21, "height": 65536},
+            "baseline": {"mount": 150, "restyle": 129, "patch": 27, "height": 65536},
+            "preflight": {"mount": 31, "restyle": 14, "patch": 14, "height": 98304}
+          }
+        ],
+        "mixed": [
+          {
+            "current": {"mount": 62, "restyle": 39, "patch": 17, "height": 65536},
+            "baseline": {"mount": 76, "restyle": 56, "patch": 14, "height": 65536}
+          },
+          {
+            "current": {"mount": 58, "restyle": 39, "patch": 12, "height": 65536},
+            "baseline": {"mount": 72, "restyle": 66, "patch": 14, "height": 65536}
+          },
+          {
+            "current": {"mount": 55, "restyle": 36, "patch": 11, "height": 65536},
+            "baseline": {"mount": 79, "restyle": 57, "patch": 15, "height": 65536}
+          },
+          {
+            "current": {"mount": 57, "restyle": 37, "patch": 12, "height": 65536},
+            "baseline": {"mount": 83, "restyle": 52, "patch": 20, "height": 65536}
+          },
+          {
+            "current": {"mount": 62, "restyle": 38, "patch": 15, "height": 65536},
+            "baseline": {"mount": 71, "restyle": 53, "patch": 15, "height": 65536}
+          },
+          {
+            "baseline": {"mount": 74, "restyle": 54, "patch": 15, "height": 65536},
+            "current": {"mount": 56, "restyle": 42, "patch": 15, "height": 65536}
+          },
+          {
+            "current": {"mount": 60, "restyle": 40, "patch": 13, "height": 65536},
+            "baseline": {"mount": 77, "restyle": 53, "patch": 19, "height": 65536}
+          }
+        ],
+        "catalog": [
+          {
+            "current": {"mount": 103, "restyle": 57, "patch": 18, "height": 131072},
+            "baseline": {"mount": 133, "restyle": 83, "patch": 12, "height": 131072},
+            "preflight": {"mount": 85, "restyle": 38, "patch": 13, "height": 196608}
+          },
+          {
+            "baseline": {"mount": 127, "restyle": 80, "patch": 17, "height": 131072},
+            "preflight": {"mount": 87, "restyle": 49, "patch": 13, "height": 196608},
+            "current": {"mount": 127, "restyle": 61, "patch": 14, "height": 131072}
+          },
+          {
+            "preflight": {"mount": 79, "restyle": 38, "patch": 10, "height": 196608},
+            "current": {"mount": 107, "restyle": 56, "patch": 12, "height": 131072},
+            "baseline": {"mount": 140, "restyle": 82, "patch": 14, "height": 131072}
+          },
+          {
+            "current": {"mount": 116, "restyle": 64, "patch": 16, "height": 131072},
+            "baseline": {"mount": 128, "restyle": 116, "patch": 13, "height": 131072},
+            "preflight": {"mount": 110, "restyle": 48, "patch": 13, "height": 196608}
+          },
+          {
+            "baseline": {"mount": 128, "restyle": 91, "patch": 12, "height": 131072},
+            "current": {"mount": 111, "restyle": 62, "patch": 11, "height": 131072},
+            "preflight": {"mount": 81, "restyle": 42, "patch": 17, "height": 196608}
+          },
+          {
+            "preflight": {"mount": 79, "restyle": 41, "patch": 12, "height": 196608},
+            "baseline": {"mount": 130, "restyle": 103, "patch": 17, "height": 131072},
+            "current": {"mount": 102, "restyle": 73, "patch": 15, "height": 131072}
+          },
+          {
+            "baseline": {"mount": 134, "restyle": 84, "patch": 13, "height": 131072},
+            "preflight": {"mount": 81, "restyle": 37, "patch": 13, "height": 196608},
+            "current": {"mount": 100, "restyle": 57, "patch": 15, "height": 131072}
+          }
+        ]
+      },
+      "checks": {
+        "current": [
+          "0px",
+          "0px",
+          "0px",
+          "16px",
+          "16px"
+        ],
+        "simple": [
+          "0px",
+          "0px",
+          "0px",
+          "0px",
+          "0px"
+        ],
+        "legacy": [
+          "0px",
+          "16px",
+          "16px",
+          "16px",
+          "16px"
+        ],
+        "scoped": [
+          "0px",
+          "0px",
+          "0px",
+          "16px",
+          "16px"
+        ],
+        "native": [
+          "16px",
+          "16px",
+          "16px",
+          "16px",
+          "16px"
+        ],
+        "effective": [
+          "0px",
+          "0px",
+          "0px",
+          "0px",
+          "0px"
+        ],
+        "previous": [
+          "0px",
+          "0px",
+          "0px",
+          "0px",
+          "0px"
+        ],
+        "normalize": [
+          "16px",
+          "16px",
+          "16px",
+          "16px",
+          "16px"
+        ],
+        "modern": [
+          "16px",
+          "16px",
+          "16px",
+          "16px",
+          "16px"
+        ],
+        "preflight": [
+          "0px",
+          "0px",
+          "0px",
+          "0px",
+          "0px"
+        ],
+        "new": [
+          "0px",
+          "0px",
+          "0px",
+          "0px",
+          "0px"
+        ],
+        "baseline": [
+          "0px",
+          "0px",
+          "0px",
+          "16px",
+          "16px"
+        ]
+      }
+    },
+    "webkit": {
+      "version": "26.5",
+      "samples": {
+        "small": [
+          {
+            "current": {"mount": 15, "restyle": 8, "patch": 11, "height": 8192},
+            "baseline": {"mount": 15, "restyle": 9, "patch": 11, "height": 8192}
+          },
+          {
+            "current": {"mount": 16, "restyle": 8, "patch": 14, "height": 8192},
+            "baseline": {"mount": 13, "restyle": 8, "patch": 14, "height": 8192}
+          },
+          {
+            "current": {"mount": 16, "restyle": 8, "patch": 8, "height": 8192},
+            "baseline": {"mount": 10, "restyle": 6, "patch": 9, "height": 8192}
+          },
+          {
+            "current": {"mount": 15, "restyle": 8, "patch": 10, "height": 8192},
+            "baseline": {"mount": 18, "restyle": 8, "patch": 12, "height": 8192}
+          },
+          {
+            "current": {"mount": 11, "restyle": 9, "patch": 11, "height": 8192},
+            "baseline": {"mount": 10, "restyle": 8, "patch": 11, "height": 8192}
+          },
+          {
+            "baseline": {"mount": 13, "restyle": 9, "patch": 11, "height": 8192},
+            "current": {"mount": 14, "restyle": 8, "patch": 13, "height": 8192}
+          },
+          {
+            "baseline": {"mount": 13, "restyle": 10, "patch": 14, "height": 8192},
+            "current": {"mount": 12, "restyle": 7, "patch": 11, "height": 8192}
+          }
+        ],
+        "wide": [
+          {
+            "baseline": {"mount": 86, "restyle": 53, "patch": 17, "height": 65536},
+            "preflight": {"mount": 65, "restyle": 43, "patch": 53, "height": 98304},
+            "current": {"mount": 92, "restyle": 58, "patch": 16, "height": 65536}
+          },
+          {
+            "current": {"mount": 77, "restyle": 54, "patch": 19, "height": 65536},
+            "preflight": {"mount": 91, "restyle": 40, "patch": 18, "height": 98304},
+            "baseline": {"mount": 84, "restyle": 53, "patch": 16, "height": 65536}
+          },
+          {
+            "current": {"mount": 79, "restyle": 51, "patch": 16, "height": 65536},
+            "baseline": {"mount": 76, "restyle": 55, "patch": 17, "height": 65536},
+            "preflight": {"mount": 65, "restyle": 41, "patch": 17, "height": 98304}
+          },
+          {
+            "preflight": {"mount": 67, "restyle": 42, "patch": 15, "height": 98304},
+            "current": {"mount": 79, "restyle": 52, "patch": 21, "height": 65536},
+            "baseline": {"mount": 76, "restyle": 54, "patch": 17, "height": 65536}
+          },
+          {
+            "baseline": {"mount": 90, "restyle": 61, "patch": 17, "height": 65536},
+            "current": {"mount": 84, "restyle": 55, "patch": 61, "height": 65536},
+            "preflight": {"mount": 78, "restyle": 46, "patch": 16, "height": 98304}
+          },
+          {
+            "current": {"mount": 82, "restyle": 52, "patch": 20, "height": 65536},
+            "preflight": {"mount": 89, "restyle": 44, "patch": 19, "height": 98304},
+            "baseline": {"mount": 96, "restyle": 59, "patch": 16, "height": 65536}
+          },
+          {
+            "current": {"mount": 80, "restyle": 51, "patch": 17, "height": 65536},
+            "preflight": {"mount": 67, "restyle": 41, "patch": 15, "height": 98304},
+            "baseline": {"mount": 78, "restyle": 66, "patch": 18, "height": 65536}
+          }
+        ],
+        "medium": [
+          {
+            "current": {"mount": 116, "restyle": 76, "patch": 24, "height": 65536},
+            "baseline": {"mount": 126, "restyle": 72, "patch": 27, "height": 65536}
+          },
+          {
+            "current": {"mount": 100, "restyle": 68, "patch": 27, "height": 65536},
+            "baseline": {"mount": 101, "restyle": 67, "patch": 34, "height": 65536}
+          },
+          {
+            "baseline": {"mount": 102, "restyle": 67, "patch": 31, "height": 65536},
+            "current": {"mount": 100, "restyle": 67, "patch": 31, "height": 65536}
+          },
+          {
+            "current": {"mount": 103, "restyle": 72, "patch": 28, "height": 65536},
+            "baseline": {"mount": 112, "restyle": 69, "patch": 27, "height": 65536}
+          },
+          {
+            "baseline": {"mount": 110, "restyle": 91, "patch": 28, "height": 65536},
+            "current": {"mount": 110, "restyle": 66, "patch": 31, "height": 65536}
+          },
+          {
+            "baseline": {"mount": 108, "restyle": 109, "patch": 30, "height": 65536},
+            "current": {"mount": 105, "restyle": 72, "patch": 29, "height": 65536}
+          },
+          {
+            "baseline": {"mount": 107, "restyle": 76, "patch": 31, "height": 65536},
+            "current": {"mount": 101, "restyle": 66, "patch": 28, "height": 65536}
+          }
+        ],
+        "deep": [
+          {
+            "current": {"mount": 150, "restyle": 86, "patch": 41, "height": 65536},
+            "baseline": {"mount": 132, "restyle": 93, "patch": 40, "height": 65536},
+            "preflight": {"mount": 92, "restyle": 52, "patch": 36, "height": 98304}
+          },
+          {
+            "baseline": {"mount": 139, "restyle": 85, "patch": 39, "height": 65536},
+            "current": {"mount": 140, "restyle": 87, "patch": 42, "height": 65536},
+            "preflight": {"mount": 93, "restyle": 55, "patch": 44, "height": 98304}
+          },
+          {
+            "preflight": {"mount": 96, "restyle": 45, "patch": 33, "height": 98304},
+            "current": {"mount": 118, "restyle": 111, "patch": 43, "height": 65536},
+            "baseline": {"mount": 123, "restyle": 124, "patch": 37, "height": 65536}
+          },
+          {
+            "preflight": {"mount": 113, "restyle": 45, "patch": 35, "height": 98304},
+            "current": {"mount": 119, "restyle": 92, "patch": 36, "height": 65536},
+            "baseline": {"mount": 129, "restyle": 83, "patch": 36, "height": 65536}
+          },
+          {
+            "baseline": {"mount": 121, "restyle": 80, "patch": 34, "height": 65536},
+            "current": {"mount": 125, "restyle": 81, "patch": 93, "height": 65536},
+            "preflight": {"mount": 96, "restyle": 55, "patch": 54, "height": 98304}
+          },
+          {
+            "baseline": {"mount": 131, "restyle": 110, "patch": 42, "height": 65536},
+            "preflight": {"mount": 90, "restyle": 56, "patch": 36, "height": 98304},
+            "current": {"mount": 151, "restyle": 88, "patch": 36, "height": 65536}
+          },
+          {
+            "current": {"mount": 131, "restyle": 94, "patch": 40, "height": 65536},
+            "baseline": {"mount": 133, "restyle": 95, "patch": 39, "height": 65536},
+            "preflight": {"mount": 105, "restyle": 47, "patch": 34, "height": 98304}
+          }
+        ],
+        "mixed": [
+          {
+            "baseline": {"mount": 121, "restyle": 74, "patch": 26, "height": 65536},
+            "current": {"mount": 108, "restyle": 72, "patch": 24, "height": 65536}
+          },
+          {
+            "current": {"mount": 131, "restyle": 115, "patch": 30, "height": 65536},
+            "baseline": {"mount": 131, "restyle": 84, "patch": 26, "height": 65536}
+          },
+          {
+            "current": {"mount": 110, "restyle": 78, "patch": 26, "height": 65536},
+            "baseline": {"mount": 118, "restyle": 73, "patch": 45, "height": 65536}
+          },
+          {
+            "current": {"mount": 116, "restyle": 77, "patch": 29, "height": 65536},
+            "baseline": {"mount": 110, "restyle": 72, "patch": 27, "height": 65536}
+          },
+          {
+            "baseline": {"mount": 104, "restyle": 83, "patch": 36, "height": 65536},
+            "current": {"mount": 99, "restyle": 82, "patch": 24, "height": 65536}
+          },
+          {
+            "baseline": {"mount": 121, "restyle": 81, "patch": 28, "height": 65536},
+            "current": {"mount": 104, "restyle": 82, "patch": 29, "height": 65536}
+          },
+          {
+            "current": {"mount": 103, "restyle": 72, "patch": 26, "height": 65536},
+            "baseline": {"mount": 109, "restyle": 73, "patch": 26, "height": 65536}
+          }
+        ],
+        "catalog": [
+          {
+            "preflight": {"mount": 195, "restyle": 116, "patch": 18, "height": 196608},
+            "current": {"mount": 222, "restyle": 122, "patch": 19, "height": 131072},
+            "baseline": {"mount": 195, "restyle": 127, "patch": 23, "height": 131072}
+          },
+          {
+            "preflight": {"mount": 169, "restyle": 100, "patch": 14, "height": 196608},
+            "baseline": {"mount": 193, "restyle": 114, "patch": 16, "height": 131072},
+            "current": {"mount": 175, "restyle": 124, "patch": 16, "height": 131072}
+          },
+          {
+            "current": {"mount": 172, "restyle": 110, "patch": 15, "height": 131072},
+            "preflight": {"mount": 159, "restyle": 104, "patch": 15, "height": 196608},
+            "baseline": {"mount": 199, "restyle": 117, "patch": 18, "height": 131072}
+          },
+          {
+            "current": {"mount": 175, "restyle": 117, "patch": 15, "height": 131072},
+            "preflight": {"mount": 159, "restyle": 114, "patch": 15, "height": 196608},
+            "baseline": {"mount": 179, "restyle": 117, "patch": 16, "height": 131072}
+          },
+          {
+            "current": {"mount": 177, "restyle": 113, "patch": 16, "height": 131072},
+            "preflight": {"mount": 174, "restyle": 109, "patch": 14, "height": 196608},
+            "baseline": {"mount": 227, "restyle": 142, "patch": 37, "height": 131072}
+          },
+          {
+            "preflight": {"mount": 209, "restyle": 115, "patch": 23, "height": 196608},
+            "baseline": {"mount": 201, "restyle": 139, "patch": 23, "height": 131072},
+            "current": {"mount": 207, "restyle": 129, "patch": 21, "height": 131072}
+          },
+          {
+            "current": {"mount": 213, "restyle": 139, "patch": 35, "height": 131072},
+            "baseline": {"mount": 216, "restyle": 138, "patch": 21, "height": 131072},
+            "preflight": {"mount": 190, "restyle": 114, "patch": 21, "height": 196608}
+          }
+        ]
+      },
+      "checks": {
+        "current": [
+          "0px",
+          "0px",
+          "0px",
+          "16px",
+          "16px"
+        ],
+        "simple": [
+          "0px",
+          "0px",
+          "0px",
+          "0px",
+          "0px"
+        ],
+        "legacy": [
+          "0px",
+          "16px",
+          "16px",
+          "16px",
+          "16px"
+        ],
+        "scoped": [
+          "0px",
+          "0px",
+          "0px",
+          "16px",
+          "16px"
+        ],
+        "native": [
+          "16px",
+          "16px",
+          "16px",
+          "16px",
+          "16px"
+        ],
+        "effective": [
+          "0px",
+          "0px",
+          "0px",
+          "0px",
+          "0px"
+        ],
+        "previous": [
+          "0px",
+          "0px",
+          "0px",
+          "0px",
+          "0px"
+        ],
+        "normalize": [
+          "16px",
+          "16px",
+          "16px",
+          "16px",
+          "16px"
+        ],
+        "modern": [
+          "16px",
+          "16px",
+          "16px",
+          "16px",
+          "16px"
+        ],
+        "preflight": [
+          "0px",
+          "0px",
+          "0px",
+          "0px",
+          "0px"
+        ],
+        "new": [
+          "0px",
+          "0px",
+          "0px",
+          "0px",
+          "0px"
+        ],
+        "baseline": [
+          "0px",
+          "0px",
+          "0px",
+          "16px",
+          "16px"
+        ]
+      }
+    }
+  },
+  "comparison": {
+    "current": "0.1.0-alpha.16",
+    "baseline": "alpha.15"
+  }
+}

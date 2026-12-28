@@ -13,7 +13,7 @@ The source is public. This alpha of `@plus/css` is available as a local tarball 
 To build the tarball from source, run `npm ci` and `npm pack` in the cssplus checkout with Node.js 24. Install the resulting file in your application, adjusting the path as needed.
 
 ```sh
-npm install ../cssplus/plus-css-0.1.0-alpha.15.tgz
+npm install ../cssplus/plus-css-0.1.0-alpha.16.tgz
 ```
 
 ## Document
@@ -145,6 +145,8 @@ npm test -- --reporter=list,html
 To select an existing compatible executable, set `CHROMIUM_PATH`, `FIREFOX_PATH` or `WEBKIT_PATH`. The test pages run offline.
 
 ## Performance
+
+Alpha.16 limits the shared native element list to box sizing, hidden content, visible focus and popovers. Rules such as `:where(table)&` check the local element name and the two opt-outs. The [three-engine comparison](benchmarks/results/native-list.md) covers the playground, deep trees and the effect on generated CSS.
 
 Alpha.15 puts local filters before the shared nesting selector, for example `:where(table)&`. The [html+ playground comparison](benchmarks/results/selector-order.md) measured a drop from 22.97 to 12.48 ms per theme change in Chromium. This includes application code and synchronous layout. [ADR-0018](docs/adr/0018-selector-order.md) explains why the change preserves specificity and component boundaries.
 

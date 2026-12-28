@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 // Source-level controls only. Keep the author's exact nesting and unsupported
 // selectors intact, including the forced-colors block inside FieldPadding.
 const targets = {
-  Boxes: "&, &::before", Hidden: "[hidden]", Fieldset: "fieldset)", Margins: "body, h1",
+  Boxes: "&::before", Hidden: "[hidden]", Fieldset: "fieldset)", Margins: "body, h1",
   Padding: "html, body", Borders: "hr, iframe", FieldPadding: ["textarea, select, input:is(", "padding"],
   MediaDisplay: "img, video, canvas", MediaWidth: "img, video, iframe", MediaHeight: "img, video)",
   Tables: "table)", Wrapping: "p, h1", Code: "pre)", TextSize: "html:root)", LineHeight: "body)",
@@ -11,21 +11,37 @@ const targets = {
   FieldWidth: ["textarea, select, input:is(", "max-inline-size"], SelectHeight: "select:not",
   DatePadding: "input)&::-webkit-", FileButton: "input[type=file", Resize: "textarea)",
   Scripts: "sub, sup", Decoration: "s, del", Alignment: "caption, th", Lists: "ul, ol",
-  Dialog: "dialog)", Modal: "dialog:modal",
+  Dialog: "dialog)", Modal: "dialog:modal", Popover: "[popover]", PopoverOpen: ":popover-open",
 };
 
 const groups = {
-  Spacing: ["Margins", "Padding", "Borders"],
+  Spacing: ["Margins", "Padding", "Borders", "Popover"],
   Controls: ["Fieldset", "FieldPadding", "ControlFonts", "FieldWidth", "SelectHeight", "DatePadding", "FileButton", "Resize"],
   Media: ["MediaDisplay", "MediaWidth", "MediaHeight"],
   Text: ["Wrapping", "Code", "TextSize", "LineHeight", "Fonts", "Scripts", "Decoration", "Alignment", "Lists"],
-  Overlays: ["Dialog", "Modal"],
+  Overlays: ["Dialog", "Modal", "PopoverOpen"],
 };
+
+// Treat both declarations as a single omission. The shared native wrapper
+// must remain in place for hidden, focus and popover rules.
+export function boxControls(css) {
+  const pseudo = /&::before, &::after \{\s*box-sizing: border-box;\s*\}/;
+  const both = new RegExp("box-sizing: border-box;\\s*" + pseudo.source);
+  assert.match(css, both, "Update the box controls for reset.css");
+  return {
+    nestedBox: css.replace(both, "&, &::before, &::after { box-sizing: border-box; }"),
+    withoutPseudos: css.replace(pseudo, ""),
+    withoutBoxes: css.replace(both, ""),
+  };
+}
 
 // This intentionally targets the indentation of reset.css. Fail if rules are
 // added or cease to match their selector and first declaration.
 export function omissions(css, selection) {
-  const blocks = [...css.matchAll(/^    (?:&|:where\()[^{}]*\{[^]*?^    \}/gm)].map(match => match[0]);
+  const list = /^    :where\(\s*a, abbr,[^{}]*?\)(?=& \{)/m;
+  assert.match(css, list, "Update the native element list control");
+  const leaves = css.replace(list, "");
+  const blocks = [...leaves.matchAll(/^(    |      )(?:&|:where\()[^{}]*\{[^]*?^\1\}/gm)].map(match => match[0]);
   assert.equal(blocks.length, Object.keys(targets).length, "Update the reset rule inventory");
   const rules = {};
   for (const [id, prefix] of Object.entries(targets)) {
@@ -49,14 +65,16 @@ export function omissions(css, selection) {
   };
   const singles = { Host: replace(/^  :host \{[^{}]*\}/m, "") };
   for (const id of Object.keys(rules)) singles[id] = omit([id]);
+  const { withoutBoxes, withoutPseudos } = boxControls(css);
+  singles.Boxes = withoutBoxes;
   const combined = Object.fromEntries(Object.entries(groups).map(([id, ids]) => [id, omit(ids)]));
   const ancestors = /,\s*:is\(\[is\], \[data-reset-skip\]\) \*/;
   const guards = {
     Ancestors: replace(ancestors, ""),
     IsAncestor: replace(ancestors, ", [data-reset-skip] *"),
     SkipAncestor: replace(ancestors, ", [is] *"),
-    NativeList: replace(/^  :where\([^{}]*?\)(?=:not\(:where\()/m, "  *"),
-    Pseudos: replace("&, &::before, &::after", "&"),
+    NativeList: replace(list, "    "),
+    Pseudos: withoutPseudos,
     BoxesOrAncestors: singles.Boxes.replace(ancestors, ""),
   };
   const options = { ...singles, ...combined, ...guards };

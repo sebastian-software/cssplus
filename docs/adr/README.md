@@ -21,7 +21,7 @@ Each record explains one choice in cssplus. Start with the current decision. The
 | [ADR-0015](0015-reduced-motion.md) | accepted | Local motion enhancements and live preference changes |
 | [ADR-0016](0016-color-scheme.md) | accepted | Author opt-in for document and component color schemes |
 | [ADR-0017](0017-forced-colors.md) | accepted | System borders for native editors in forced colors |
-| [ADR-0018](0018-selector-order.md) | accepted | Selector order, matching costs and box rule trade-offs |
+| [ADR-0018](0018-selector-order.md) | accepted | Selector order, native element lists and matching costs |
 
 ## Updating a decision
 
