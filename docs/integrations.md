@@ -20,6 +20,21 @@ A selector in the page that styles the host directly can still win. For geometry
 
 Assigned content can inherit values from its slot. A declaration on the assigned element itself takes precedence over that inheritance. See [ADR-0011](adr/0011-line-height.md).
 
+## Reduced motion
+
+Keep each state usable without movement. Add the transition and its delay only when motion is allowed. Use the same rule in an application stylesheet or inside a shadow root that adopts the reset.
+
+```css
+.disclosure-arrow { transition: none; }
+[aria-expanded="true"] .disclosure-arrow { transform: rotate(180deg); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .disclosure-arrow { transition: transform 150ms; }
+}
+```
+
+Update the content and `aria-expanded` together. The arrow follows that state. Switching to reduced motion during the transition cancels it and leaves the arrow at its new angle. Do not rely on `transitionend` to complete the action. See [ADR-0015](adr/0015-reduced-motion.md).
+
 ## Naos
 
 [Naos styling and declarative shadow DOM](https://github.com/sebastian-software/naos-ui/blob/b637d96578fe6d9d0d0b6ef8e2eddb0761c4f7a6/docs/styling-and-dsd.md) describes the two style delivery paths. Keep the reset an author choice per component. A panel with several headings and paragraphs gains a consistent starting point. A small icon or button may gain nothing.
@@ -69,11 +84,11 @@ The two packages share the [`--plus-` namespace](adr/0014-shared-tokens.md). A f
 .checkout hplus-field { --plus-control-height: 48px; }
 ```
 
-When upgrading an older html+ theme, replace `--hp-` with `--plus-` in custom property declarations and references. Keep class and element names. See the [html+ migration guide](https://github.com/sebastian-software/htmlplus/blob/db864ad366b15ce4c1cbc4feafb5bf1d92338d32/docs/STYLING.md#shared-tokens-with-css-plus).
+When upgrading an older html+ theme, replace `--hp-` with `--plus-` in custom property declarations and references. Keep class and element names. See the [html+ migration guide](https://github.com/sebastian-software/htmlplus/blob/f5e8c84ad72a243bcd70c0a5f45d09e60e6f20c9/docs/STYLING.md#shared-tokens-with-css-plus).
 
 ### Component styles
 
-The [shared styles](https://github.com/sebastian-software/htmlplus/blob/db864ad366b15ce4c1cbc4feafb5bf1d92338d32/src/styles.ts) already handle host typography, universal box sizing and forced colors. Keep these declarations. This experimental reset changes typography and removes borders from native controls. It also sets border-box on generated boxes. Keep existing component-specific dimensions and boundaries in unlayered CSS.
+The [shared styles](https://github.com/sebastian-software/htmlplus/blob/f5e8c84ad72a243bcd70c0a5f45d09e60e6f20c9/src/styles.ts) already handle host typography, universal box sizing and forced colors. Keep these declarations. This experimental reset changes typography and removes borders from native controls. It also sets border-box on generated boxes. Keep existing component-specific dimensions and boundaries in unlayered CSS.
 
 For a new component with internal layout, add the reset ahead of its own CSS in the source component.
 
@@ -84,9 +99,9 @@ import { accordionStyle } from "./accordion-style.js";
 export const options = { define: false, styles: [reset, accordionStyle] };
 ```
 
-This is a proposed integration for the [accordion view](https://github.com/sebastian-software/htmlplus/blob/db864ad366b15ce4c1cbc4feafb5bf1d92338d32/src/accordion.wc.tsx). Its heading currently declares its own margin and font. Test for visual parity before removing such declarations. Keep specific control styles and the existing CSS variable contract.
+This is a proposed integration for the [accordion view](https://github.com/sebastian-software/htmlplus/blob/f5e8c84ad72a243bcd70c0a5f45d09e60e6f20c9/src/accordion.wc.tsx). Its heading currently declares its own margin and font. Test for visual parity before removing such declarations. Keep specific control styles and the existing CSS variable contract.
 
-The [field](https://github.com/sebastian-software/htmlplus/blob/db864ad366b15ce4c1cbc4feafb5bf1d92338d32/src/field.wc.tsx) contains just a slot. An internal layout reset offers little here. Its input lives in light DOM and [uses explicit slotted styles](https://github.com/sebastian-software/htmlplus/blob/db864ad366b15ce4c1cbc4feafb5bf1d92338d32/src/native-field-styles.ts). The atom mostly renders spans and inherits typography. Prefer opting in where the template uses native blocks.
+The [field](https://github.com/sebastian-software/htmlplus/blob/f5e8c84ad72a243bcd70c0a5f45d09e60e6f20c9/src/field.wc.tsx) contains just a slot. An internal layout reset offers little here. Its input lives in light DOM and [uses explicit slotted styles](https://github.com/sebastian-software/htmlplus/blob/f5e8c84ad72a243bcd70c0a5f45d09e60e6f20c9/src/native-field-styles.ts). The atom mostly renders spans and inherits typography. Prefer opting in where the template uses native blocks.
 
 ### Integration tests
 
@@ -94,9 +109,11 @@ To run the [compatibility tests](../tests/htmlplus.spec.mjs) from the project ro
 
 ```sh
 git clone https://github.com/sebastian-software/htmlplus.git .fixtures/htmlplus
-git -C .fixtures/htmlplus checkout db864ad366b15ce4c1cbc4feafb5bf1d92338d32
+git -C .fixtures/htmlplus checkout f5e8c84ad72a243bcd70c0a5f45d09e60e6f20c9
 HTMLPLUS_DIR=.fixtures/htmlplus npm test
 ```
+
+The [switch integration](../tests/htmlplus.spec.mjs) exercises both motion preferences with the reset installed in the document and inside the switch. It checks the thumb, keyboard focus and the submitted value.
 
 The test compares the controls before adding CSS, after loading document CSS and after adding a separate reset sheet inside both roots. In a form with its own line height, the document import leaves both controls untouched. After adoption, the field and its input keep the 23px value from `--plus-line-height`. The atom's root span switches to border-box and its line height changes from 32px to 16px. An explicit `:host { line-height: inherit; }` restores 32px. The test checks its dimensions, the slotted control styles, focus delegation and native form data. Neither upstream library is modified.
 

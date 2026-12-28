@@ -18,6 +18,7 @@ Each record explains one choice in cssplus. Start with the current decision. The
 | [ADR-0012](0012-mobile-text-sizing.md) | accepted | Mobile text adjustment and user zoom |
 | [ADR-0013](0013-visible-focus.md) | accepted | Visible focus geometry, system color and contrast on custom surfaces |
 | [ADR-0014](0014-shared-tokens.md) | accepted | Shared `--plus-` properties and local theme overrides |
+| [ADR-0015](0015-reduced-motion.md) | accepted | Local motion enhancements and live preference changes |
 
 ## Updating a decision
 

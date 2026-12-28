@@ -1,12 +1,16 @@
 # Browser test notes
 
-The 0.1.0-alpha.12 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field and atom source modules at revision [db864ad](https://github.com/sebastian-software/htmlplus/tree/db864ad366b15ce4c1cbc4feafb5bf1d92338d32). All pages ran headless at 1280 × 900 except the mobile text cases at 390 × 844. Each project ran 56 cases, including a CSS asset consistency check.
+The 0.1.0-alpha.12 run used Linux, Node 24, Playwright 1.62.0, Naos 2.0.1 and the html+ field, atom and switch source modules at revision [f5e8c84](https://github.com/sebastian-software/htmlplus/tree/f5e8c84ad72a243bcd70c0a5f45d09e60e6f20c9). All pages ran headless at 1280 × 900 except the mobile text cases at 390 × 844. Each project ran 59 cases, including a CSS asset consistency check.
 
 | Engine | Passed | Skipped | Failed |
 | --- | ---: | ---: | ---: |
-| Chromium 156.0.8078.79 | 56 | 0 | 0 |
-| Firefox 153.0 | 56 | 0 | 0 |
-| Playwright WebKit 26.5 | 56 | 0 | 0 |
+| Chromium 156.0.8078.79 | 59 | 0 | 0 |
+| Firefox 153.0 | 59 | 0 | 0 |
+| Playwright WebKit 26.5 | 59 | 0 | 0 |
+
+## Reduced motion
+
+The [motion tests](../tests/reduced-motion.spec.mjs) compare the browser defaults before and after the reset in the document and an opted-in shadow root. Under both emulated preferences, application rules retain their timing, pseudo-element animation and scroll behavior. A button with a local media query removes both the transition and its delay under `reduce`. A [real html+ switch](../tests/htmlplus.spec.mjs) also follows changes without losing its submitted state. See [ADR-0015](adr/0015-reduced-motion.md).
 
 ## Visible focus
 
