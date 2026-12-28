@@ -126,3 +126,29 @@ test("an html+ switch keeps its motion preference and value after shadow adoptio
   await expect(thumb).toHaveCSS("transition-property", "transform");
   expect(await page.locator("form").evaluate(form => new FormData(form).get("updates"))).toBe("on");
 });
+
+test("an opted-in form coordinates native colors and slotted html+ tokens", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await render(page, `<form>
+    <input id="plain" aria-label="Plain">
+    <hplus-field><input name="city" aria-label="City"></hplus-field>
+  </form>`);
+  await page.addScriptTag({ content: bundle() });
+  await page.addStyleTag({ content: `form {
+    color-scheme: light dark;
+    --plus-background: light-dark(#fff, #171717);
+    --plus-foreground: light-dark(#171717, #fafafa);
+  }` });
+  const plain = page.locator("#plain");
+  const field = page.locator("hplus-field input");
+  await field.fill("Berlin");
+  await expect(field).toHaveCSS("background-color", "rgb(23, 23, 23)");
+  await expect(field).toHaveCSS("color", "rgb(250, 250, 250)");
+  const native = await plain.evaluate(el => getComputedStyle(el).backgroundColor);
+  await page.locator("hplus-field").evaluate(el => el.style.setProperty("color-scheme", "light"));
+  await expect(field).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(field).toHaveCSS("color", "rgb(23, 23, 23)");
+  await expect(plain).toHaveCSS("background-color", native);
+  await expect(field).toBeFocused();
+  expect(await page.locator("form").evaluate(el => new FormData(el).get("city"))).toBe("Berlin");
+});
